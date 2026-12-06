@@ -1,0 +1,690 @@
+{
+  "generatedAt": "2026-12-01T21:02:29.059Z",
+  "crawledRatePages": [
+    {
+      "bankName": "State Bank of India",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10,
+        15,
+        7.5,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85,
+        6.9
+      ],
+      "observedInrAmounts": [
+        1000
+      ]
+    },
+    {
+      "bankName": "State Bank of India",
+      "collection": "Interest-Rates",
+      "productName": "Recurring Deposit",
+      "sourceUrl": "https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/recurring-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        0.5,
+        1,
+        7.5,
+        10,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85
+      ],
+      "observedInrAmounts": [
+        100
+      ]
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Interest-Rates",
+      "productName": "bob Golden Goal deposit scheme",
+      "sourceUrl": "https://bankofbaroda.bank.in/accounts/term-deposit/fixed-deposit/bob-golden-goal-deposit-scheme",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.85,
+        7.35,
+        7.45,
+        6.9,
+        7.4,
+        7.5,
+        6.75,
+        7.25,
+        1,
+        1.5
+      ],
+      "observedInrAmounts": [
+        555
+      ]
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Interest-Rates",
+      "productName": "bob Square Drive Deposit Scheme",
+      "sourceUrl": "https://bankofbaroda.bank.in/accounts/term-deposit/fixed-deposit/bob-square-drive-deposit-scheme?producttype=longtermdeposits",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.45,
+        6.95,
+        7.05,
+        6.5,
+        7,
+        7.1,
+        1,
+        1.5
+      ],
+      "observedInrAmounts": [
+        444
+      ]
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.canarabank.bank.in/fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        0.5,
+        1
+      ],
+      "observedInrAmounts": [
+        1000
+      ]
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Interest-Rates",
+      "productName": "Canara MSME LOAN Interest Rate: 8.25",
+      "sourceUrl": "https://www.canarabank.bank.in/msme-digitals",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Union Bank of India",
+      "collection": "Interest-Rates",
+      "productName": "Up to 6.80%* FIXED DEPOSIT",
+      "sourceUrl": "https://www.unionbankofindia.bank.in/en/interestrates?FIXED%20DEPOSIT",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.8
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Interest-Rates",
+      "productName": "Marginal Cost of Funds Based Lending Rate (MCLR) and Repo Rate Linked Lending Rate (RLLR) from 18.11.2026 and 07.10.2026",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/c3ee8de7-fcd3-41bb-87f7-11fd3e3cf732.pdf",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1.7,
+        6,
+        8,
+        16
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Interest-Rates",
+      "productName": "Marginal Cost of Funds Based Lending Rate (MCLR) and Repo Rate Linked Lending Rate (RLLR) from 30.10.2026 and 07.10.2026",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/53d9648f-54d9-41a5-be9c-b4a5299f0c61.pdf",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1.7,
+        9,
+        16
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Central Bank of India",
+      "collection": "Interest-Rates",
+      "productName": "Recurring Deposit Scheme",
+      "sourceUrl": "https://centralbank.bank.in/en/recurring-deposit-scheme",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Central Bank of India",
+      "collection": "Interest-Rates",
+      "productName": "Interest Rates On Deposit",
+      "sourceUrl": "https://centralbank.bank.in/en/domestic-term-deposit-interest-rate-per-annum",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        4,
+        4.5,
+        4.25,
+        4.75,
+        5.25,
+        5,
+        5.5,
+        5.61,
+        6,
+        6.14,
+        6.5,
+        6.66
+      ],
+      "observedInrAmounts": [
+        100,
+        250,
+        500,
+        1000,
+        2000
+      ]
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Interest-Rates",
+      "productName": "Special Fixed Deposit (M-Q)",
+      "sourceUrl": "https://www.iob.bank.in/en/special-fixed-deposit-m-q",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        3000
+      ]
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Interest-Rates",
+      "productName": "IOB Recurring Deposit",
+      "sourceUrl": "https://www.iob.bank.in/en/iob-recurring-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        50
+      ]
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Interest-Rates",
+      "productName": "More",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        0.25,
+        0.5,
+        1,
+        1.25,
+        1.5,
+        6.1,
+        6,
+        6.35,
+        6.6,
+        6.5,
+        7.1,
+        7
+      ],
+      "observedInrAmounts": [
+        100,
+        10000,
+        25000,
+        1000,
+        50000,
+        5000,
+        56,
+        112,
+        80000,
+        3333
+      ]
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Interest-Rates",
+      "productName": "More",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/recurring-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        0.5,
+        2,
+        2.9,
+        3,
+        3.5,
+        4.25,
+        4.26,
+        4.75,
+        4.77,
+        5,
+        5.03
+      ],
+      "observedInrAmounts": [
+        100,
+        2000,
+        500
+      ]
+    },
+    {
+      "bankName": "Punjab & Sind Bank",
+      "collection": "Interest-Rates",
+      "productName": "EBLR",
+      "sourceUrl": "https://punjabandsind.bank.in/content/prlr",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.6,
+        5.5,
+        6,
+        9,
+        0.25,
+        51
+      ],
+      "observedInrAmounts": [
+        50,
+        200,
+        500,
+        100
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.hdfc.bank.in/fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        20,
+        2
+      ],
+      "observedInrAmounts": [
+        50000,
+        100000,
+        400000,
+        120000,
+        5000
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Interest-Rates",
+      "productName": "FD Interest Rate",
+      "sourceUrl": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        2.75,
+        3.25,
+        3.75,
+        4.25,
+        4.75,
+        5.25,
+        5.65,
+        6.15,
+        5.9,
+        6.4,
+        6.25,
+        6.75
+      ],
+      "observedInrAmounts": [
+        5000,
+        40000,
+        50000
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.25,
+        6.45,
+        6.5,
+        7.11,
+        0.6,
+        0.5,
+        1,
+        1.5,
+        10,
+        20
+      ],
+      "observedInrAmounts": [
+        10000,
+        606812,
+        500000,
+        106812,
+        5000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Interest-Rates",
+      "productName": "Monthly Pay-out Fixed Deposit",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/monthly-payout-fd",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.2,
+        7.25,
+        6.45,
+        6.5,
+        7.11,
+        0.5,
+        1,
+        1.5
+      ],
+      "observedInrAmounts": [
+        10000,
+        606812,
+        500000,
+        106812,
+        50000
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Interest-Rates",
+      "productName": "Savings Account Interest Rates",
+      "sourceUrl": "https://www.axis.bank.in/accounts/savings-account/savings-account-interest-rate",
+      "effectiveDate": "2026-04-03",
+      "observedRatesPercent": [
+        2.5,
+        1.01,
+        0.7,
+        25,
+        1,
+        2,
+        3,
+        5
+      ],
+      "observedInrAmounts": [
+        2000,
+        1027,
+        10000,
+        25000,
+        75000,
+        6000,
+        15000
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Interest-Rates",
+      "productName": "Digital Fixed Deposit",
+      "sourceUrl": "https://www.axis.bank.in/deposits/digital-fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        25,
+        1,
+        4,
+        0.75
+      ],
+      "observedInrAmounts": [
+        5000,
+        1000
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Interest-Rates",
+      "productName": "Regular Fixed Deposit",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/deposits/fixed-deposit.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        6.8,
+        0.5,
+        1,
+        10,
+        30,
+        4,
+        31.2,
+        20
+      ],
+      "observedInrAmounts": [
+        5000
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Interest-Rates",
+      "productName": "Senior Citizen Fixed Deposit",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/deposits/senior-citizen-fixed-deposit.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        0.75,
+        7.55,
+        0.5,
+        1
+      ],
+      "observedInrAmounts": [
+        5000,
+        100
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Interest-Rates",
+      "productName": "Savings Account Interest Rates",
+      "sourceUrl": "https://www.idfcfirst.bank.in/personal-banking/accounts/savings-account/interest-rate?utm_source=website&utm_medium=L1PersonalAccounts&utm_campaign=SAInterestRate",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25,
+        1.5,
+        3.5,
+        2.5,
+        6
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199,
+        63248,
+        60678,
+        123926,
+        300000,
+        700000
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.idfcfirst.bank.in/personal-banking/deposits/fixed-deposit?utm_source=website&utm_medium=L1PersonalDeposits&utm_campaign=FD",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25,
+        7.5,
+        20,
+        10
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199,
+        1000,
+        10000,
+        100000,
+        115453,
+        150000
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/deposits/fixed-deposit.html?utm_source=website&utm_medium=search_form&utm_campaign=popular_search_fixed_deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.75
+      ],
+      "observedInrAmounts": [
+        1000,
+        29999
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/deposits/fixed-deposit.html?utm_source=website&utm_medium=header_nav&utm_campaign=accounts_deposits-fixed_deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.75
+      ],
+      "observedInrAmounts": [
+        1000,
+        29999
+      ]
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Interest-Rates",
+      "productName": "Digital Fixed Deposits",
+      "sourceUrl": "https://www.rbl.bank.in/personal-banking/term-deposits/digital-fixed-deposit",
+      "effectiveDate": "2026-11-26",
+      "observedRatesPercent": [
+        7
+      ],
+      "observedInrAmounts": [
+        10000,
+        5000
+      ]
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Interest-Rates",
+      "productName": "ACE Fixed Deposits",
+      "sourceUrl": "https://www.rbl.bank.in/personal-banking/term-deposits/ace-fixed-deposit",
+      "effectiveDate": "2026-11-26",
+      "observedRatesPercent": [
+        0.5,
+        0.75
+      ],
+      "observedInrAmounts": [
+        50
+      ]
+    },
+    {
+      "bankName": "Bandhan Bank",
+      "collection": "Interest-Rates",
+      "productName": "Recurring Deposits",
+      "sourceUrl": "https://www.bandhan.bank.in/personal/bandhan-bank-recurring-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        100
+      ]
+    },
+    {
+      "bankName": "Bandhan Bank",
+      "collection": "Interest-Rates",
+      "productName": "Apply now",
+      "sourceUrl": "https://www.bandhan.bank.in/nri-banking/foreign-currency-non-resident-fixed-deposit?form",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Interest-Rates",
+      "productName": "Suvidha Fixed Deposit",
+      "sourceUrl": "https://www.idbi.bank.in/idbi-bank-suvidha-fixed-deposit.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        0.5,
+        5.8,
+        6.11
+      ],
+      "observedInrAmounts": [
+        10000
+      ]
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Interest-Rates",
+      "productName": "Suvidha Tax Saving Fixed Deposit",
+      "sourceUrl": "https://www.idbi.bank.in/suvidha-tax-saving-fixed-deposit.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Interest-Rates",
+      "productName": "Fixed Deposit",
+      "sourceUrl": "https://www.karnatakabank.bank.in/personal/term-deposits/fixed-deposit",
+      "effectiveDate": "2026-08-18",
+      "observedRatesPercent": [
+        7.4,
+        2
+      ],
+      "observedInrAmounts": [
+        100,
+        25000,
+        13800,
+        50
+      ]
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Interest-Rates",
+      "productName": "Recurring Deposit",
+      "sourceUrl": "https://www.karnatakabank.bank.in/personal/term-deposits/recurring-deposit",
+      "effectiveDate": "2026-08-18",
+      "observedRatesPercent": [
+        6.75,
+        3.75
+      ],
+      "observedInrAmounts": [
+        50,
+        100
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Interest-Rates",
+      "productName": "CUB Fixed Deposit – FD",
+      "sourceUrl": "https://www.cityunionbank.com/cub-fd-fixed-deposit-at-best-interest-rates",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Interest-Rates",
+      "productName": "CUB Recurring Deposit – RD",
+      "sourceUrl": "https://www.cityunionbank.com/cub-rd-recurring-deposit-at-best-interest-rates",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        100,
+        1000,
+        5000
+      ]
+    }
+  ]
+}

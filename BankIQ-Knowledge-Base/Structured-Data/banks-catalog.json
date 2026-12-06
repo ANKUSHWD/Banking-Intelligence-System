@@ -1,0 +1,1019 @@
+[
+  {
+    "name": "State Bank of India",
+    "sector": "Public-Banks",
+    "folder": "SBI",
+    "url": "https://sbi.co.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://sbi.bank.in/web/agri-rural/yuva-kisan-credit-card",
+        "https://sbi.bank.in/web/yono/credit-card"
+      ],
+      "Loans": [
+        "https://sbi.bank.in/web/personal-banking/loans/personal-loans",
+        "https://sbi.bank.in/web/personal-banking/pension-loans"
+      ],
+      "Interest-Rates": [
+        "https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/fixed-deposit",
+        "https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/recurring-deposit"
+      ],
+      "Savings-Accounts": [
+        "https://sbi.bank.in/web/yono/insta-plus-savings-bank-account",
+        "https://sbi.bank.in/web/personal-banking/accounts/saving-account/savings-account-for-minors"
+      ],
+      "Offers-Perks": [
+        "https://sbi.bank.in/web/personal-banking/cards/debit-card/debit-card-offers"
+      ],
+      "Terms-Conditions": [
+        "https://sbi.bank.in/web/customer-care/",
+        "https://sbi.bank.in/documents/16012/78812/300922-FAQ+COFT+VER.pdf"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/SBI/overview.md",
+      "Public-Banks/SBI/Credit-Cards/yuva-kisan-credit-card.md",
+      "Public-Banks/SBI/Credit-Cards/credit-card.md",
+      "Public-Banks/SBI/Loans/personal-loans.md",
+      "Public-Banks/SBI/Loans/pension-loans.md",
+      "Public-Banks/SBI/Interest-Rates/fixed-deposit.md",
+      "Public-Banks/SBI/Interest-Rates/recurring-deposit.md",
+      "Public-Banks/SBI/Savings-Accounts/savings-account-through-video-kyc.md",
+      "Public-Banks/SBI/Savings-Accounts/savings-account-for-minors.md",
+      "Public-Banks/SBI/Offers-Perks/debit-card-offers.md",
+      "Public-Banks/SBI/Terms-Conditions/customer-care.md",
+      "Public-Banks/SBI/Terms-Conditions/card-on-file-tokenisation-coft.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Bank of Baroda",
+    "sector": "Public-Banks",
+    "folder": "Bank-of-Baroda",
+    "url": "https://bankofbaroda.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://bankofbaroda.bank.in/digital-products/cards/credit-cards"
+      ],
+      "Loans": [
+        "https://bankofbaroda.bank.in/loans/home-loan/bob-swabhoomi-home-loan",
+        "https://bankofbaroda.bank.in/loans/home-loan/bob-green-home-loan"
+      ],
+      "Interest-Rates": [
+        "https://bankofbaroda.bank.in/accounts/term-deposit/fixed-deposit/bob-golden-goal-deposit-scheme",
+        "https://bankofbaroda.bank.in/accounts/term-deposit/fixed-deposit/bob-square-drive-deposit-scheme?producttype=longtermdeposits"
+      ],
+      "Savings-Accounts": [
+        "https://bankofbaroda.bank.in/accounts/saving-accounts/bob-saphire-women-sb-account",
+        "https://bankofbaroda.bank.in/accounts/saving-accounts/bob-lite-savings-account"
+      ],
+      "Offers-Perks": [
+        "https://bankofbaroda.bank.in/personal-banking/offers"
+      ],
+      "Terms-Conditions": [
+        "https://bankofbaroda.bank.in/customer-support/grievance-redressal",
+        "https://bankofbaroda.bank.in/insurance/general-insurance/arogya-sanjeevani-policy-national"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Bank-of-Baroda/overview.md",
+      "Public-Banks/Bank-of-Baroda/Credit-Cards/credit-card.md",
+      "Public-Banks/Bank-of-Baroda/Loans/bob-swabhoomi-home-loan.md",
+      "Public-Banks/Bank-of-Baroda/Loans/bob-green-home-loan.md",
+      "Public-Banks/Bank-of-Baroda/Interest-Rates/bob-golden-goal-deposit-scheme.md",
+      "Public-Banks/Bank-of-Baroda/Interest-Rates/bob-square-drive-deposit-scheme.md",
+      "Public-Banks/Bank-of-Baroda/Savings-Accounts/bob-women-sapphire-savings-account.md",
+      "Public-Banks/Bank-of-Baroda/Savings-Accounts/bob-lite-savings-account.md",
+      "Public-Banks/Bank-of-Baroda/Offers-Perks/offers.md",
+      "Public-Banks/Bank-of-Baroda/Terms-Conditions/grievance-redressal.md",
+      "Public-Banks/Bank-of-Baroda/Terms-Conditions/arogya-sanjeevani-policy-national.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Punjab National Bank",
+    "sector": "Public-Banks",
+    "folder": "PNB",
+    "url": "https://www.pnbindia.in/",
+    "status": "unreachable",
+    "discoveredCollections": {},
+    "ingestedFiles": [],
+    "note": "fetch failed Connect Timeout Error (attempted address: www.pnbindia.in:443, timeout: 10000ms)"
+  },
+  {
+    "name": "Canara Bank",
+    "sector": "Public-Banks",
+    "folder": "Canara-Bank",
+    "url": "https://canarabank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.canarabank.bank.in/pages/kisan-credit-card-scheme",
+        "https://www.canarabank.bank.in/credit-cards"
+      ],
+      "Loans": [
+        "https://www.canarabank.bank.in/home-loan-for-nris",
+        "https://www.canarabank.bank.in/pages/interest-rate-range-on-loans"
+      ],
+      "Interest-Rates": [
+        "https://www.canarabank.bank.in/fixed-deposit",
+        "https://www.canarabank.bank.in/msme-digitals"
+      ],
+      "Savings-Accounts": [
+        "https://www.canarabank.bank.in/documents/d/guest/savings-bank-products-1207202307-1-",
+        "https://www.canarabank.bank.in/canara-privilege-current-account"
+      ],
+      "Offers-Perks": [
+        "https://www.canarabank.bank.in/pages/exclusive-offers"
+      ],
+      "Terms-Conditions": [
+        "https://www.canarabank.bank.in/documents/d/guest/annexure-1-faq-circular_tokenization_for_cards",
+        "https://www.canarabank.bank.in/documents/d/guest/cancare-policy"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Canara-Bank/overview.md",
+      "Public-Banks/Canara-Bank/Credit-Cards/kisan-credit-card-scheme.md",
+      "Public-Banks/Canara-Bank/Credit-Cards/credit-cards.md",
+      "Public-Banks/Canara-Bank/Loans/home-loan-for-nris.md",
+      "Public-Banks/Canara-Bank/Loans/interest-rate-range-on-loans.md",
+      "Public-Banks/Canara-Bank/Interest-Rates/fixed-deposit.md",
+      "Public-Banks/Canara-Bank/Interest-Rates/canara-msme-loan-interest-rate-8-25.md",
+      "Public-Banks/Canara-Bank/Savings-Accounts/savings-account-products-comparison.md",
+      "Public-Banks/Canara-Bank/Savings-Accounts/canara-privilege-current-account.md",
+      "Public-Banks/Canara-Bank/Offers-Perks/exclusive-offers.md",
+      "Public-Banks/Canara-Bank/Terms-Conditions/faqs-on-coft.md",
+      "Public-Banks/Canara-Bank/Terms-Conditions/canara-cancare-for-canara-bank-cards.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Union Bank of India",
+    "sector": "Public-Banks",
+    "folder": "Union-Bank-of-India",
+    "url": "https://www.unionbankofindia.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.unionbankofindia.bank.in/en/listing/credit-cards"
+      ],
+      "Loans": [
+        "https://www.unionbankofindia.bank.in/en/subcatlist/msme",
+        "https://www.unionbankofindia.bank.in/en/listing/gold-loan"
+      ],
+      "Interest-Rates": [
+        "https://www.unionbankofindia.bank.in/en/interestrates?FIXED%20DEPOSIT"
+      ],
+      "Terms-Conditions": [
+        "https://www.unionbankofindia.bank.in/en/common/Investor-Grievance",
+        "https://www.unionbankofindia.bank.in/en/common/customer-care"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Union-Bank-of-India/overview.md",
+      "Public-Banks/Union-Bank-of-India/Credit-Cards/union-sparsh-credit-card.md",
+      "Public-Banks/Union-Bank-of-India/Loans/msme-loan-view.md",
+      "Public-Banks/Union-Bank-of-India/Loans/gold-loan-view.md",
+      "Public-Banks/Union-Bank-of-India/Interest-Rates/up-to-6-80-fixed-deposit.md",
+      "Public-Banks/Union-Bank-of-India/Terms-Conditions/investor-grievance.md",
+      "Public-Banks/Union-Bank-of-India/Terms-Conditions/customer-care-number.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Bank of India",
+    "sector": "Public-Banks",
+    "folder": "Bank-of-India",
+    "url": "https://bankofindia.bank.in/",
+    "status": "blocked_antibot",
+    "discoveredCollections": {},
+    "ingestedFiles": [],
+    "note": "HTTP 403 anti-bot protection encountered; skipped without bypassing."
+  },
+  {
+    "name": "Indian Bank",
+    "sector": "Public-Banks",
+    "folder": "Indian-Bank",
+    "url": "https://indianbank.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://indianbank.bank.in/en/loan/od/credit-card-against-deposit",
+        "https://indianbank.bank.in/en/credit-cards"
+      ],
+      "Loans": [
+        "https://indianbank.bank.in/en/home-loan",
+        "https://indianbank.bank.in/en/vehicle-loan"
+      ],
+      "Offers-Perks": [
+        "https://indianbank.bank.in/en/ind-advantage-reward-program"
+      ],
+      "Terms-Conditions": [
+        "https://indianbank.bank.in/documents/d/guest/co-lending-policy-to-upload-in-bank-website-2",
+        "https://indianbank.bank.in/documents/d/guest/co-lending-policy-to-upload-in-bank-website-3"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Indian-Bank/overview.md",
+      "Public-Banks/Indian-Bank/Credit-Cards/loan-od-credit-card-against-deposit.md",
+      "Public-Banks/Indian-Bank/Credit-Cards/credit-cards.md",
+      "Public-Banks/Indian-Bank/Loans/home-loan.md",
+      "Public-Banks/Indian-Bank/Loans/vehicle-loan.md",
+      "Public-Banks/Indian-Bank/Offers-Perks/ind-advantage-reward-program.md",
+      "Public-Banks/Indian-Bank/Terms-Conditions/policy-on-co-lending-by-banks-amp-nbfcs-to-priority-sector.md",
+      "Public-Banks/Indian-Bank/Terms-Conditions/policy-on-co-lending-by-banks-amp-nbfcs-to-priority-sector-hindi.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Bank of Maharashtra",
+    "sector": "Public-Banks",
+    "folder": "Bank-of-Maharashtra",
+    "url": "https://bankofmaharashtra.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://bankofmaharashtra.bank.in/bom-sbi-credit-cards",
+        "https://bankofmaharashtra.bank.in/kisan-credit-card"
+      ],
+      "Loans": [
+        "https://bankofmaharashtra.bank.in/personal-banking/loans/home-loan",
+        "https://bankofmaharashtra.bank.in/personal-banking/loans/car-loan"
+      ],
+      "Interest-Rates": [
+        "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/c3ee8de7-fcd3-41bb-87f7-11fd3e3cf732.pdf",
+        "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/53d9648f-54d9-41a5-be9c-b4a5299f0c61.pdf"
+      ],
+      "Savings-Accounts": [
+        "https://bankofmaharashtra.bank.in/global-edge-savings-account",
+        "https://bankofmaharashtra.bank.in/debit-card-e-mandate"
+      ],
+      "Offers-Perks": [
+        "https://bankofmaharashtra.bank.in/offers"
+      ],
+      "Terms-Conditions": [
+        "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/6b6e8ffe-7e23-4c10-8ca5-bc41d401a0f0.pdf",
+        "https://bankofmaharashtra.bank.in/writereaddata/documentlibrary/e06244f8-4e99-4e88-9d61-bfc531faebcb.pdf"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Bank-of-Maharashtra/overview.md",
+      "Public-Banks/Bank-of-Maharashtra/Credit-Cards/bank-of-maharashtra-sbi-credit-cards.md",
+      "Public-Banks/Bank-of-Maharashtra/Credit-Cards/mahabank-kisan-credit-card-mkcc.md",
+      "Public-Banks/Bank-of-Maharashtra/Loans/maha-super-housing-loan-scheme.md",
+      "Public-Banks/Bank-of-Maharashtra/Loans/maha-super-car-loan-scheme.md",
+      "Public-Banks/Bank-of-Maharashtra/Interest-Rates/marginal-cost-of-funds-based-lending-rate-mclr-and-repo-rate-linked-le.md",
+      "Public-Banks/Bank-of-Maharashtra/Interest-Rates/marginal-cost-of-funds-based-lending-rate-mclr-and-repo-rate-linked-le.md",
+      "Public-Banks/Bank-of-Maharashtra/Savings-Accounts/global-edge-savings-account.md",
+      "Public-Banks/Bank-of-Maharashtra/Savings-Accounts/debit-card-e-mandate.md",
+      "Public-Banks/Bank-of-Maharashtra/Offers-Perks/all-offers.md",
+      "Public-Banks/Bank-of-Maharashtra/Terms-Conditions/faq-for-commercial-loan.md",
+      "Public-Banks/Bank-of-Maharashtra/Terms-Conditions/faq-on-commercial-loan.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Central Bank of India",
+    "sector": "Public-Banks",
+    "folder": "Central-Bank-of-India",
+    "url": "https://centralbank.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://centralbank.bank.in/en/central-kisan-credit-card",
+        "https://centralbank.bank.in/central-kisan-credit-card"
+      ],
+      "Loans": [
+        "https://centralbank.bank.in/en/Digital_Loan_Link",
+        "https://centralbank.bank.in/en/housing-loan"
+      ],
+      "Interest-Rates": [
+        "https://centralbank.bank.in/en/recurring-deposit-scheme",
+        "https://centralbank.bank.in/en/domestic-term-deposit-interest-rate-per-annum"
+      ],
+      "Savings-Accounts": [
+        "https://centralbank.bank.in/en/node/1754",
+        "https://centralbank.bank.in/en/node/1757"
+      ],
+      "Terms-Conditions": [
+        "https://centralbank.bank.in/en/faq-on-pension",
+        "https://centralbank.bank.in/en/Grievance-Redressal-Officer-for-PWDs"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Central-Bank-of-India/overview.md",
+      "Public-Banks/Central-Bank-of-India/Credit-Cards/central-kisan-credit-card-ckcc.md",
+      "Public-Banks/Central-Bank-of-India/Credit-Cards/central-kisan-credit-card.md",
+      "Public-Banks/Central-Bank-of-India/Loans/housing-loans.md",
+      "Public-Banks/Central-Bank-of-India/Interest-Rates/recurring-deposit-scheme.md",
+      "Public-Banks/Central-Bank-of-India/Interest-Rates/interest-rates-on-deposit.md",
+      "Public-Banks/Central-Bank-of-India/Savings-Accounts/rupay-platinum-debit-card.md",
+      "Public-Banks/Central-Bank-of-India/Savings-Accounts/rupay-classic-debit-card.md",
+      "Public-Banks/Central-Bank-of-India/Terms-Conditions/faq-on-pension.md",
+      "Public-Banks/Central-Bank-of-India/Terms-Conditions/grievance-redressal-officer-for-pwds.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Indian Overseas Bank",
+    "sector": "Public-Banks",
+    "folder": "Indian-Overseas-Bank",
+    "url": "https://www.iob.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.iob.bank.in/en/credit-card",
+        "https://www.iob.bank.in/en/credit-card-offers"
+      ],
+      "Loans": [
+        "https://www.iob.bank.in/en/personal-loans",
+        "https://www.iob.bank.in/en/home-loan-mortgages"
+      ],
+      "Interest-Rates": [
+        "https://www.iob.bank.in/en/special-fixed-deposit-m-q",
+        "https://www.iob.bank.in/en/iob-recurring-deposit"
+      ],
+      "Savings-Accounts": [
+        "https://www.iob.bank.in/en/special-salary-account-central-government-employees",
+        "https://www.iob.bank.in/en/debit-card"
+      ],
+      "Offers-Perks": [
+        "https://www.iob.bank.in/en/offer-zone"
+      ],
+      "Terms-Conditions": [
+        "https://www.iob.bank.in/en/customer-care",
+        "https://www.iob.bank.in/customer-care"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Indian-Overseas-Bank/overview.md",
+      "Public-Banks/Indian-Overseas-Bank/Credit-Cards/credit-card.md",
+      "Public-Banks/Indian-Overseas-Bank/Credit-Cards/credit-card-offers.md",
+      "Public-Banks/Indian-Overseas-Bank/Loans/know-more.md",
+      "Public-Banks/Indian-Overseas-Bank/Loans/know-more.md",
+      "Public-Banks/Indian-Overseas-Bank/Interest-Rates/special-fixed-deposit-m-q.md",
+      "Public-Banks/Indian-Overseas-Bank/Interest-Rates/iob-recurring-deposit.md",
+      "Public-Banks/Indian-Overseas-Bank/Savings-Accounts/know-more.md",
+      "Public-Banks/Indian-Overseas-Bank/Savings-Accounts/debit-card.md",
+      "Public-Banks/Indian-Overseas-Bank/Offers-Perks/offer-zone.md",
+      "Public-Banks/Indian-Overseas-Bank/Terms-Conditions/know-more.md",
+      "Public-Banks/Indian-Overseas-Bank/Terms-Conditions/customer-corner.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "UCO Bank",
+    "sector": "Public-Banks",
+    "folder": "UCO-Bank",
+    "url": "https://ucobank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://uco.bank.in/en/web/guest/credit-card"
+      ],
+      "Loans": [
+        "https://uco.bank.in/en/web/guest/loans/advances",
+        "https://uco.bank.in/en/web/guest/personal-loans-advances"
+      ],
+      "Interest-Rates": [
+        "https://uco.bank.in/en/web/guest/fixed-deposit",
+        "https://uco.bank.in/en/web/guest/recurring-deposit"
+      ],
+      "Savings-Accounts": [
+        "https://uco.bank.in/en/web/guest/debit-card",
+        "https://uco.bank.in/en/web/guest/current-account"
+      ],
+      "Offers-Perks": [
+        "https://uco.bank.in/en/web/guest/offers"
+      ],
+      "Terms-Conditions": [
+        "https://uco.bank.in/en/web/guest/policy-frame-work-for-microfinance-loan",
+        "https://www.uco.bank.in/grievance-redressel"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/UCO-Bank/overview.md",
+      "Public-Banks/UCO-Bank/Credit-Cards/more.md",
+      "Public-Banks/UCO-Bank/Loans/more.md",
+      "Public-Banks/UCO-Bank/Loans/more.md",
+      "Public-Banks/UCO-Bank/Interest-Rates/more.md",
+      "Public-Banks/UCO-Bank/Interest-Rates/more.md",
+      "Public-Banks/UCO-Bank/Savings-Accounts/more.md",
+      "Public-Banks/UCO-Bank/Savings-Accounts/more.md",
+      "Public-Banks/UCO-Bank/Offers-Perks/offers.md",
+      "Public-Banks/UCO-Bank/Terms-Conditions/more.md",
+      "Public-Banks/UCO-Bank/Terms-Conditions/lodge-a-complaint.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Punjab & Sind Bank",
+    "sector": "Public-Banks",
+    "folder": "Punjab-and-Sind-Bank",
+    "url": "https://punjabandsind.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://punjabandsind.bank.in/content/credit-cards"
+      ],
+      "Loans": [
+        "https://punjabandsind.bank.in/content/home-loan",
+        "https://punjabandsind.bank.in/content/education-loan"
+      ],
+      "Interest-Rates": [
+        "https://punjabandsind.bank.in/content/prlr"
+      ],
+      "Savings-Accounts": [
+        "https://punjabandsind.bank.in/content/debit-card-charges",
+        "https://punjabandsind.bank.in/document/Debit_Card_Green_PIN_poster.pdf"
+      ],
+      "Offers-Perks": [
+        "https://punjabandsind.bank.in/content/offers"
+      ],
+      "Terms-Conditions": [
+        "https://punjabandsind.bank.in/document/new-faq-on-gst-second-edition.pdf",
+        "https://punjabandsind.bank.in/document/FAQ-on-NUUP.pdf"
+      ]
+    },
+    "ingestedFiles": [
+      "Public-Banks/Punjab-and-Sind-Bank/overview.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Credit-Cards/psb-sbi-co-branded-credit-card.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Loans/home-loan.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Loans/education-loan.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Interest-Rates/eblr.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Savings-Accounts/atm-debit-card-amp-charges.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Savings-Accounts/debit-card-green-pin-facility.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Offers-Perks/offers.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Terms-Conditions/terms-conditions.md",
+      "Public-Banks/Punjab-and-Sind-Bank/Terms-Conditions/ussd-nuup.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "HDFC Bank",
+    "sector": "Private-Banks",
+    "folder": "HDFC",
+    "url": "https://www.hdfcbank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.hdfc.bank.in/credit-cards",
+        "https://www.hdfc.bank.in/credit-cards/millennia-credit-card"
+      ],
+      "Loans": [
+        "https://www.hdfc.bank.in/savings-account/speciale-activ-account",
+        "https://www.hdfc.bank.in/loans"
+      ],
+      "Interest-Rates": [
+        "https://www.hdfc.bank.in/fixed-deposit",
+        "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate"
+      ],
+      "Fees-Charges": [
+        "https://www.hdfc.bank.in/safe-deposit-locker/fees-and-charges",
+        "https://www.hdfc.bank.in/wholesale-banking/fees-and-charges/penal-charges-ecg"
+      ],
+      "Savings-Accounts": [
+        "https://www.hdfc.bank.in/savings-account",
+        "https://www.hdfc.bank.in/savings-account/speciale-platinum-account"
+      ],
+      "Offers-Perks": [
+        "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card"
+      ],
+      "Terms-Conditions": [
+        "https://www.hdfc.bank.in/xpressway/insta-services/re-kyc",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/interest-rates/Comprehensive_Deposit_Policy.pdf"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/HDFC/overview.md",
+      "Private-Banks/HDFC/Credit-Cards/credit-cards.md",
+      "Private-Banks/HDFC/Credit-Cards/millennia-credit-card-the-best-cashback-credit-card.md",
+      "Private-Banks/HDFC/Loans/speciale-activ-rewarding-account-for-our-home-loan-customers.md",
+      "Private-Banks/HDFC/Loans/loan-for-salaried-individual.md",
+      "Private-Banks/HDFC/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/HDFC/Interest-Rates/fd-interest-rate.md",
+      "Private-Banks/HDFC/Fees-Charges/deposit-locker-fees-amp-charges.md",
+      "Private-Banks/HDFC/Fees-Charges/fees-and-charges.md",
+      "Private-Banks/HDFC/Savings-Accounts/savings-account.md",
+      "Private-Banks/HDFC/Savings-Accounts/speciale-platinum-for-those-who-are-at-the-paradigm-of-success.md",
+      "Private-Banks/HDFC/Offers-Perks/tata-neu-infinity-hdfc-bank-credit-card-extraordinary-rewards-ready-fo.md",
+      "Private-Banks/HDFC/Terms-Conditions/update-kyc.md",
+      "Private-Banks/HDFC/Terms-Conditions/comprehensive-deposit-policy.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "ICICI Bank",
+    "sector": "Private-Banks",
+    "folder": "ICICI",
+    "url": "https://www.icicibank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.icici.bank.in/personal-banking/payments/credit-card-bill-payment",
+        "https://www.icici.bank.in/personal-banking/cards/credit-card"
+      ],
+      "Loans": [
+        "https://www.icici.bank.in/personal-banking/loans/personal-loan",
+        "https://www.icici.bank.in/personal-banking/loans/home-loan"
+      ],
+      "Interest-Rates": [
+        "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit",
+        "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/monthly-payout-fd"
+      ],
+      "Savings-Accounts": [
+        "https://www.icici.bank.in/personal-banking/accounts/savings-account",
+        "https://www.icici.bank.in/personal-banking/accounts/salary-account"
+      ],
+      "Offers-Perks": [
+        "https://www.icici.bank.in/campaigns/bonanza/index"
+      ],
+      "Terms-Conditions": [
+        "https://www.icici.bank.in/nri-banking/update-kyc/update-kyc-faqs",
+        "https://www.icici.bank.in/customer-care"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/ICICI/overview.md",
+      "Private-Banks/ICICI/Credit-Cards/credit-card-bill-payment.md",
+      "Private-Banks/ICICI/Credit-Cards/credit-cards.md",
+      "Private-Banks/ICICI/Loans/personal-loan.md",
+      "Private-Banks/ICICI/Loans/home-loan.md",
+      "Private-Banks/ICICI/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/ICICI/Interest-Rates/monthly-pay-out-fixed-deposit.md",
+      "Private-Banks/ICICI/Savings-Accounts/savings-account.md",
+      "Private-Banks/ICICI/Savings-Accounts/salary-account.md",
+      "Private-Banks/ICICI/Offers-Perks/offers.md",
+      "Private-Banks/ICICI/Terms-Conditions/frequently-asked-questions-faqs-on-service-requests.md",
+      "Private-Banks/ICICI/Terms-Conditions/customer-care.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Axis Bank",
+    "sector": "Private-Banks",
+    "folder": "Axis",
+    "url": "https://www.axisbank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.axis.bank.in/cards/credit-card/credit-card-against-fixed-deposit",
+        "https://www.axis.bank.in/cards/credit-card/indianoil-axis-bank-credit-card"
+      ],
+      "Loans": [
+        "https://www.axis.bank.in/loans/loan-against-fixed-deposit",
+        "https://www.axis.bank.in/loans/24x7-instant-loan/24x7-overdraft-against-fixed-deposit"
+      ],
+      "Interest-Rates": [
+        "https://www.axis.bank.in/accounts/savings-account/savings-account-interest-rate",
+        "https://www.axis.bank.in/deposits/digital-fixed-deposit"
+      ],
+      "Fees-Charges": [
+        "https://www.axis.bank.in/fees-and-charges"
+      ],
+      "Savings-Accounts": [
+        "https://www.axis.bank.in/accounts/digital-savings-account",
+        "https://www.axis.bank.in/accounts/savings-account"
+      ],
+      "Offers-Perks": [
+        "https://www.axis.bank.in/cards/credit-card/rewards-credit-card"
+      ],
+      "Terms-Conditions": [
+        "https://www.axis.bank.in/cards/prepaid-card/min-kyc-meal-card",
+        "https://www.axis.bank.in/bank-smart/sms-banking/terms-and-conditions"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/Axis/overview.md",
+      "Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+      "Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+      "Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+      "Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+      "Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+      "Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+      "Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+      "Private-Banks/Axis/Savings-Accounts/digital-savings-account.md",
+      "Private-Banks/Axis/Savings-Accounts/savings-account.md",
+      "Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md",
+      "Private-Banks/Axis/Terms-Conditions/min-kyc-meal-card.md",
+      "Private-Banks/Axis/Terms-Conditions/terms-amp-conditions.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Kotak Mahindra Bank",
+    "sector": "Private-Banks",
+    "folder": "Kotak",
+    "url": "https://www.kotak.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html",
+        "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/kotak-811-credit-card.html"
+      ],
+      "Loans": [
+        "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan.html",
+        "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan/eligibility.html"
+      ],
+      "Interest-Rates": [
+        "https://www.kotak.bank.in/en/personal-banking/deposits/fixed-deposit.html",
+        "https://www.kotak.bank.in/en/personal-banking/deposits/senior-citizen-fixed-deposit.html"
+      ],
+      "Fees-Charges": [
+        "https://www.kotak.bank.in/en/personal-banking/cards/prepaid-card/forex-card/forex-card-fees-and-charges.html",
+        "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan/fees-and-charges.html"
+      ],
+      "Savings-Accounts": [
+        "https://www.kotak.bank.in/en/personal-banking/accounts/savings-account.html",
+        "https://www.kotak.bank.in/en/personal-banking/accounts/savings-account/everyday-plus-saving-account.html"
+      ],
+      "Offers-Perks": [
+        "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/credit-card-offers.html"
+      ],
+      "Terms-Conditions": [
+        "https://www.kotak.bank.in/en/customer-service/grievance-redressal.html",
+        "https://www.kotak.bank.in/en/customer-service/grievance-redressal/recovery-agent.html"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/Kotak/overview.md",
+      "Private-Banks/Kotak/Credit-Cards/credit-card.md",
+      "Private-Banks/Kotak/Credit-Cards/kotak811-credit-card.md",
+      "Private-Banks/Kotak/Loans/personal-loan.md",
+      "Private-Banks/Kotak/Loans/eligibility.md",
+      "Private-Banks/Kotak/Interest-Rates/regular-fixed-deposit.md",
+      "Private-Banks/Kotak/Interest-Rates/senior-citizen-fixed-deposit.md",
+      "Private-Banks/Kotak/Fees-Charges/fees-amp-charges.md",
+      "Private-Banks/Kotak/Fees-Charges/fees-amp-charges.md",
+      "Private-Banks/Kotak/Savings-Accounts/savings-account.md",
+      "Private-Banks/Kotak/Savings-Accounts/everyday-savings-account.md",
+      "Private-Banks/Kotak/Offers-Perks/credit-card-offers.md",
+      "Private-Banks/Kotak/Terms-Conditions/complaints.md",
+      "Private-Banks/Kotak/Terms-Conditions/recovery-agent.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "IDFC FIRST Bank",
+    "sector": "Private-Banks",
+    "folder": "IDFC-FIRST",
+    "url": "https://www.idfcfirstbank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.idfcfirst.bank.in/credit-card",
+        "https://www.idfcfirst.bank.in/personal-banking/payments/cc-bill-payment?utm_source=website&utm_medium=L1PersonalPayments&utm_campaign=CCBillPay"
+      ],
+      "Loans": [
+        "https://www.idfcfirst.bank.in/personal-banking/loans",
+        "https://www.idfcfirst.bank.in/personal-banking/loans/personal-loan?utm_source=website&utm_medium=L1PersonalLoans&utm_campaign=PL"
+      ],
+      "Interest-Rates": [
+        "https://www.idfcfirst.bank.in/personal-banking/accounts/savings-account/interest-rate?utm_source=website&utm_medium=L1PersonalAccounts&utm_campaign=SAInterestRate",
+        "https://www.idfcfirst.bank.in/personal-banking/deposits/fixed-deposit?utm_source=website&utm_medium=L1PersonalDeposits&utm_campaign=FD"
+      ],
+      "Fees-Charges": [
+        "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+        "https://www.idfcfirst.bank.in/support/personal-banking-fees-and-charges"
+      ],
+      "Savings-Accounts": [
+        "https://www.idfcfirst.bank.in/personal-banking/accounts/savings-account?utm_source=website&utm_medium=L1PersonalAccounts&utm_campaign=SavingsAccount",
+        "https://www.idfcfirst.bank.in/personal-banking/accounts/savings-account/senior-citizens-savings-account?utm_source=website&utm_medium=L1PersonalAccounts&utm_campaign=SCSavingsAccount"
+      ],
+      "Offers-Perks": [
+        "https://www.idfcfirst.bank.in/startup-banking/early-stage/lounge?utm_source=website&utm_medium=L1BusinessStartup&utm_campaign=Startup_launge"
+      ],
+      "Terms-Conditions": [
+        "https://www.idfcfirst.bank.in/personal-banking/accounts/nri-savings-account/nri-customer-care?utm_source=website&utm_medium=L1NRIServices&utm_campaign=CustomerCare",
+        "https://www.idfcfirst.bank.in/customer-care-sr/track-service-request"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/IDFC-FIRST/overview.md",
+      "Private-Banks/IDFC-FIRST/Credit-Cards/credit-card.md",
+      "Private-Banks/IDFC-FIRST/Credit-Cards/credit-card-bill-payments.md",
+      "Private-Banks/IDFC-FIRST/Loans/view-all.md",
+      "Private-Banks/IDFC-FIRST/Loans/personal-loan.md",
+      "Private-Banks/IDFC-FIRST/Interest-Rates/savings-account-interest-rates.md",
+      "Private-Banks/IDFC-FIRST/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/IDFC-FIRST/Fees-Charges/credit-card-most-important-terms-amp-conditions-mitc.md",
+      "Private-Banks/IDFC-FIRST/Fees-Charges/schedule-of-charges.md",
+      "Private-Banks/IDFC-FIRST/Savings-Accounts/savings-account.md",
+      "Private-Banks/IDFC-FIRST/Savings-Accounts/senior-citizens-savings-account.md",
+      "Private-Banks/IDFC-FIRST/Offers-Perks/startup-lounge.md",
+      "Private-Banks/IDFC-FIRST/Terms-Conditions/nri-customer-care.md",
+      "Private-Banks/IDFC-FIRST/Terms-Conditions/idfc-first-bank-customer-service-request-tracker-idfc-first-bank.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "IndusInd Bank",
+    "sector": "Private-Banks",
+    "folder": "IndusInd",
+    "url": "https://www.indusind.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html?utm_source=website&utm_medium=search_form&utm_campaign=popular_search_credit_card",
+        "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html"
+      ],
+      "Loans": [
+        "https://www.indusind.bank.in/in/en/personal/loans/personal-loan.html?utm_source=website&utm_medium=header_nav&utm_campaign=loans-personal_loan",
+        "https://www.indusind.bank.in/in/en/business/loans/small-ticket-business-loan.html?utm_source=website&utm_medium=header_nav&utm_campaign=loans-business_loan"
+      ],
+      "Interest-Rates": [
+        "https://www.indusind.bank.in/in/en/personal/deposits/fixed-deposit.html?utm_source=website&utm_medium=search_form&utm_campaign=popular_search_fixed_deposit",
+        "https://www.indusind.bank.in/in/en/personal/deposits/fixed-deposit.html?utm_source=website&utm_medium=header_nav&utm_campaign=accounts_deposits-fixed_deposit"
+      ],
+      "Savings-Accounts": [
+        "https://www.indusind.bank.in/content/dam/indusind-corporate/schedule-of-charges/savings-account/Revision-in-Schedule-of-Charges.pdf",
+        "https://www.indusind.bank.in/in/en/personal/cards/debit-card/duo-card.html"
+      ],
+      "Offers-Perks": [
+        "https://www.indusind.bank.in/in/en/personal/offers.html?utm_source=website&utm_medium=header_nav&utm_campaign=cards-quick_links-indusind_bank_offers"
+      ],
+      "Terms-Conditions": [
+        "https://www.indusind.bank.in/in/en/personal/grievance-redressal.html",
+        "https://www.indusind.bank.in/in/en/personal/faq.html"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/IndusInd/overview.md",
+      "Private-Banks/IndusInd/Credit-Cards/credit-card.md",
+      "Private-Banks/IndusInd/Credit-Cards/credit-card.md",
+      "Private-Banks/IndusInd/Loans/personal-loan.md",
+      "Private-Banks/IndusInd/Loans/business-loan.md",
+      "Private-Banks/IndusInd/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/IndusInd/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/IndusInd/Savings-Accounts/click-here.md",
+      "Private-Banks/IndusInd/Savings-Accounts/duo-card.md",
+      "Private-Banks/IndusInd/Offers-Perks/indusind-bank-offers.md",
+      "Private-Banks/IndusInd/Terms-Conditions/log-a-complaint.md",
+      "Private-Banks/IndusInd/Terms-Conditions/faqs.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "YES BANK",
+    "sector": "Private-Banks",
+    "folder": "YES-BANK",
+    "url": "https://www.yesbank.in/",
+    "status": "js_rendered_shell",
+    "discoveredCollections": {},
+    "ingestedFiles": [],
+    "note": "Static HTML returned only 2 links (client-side SPA shell); cannot extract static product pages via HTTP fetch alone."
+  },
+  {
+    "name": "Federal Bank",
+    "sector": "Private-Banks",
+    "folder": "Federal-Bank",
+    "url": "https://www.federalbank.co.in/",
+    "status": "blocked_antibot",
+    "discoveredCollections": {},
+    "ingestedFiles": [],
+    "note": "HTTP 200 anti-bot protection encountered; skipped without bypassing."
+  },
+  {
+    "name": "RBL Bank",
+    "sector": "Private-Banks",
+    "folder": "RBL-Bank",
+    "url": "https://www.rbl.bank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.rbl.bank.in/personal-banking/cards/credit-cards",
+        "https://www.rbl.bank.in/offers-and-promotions?type=155357"
+      ],
+      "Loans": [
+        "https://www.rbl.bank.in/personal-banking/loans",
+        "https://www.rbl.bank.in/personal-banking/loans/loan-against-securities"
+      ],
+      "Interest-Rates": [
+        "https://www.rbl.bank.in/personal-banking/term-deposits/digital-fixed-deposit",
+        "https://www.rbl.bank.in/personal-banking/term-deposits/ace-fixed-deposit"
+      ],
+      "Savings-Accounts": [
+        "https://www.rbl.bank.in/personal-banking/accounts/savings-accounts",
+        "https://www.rbl.bank.in/personal-banking/accounts/salary-account"
+      ],
+      "Offers-Perks": [
+        "https://www.rbl.bank.in/offers?type=155357&amp;cat%5B0%5D=155362"
+      ],
+      "Terms-Conditions": [
+        "https://www.rbl.bank.in/personal-banking/convenience-banking/re-kyc",
+        "https://www.rbl.bank.in/grievance-mechanism-flowchart"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/RBL-Bank/overview.md",
+      "Private-Banks/RBL-Bank/Credit-Cards/credit-cards.md",
+      "Private-Banks/RBL-Bank/Credit-Cards/credit-card-offers.md",
+      "Private-Banks/RBL-Bank/Loans/loans.md",
+      "Private-Banks/RBL-Bank/Loans/loan-against-securities.md",
+      "Private-Banks/RBL-Bank/Interest-Rates/digital-fixed-deposits.md",
+      "Private-Banks/RBL-Bank/Interest-Rates/ace-fixed-deposits.md",
+      "Private-Banks/RBL-Bank/Savings-Accounts/savings-account.md",
+      "Private-Banks/RBL-Bank/Savings-Accounts/salary-accounts.md",
+      "Private-Banks/RBL-Bank/Offers-Perks/flights-hotels-amp-travel.md",
+      "Private-Banks/RBL-Bank/Terms-Conditions/re-kyc.md",
+      "Private-Banks/RBL-Bank/Terms-Conditions/grievance-mechanism-flowchart.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Bandhan Bank",
+    "sector": "Private-Banks",
+    "folder": "Bandhan-Bank",
+    "url": "https://www.bandhanbank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Loans": [
+        "https://www.bandhan.bank.in/business-banking/other-purpose-micro-loans",
+        "https://www.bandhan.bank.in/business-banking/businesses-loan"
+      ],
+      "Interest-Rates": [
+        "https://www.bandhan.bank.in/personal/bandhan-bank-recurring-deposit",
+        "https://www.bandhan.bank.in//nri-banking/foreign-currency-non-resident-fixed-deposit?form"
+      ],
+      "Savings-Accounts": [
+        "https://bandhan.bank.in/personal/debit-card",
+        "https://www.bandhan.bank.in/personal/debit-card"
+      ],
+      "Offers-Perks": [
+        "https://bandhan.bank.in/debit-card-offers"
+      ],
+      "Terms-Conditions": [
+        "https://bandhan.bank.in/grievance-redressal",
+        "https://www.bandhan.bank.in/faq"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/Bandhan-Bank/overview.md",
+      "Private-Banks/Bandhan-Bank/Loans/loans-for-other-purposes-for-existing-micro-loan-customers.md",
+      "Private-Banks/Bandhan-Bank/Loans/loans-for-medium-amp-large-businesses.md",
+      "Private-Banks/Bandhan-Bank/Interest-Rates/recurring-deposits.md",
+      "Private-Banks/Bandhan-Bank/Interest-Rates/apply-now.md",
+      "Private-Banks/Bandhan-Bank/Savings-Accounts/debit-cards.md",
+      "Private-Banks/Bandhan-Bank/Savings-Accounts/debit-cards.md",
+      "Private-Banks/Bandhan-Bank/Terms-Conditions/grievance-redressal-form-bandhan-bank.md",
+      "Private-Banks/Bandhan-Bank/Terms-Conditions/faqs.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "IDBI Bank",
+    "sector": "Private-Banks",
+    "folder": "IDBI-Bank",
+    "url": "https://www.idbibank.in/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.idbi.bank.in/credit-card.aspx",
+        "https://www.idbi.bank.in/royal-credit-card.aspx"
+      ],
+      "Loans": [
+        "https://www.idbi.bank.in/auto-loan.aspx",
+        "https://www.idbi.bank.in/education-loan.aspx"
+      ],
+      "Interest-Rates": [
+        "https://www.idbi.bank.in/idbi-bank-freedom-deposit.aspx",
+        "https://www.idbi.bank.in/suvidha-tax-saving-fixed-deposit.aspx"
+      ],
+      "Savings-Accounts": [
+        "https://www.idbi.bank.in/advantage-savings-account.aspx",
+        "https://www.idbi.bank.in/advantage-diva-savings-account.aspx"
+      ],
+      "Offers-Perks": [
+        "https://www.idbi.bank.in/credit-card-offers.aspx"
+      ],
+      "Terms-Conditions": [
+        "https://www.idbi.bank.in/small-relaxed-kyc-saving-account.aspx",
+        "https://www.idbi.bank.in/sabka-basic-saving-account.aspx"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/IDBI-Bank/overview.md",
+      "Private-Banks/IDBI-Bank/Credit-Cards/credit-cards-overview.md",
+      "Private-Banks/IDBI-Bank/Credit-Cards/royale-signature-credit-card.md",
+      "Private-Banks/IDBI-Bank/Loans/i-zoomdrive-auto-loan.md",
+      "Private-Banks/IDBI-Bank/Loans/i-learn-education-loan.md",
+      "Private-Banks/IDBI-Bank/Interest-Rates/suvidha-fixed-deposit.md",
+      "Private-Banks/IDBI-Bank/Interest-Rates/suvidha-tax-saving-fixed-deposit.md",
+      "Private-Banks/IDBI-Bank/Savings-Accounts/advantage-account.md",
+      "Private-Banks/IDBI-Bank/Savings-Accounts/advantage-diva-account.md",
+      "Private-Banks/IDBI-Bank/Offers-Perks/credit-card-offers.md",
+      "Private-Banks/IDBI-Bank/Terms-Conditions/small-account-relaxed-kyc.md",
+      "Private-Banks/IDBI-Bank/Terms-Conditions/basic-savings-account-complete-kyc.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "South Indian Bank",
+    "sector": "Private-Banks",
+    "folder": "South-Indian-Bank",
+    "url": "https://www.southindianbank.com/",
+    "status": "unreachable",
+    "discoveredCollections": {},
+    "ingestedFiles": [],
+    "note": "fetch failed unable to verify the first certificate; if the root CA is installed locally, try running Node.js with --use-system-ca"
+  },
+  {
+    "name": "Karnataka Bank",
+    "sector": "Private-Banks",
+    "folder": "Karnataka-Bank",
+    "url": "https://karnatakabank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.karnatakabank.bank.in/personal/credit-cards",
+        "https://www.karnatakabank.bank.in/search/node?keys=credit%20card"
+      ],
+      "Loans": [
+        "https://www.karnatakabank.bank.in/personal/loans",
+        "https://www.karnatakabank.bank.in/personal/loans/home-loans"
+      ],
+      "Interest-Rates": [
+        "https://www.karnatakabank.bank.in/personal/term-deposits/fixed-deposit",
+        "https://www.karnatakabank.bank.in/personal/term-deposits/recurring-deposit"
+      ],
+      "Savings-Accounts": [
+        "https://www.karnatakabank.bank.in/personal/savings-account/whatsapp-banking",
+        "https://www.karnatakabank.bank.in/personal/savings-account"
+      ],
+      "Offers-Perks": [
+        "https://www.karnatakabank.bank.in/offer"
+      ],
+      "Terms-Conditions": [
+        "https://www.karnatakabank.bank.in/personal/savings-account/re-kyc",
+        "https://www.karnatakabank.bank.in/nri-priority-banking/accounts/update-kyc"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/Karnataka-Bank/overview.md",
+      "Private-Banks/Karnataka-Bank/Credit-Cards/credit-cards.md",
+      "Private-Banks/Karnataka-Bank/Credit-Cards/credit-card.md",
+      "Private-Banks/Karnataka-Bank/Loans/loans.md",
+      "Private-Banks/Karnataka-Bank/Loans/home-loans.md",
+      "Private-Banks/Karnataka-Bank/Interest-Rates/fixed-deposit.md",
+      "Private-Banks/Karnataka-Bank/Interest-Rates/recurring-deposit.md",
+      "Private-Banks/Karnataka-Bank/Savings-Accounts/whatsapp-banking.md",
+      "Private-Banks/Karnataka-Bank/Savings-Accounts/savings-accounts.md",
+      "Private-Banks/Karnataka-Bank/Offers-Perks/offers.md",
+      "Private-Banks/Karnataka-Bank/Terms-Conditions/update-kyc-online.md",
+      "Private-Banks/Karnataka-Bank/Terms-Conditions/update-kyc.md"
+    ],
+    "note": ""
+  },
+  {
+    "name": "City Union Bank",
+    "sector": "Private-Banks",
+    "folder": "City-Union-Bank",
+    "url": "https://www.cityunionbank.com/",
+    "status": "accessible",
+    "discoveredCollections": {
+      "Credit-Cards": [
+        "https://www.cityunionbank.com/cub-shriram-credit-card",
+        "https://www.cityunionbank.com/cub-salaryse-level-up-credit-card"
+      ],
+      "Loans": [
+        "https://www.cityunionbank.com/pre-qualified-unsecured-personal-loan",
+        "https://www.cityunionbank.com/cub-housing-loan-home-loan"
+      ],
+      "Interest-Rates": [
+        "https://www.cityunionbank.com/cub-fd-fixed-deposit-at-best-interest-rates",
+        "https://www.cityunionbank.com/cub-rd-recurring-deposit-at-best-interest-rates"
+      ],
+      "Fees-Charges": [
+        "https://www.cityunionbank.com/csk-srh-mitc-kfs"
+      ],
+      "Savings-Accounts": [
+        "https://www.cityunionbank.com/cub-sb-general",
+        "https://www.cityunionbank.com/cub-mahila"
+      ],
+      "Offers-Perks": [
+        "https://www.cityunionbank.com/grab-exciting-offers-and-best-deals"
+      ],
+      "Terms-Conditions": [
+        "https://www.cityunionbank.com/filemanager/Mar26/InsuranceFeatureDocument.pdf",
+        "https://www.cityunionbank.com/creditcard"
+      ]
+    },
+    "ingestedFiles": [
+      "Private-Banks/City-Union-Bank/overview.md",
+      "Private-Banks/City-Union-Bank/Credit-Cards/sgi-exclusive-cub-csk-srh-credit-cards.md",
+      "Private-Banks/City-Union-Bank/Credit-Cards/cub-salaryse-terms-and-conditions.md",
+      "Private-Banks/City-Union-Bank/Loans/cub-personal-loan-pqpl.md",
+      "Private-Banks/City-Union-Bank/Loans/cub-home-loan-housing-loan.md",
+      "Private-Banks/City-Union-Bank/Interest-Rates/cub-fixed-deposit-fd.md",
+      "Private-Banks/City-Union-Bank/Interest-Rates/cub-recurring-deposit-rd.md",
+      "Private-Banks/City-Union-Bank/Fees-Charges/csk-srh-terms-and-conditions.md",
+      "Private-Banks/City-Union-Bank/Savings-Accounts/cub-general-savings-account.md",
+      "Private-Banks/City-Union-Bank/Savings-Accounts/cub-mahila-savings-account.md",
+      "Private-Banks/City-Union-Bank/Offers-Perks/offers.md",
+      "Private-Banks/City-Union-Bank/Terms-Conditions/csk-srh-insurance-terms-and-conditions.md",
+      "Private-Banks/City-Union-Bank/Terms-Conditions/cub-dhi-credit-card-terms-and-conditions.md"
+    ],
+    "note": ""
+  }
+]

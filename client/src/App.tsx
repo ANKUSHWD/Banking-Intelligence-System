@@ -1,0 +1,308 @@
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { Loader2, ArrowLeft, Compass } from 'lucide-react';
+import { Navbar, ActiveTab } from './components/Navbar.js';
+import type { QueuedPrompt } from './components/ChatAssistant.js';
+import type { PageContextInfo } from './components/CardDetailPage.js';
+import { AuthProvider, useAuth } from './contexts/AuthContext.js';
+import { getRouteSeoMeta } from './lib/seo.js';
+
+const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
+const CardExplorer = lazy(() => import('./components/CardExplorer.js').then((m) => ({ default: m.CardExplorer })));
+const LoanCalculator = lazy(() => import('./components/LoanCalculator.js').then((m) => ({ default: m.LoanCalculator })));
+const DocumentAnalyzer = lazy(() => import('./components/DocumentAnalyzer.js').then((m) => ({ default: m.DocumentAnalyzer })));
+const CardDetailPage = lazy(() => import('./components/CardDetailPage.js').then((m) => ({ default: m.CardDetailPage })));
+const FloatingAskBankIQ = lazy(() => import('./components/FloatingAskBankIQ.js').then((m) => ({ default: m.FloatingAskBankIQ })));
+const AuthPages = lazy(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
+
+const RouteFallback = () => (
+  <div className="min-h-[50vh] flex items-center justify-center text-slate-500 dark:text-slate-400">
+    <Loader2 className="w-6 h-6 animate-spin text-sky-500" />
+  </div>
+);
+
+// Authentication gate enabled for security
+const AUTH_PAUSED_FOR_TESTING = false;
+
+const PATH_TO_TAB: Record<string, ActiveTab> = {
+  '/': 'chat',
+  '/chat': 'chat',
+  '/cards': 'cards',
+  '/loans': 'loans',
+  '/documents': 'documents',
+};
+
+function normalizePathname(raw: string): string {
+  const trimmed = raw.replace(/\/+$/, '');
+  return trimmed || '/';
+}
+
+function AuthenticatedApp() {
+  const { user, loading, passwordRecoveryMode } = useAuth();
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
+  );
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    const initialPath =
+      typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/';
+    return PATH_TO_TAB[initialPath] || 'chat';
+  });
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [cardPageContext, setCardPageContext] = useState<PageContextInfo | null>(null);
+  const [popupSignal, setPopupSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
+  const [queuedPrompt, setQueuedPrompt] = useState<QueuedPrompt | null>(null);
+  const [newChatOnReturnNonce, setNewChatOnReturnNonce] = useState(0);
+
+  const isNotFound = !(pathname in PATH_TO_TAB);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const nextPath = normalizePathname(window.location.pathname);
+      setPathname(nextPath);
+      if (nextPath in PATH_TO_TAB) {
+        setActiveTab(PATH_TO_TAB[nextPath]);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem('bankiq-theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      localStorage.setItem('bankiq-theme', theme);
+    } catch (e) {
+      console.warn('Failed to persist theme:', e);
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const meta = getRouteSeoMeta({
+      activeTab,
+      selectedCardId,
+      cardPageContext,
+      isNotFound,
+      isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && (passwordRecoveryMode || !user),
+      passwordRecoveryMode,
+      origin: window.location.origin,
+    });
+
+    document.title = meta.title;
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.setAttribute('content', content);
+    };
+    setMeta('meta[name="description"]', meta.description);
+    setMeta('meta[name="robots"]', meta.robots);
+    setMeta('meta[property="og:title"]', meta.title);
+    setMeta('meta[property="og:description"]', meta.description);
+    setMeta('meta[name="twitter:title"]', meta.title);
+    setMeta('meta[name="twitter:description"]', meta.description);
+
+    const canonicalUrl = `${window.location.origin}${meta.canonicalPath}`;
+    const imageUrl = `${window.location.origin}/logo.svg`;
+    setMeta('meta[property="og:url"]', canonicalUrl);
+    setMeta('meta[property="og:image"]', imageUrl);
+    setMeta('meta[name="twitter:image"]', imageUrl);
+    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalLink) canonicalLink.setAttribute('href', canonicalUrl);
+
+    const existingDynamic = document.getElementById('dynamic-jsonld');
+    if (meta.jsonLd) {
+      const script = existingDynamic || document.createElement('script');
+      script.id = 'dynamic-jsonld';
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = JSON.stringify(meta.jsonLd);
+      if (!existingDynamic) document.head.appendChild(script);
+    } else if (existingDynamic) {
+      existingDynamic.remove();
+    }
+  }, [activeTab, selectedCardId, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  // Returning directly to Banking Assistant from another tab starts a fresh chat,
+  // while keeping previous conversations in the left history sidebar.
+  const handleSelectTab = (nextTab: ActiveTab) => {
+    const nextPath = nextTab === 'chat' ? '/' : `/${nextTab}`;
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+      setPathname(nextPath);
+    }
+    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound) {
+      setNewChatOnReturnNonce((n) => n + 1);
+    }
+    setSelectedCardId(null);
+    setCardPageContext(null);
+    setPopupSignal(null);
+    setActiveTab(nextTab);
+  };
+
+  // Following up from Card Explorer or Loan Calculator appends to the current active chat
+  // so previous questions and answers remain visible in that conversation.
+  const enqueuePromptToChat = (question: string) => {
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== '/') {
+      window.history.pushState({}, '', '/');
+      setPathname('/');
+    }
+    setSelectedCardId(null);
+    setCardPageContext(null);
+    setPopupSignal(null);
+    setQueuedPrompt({ id: Date.now() + Math.random(), text: question });
+    setActiveTab('chat');
+  };
+
+  const handleOpenFloatingAiForCard = (initialPrompt?: string) => {
+    setPopupSignal({ nonce: Date.now() + Math.random(), prompt: initialPrompt });
+  };
+
+  const handleConsumeQueuedPrompt = useCallback((promptId: number) => {
+    setQueuedPrompt((prev) => (prev && prev.id === promptId ? null : prev));
+  }, []);
+
+  if (!AUTH_PAUSED_FOR_TESTING) {
+    if (loading) {
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center text-slate-600 dark:text-slate-300 space-y-3">
+          <Loader2 className="w-7 h-7 animate-spin text-sky-500" />
+          <p className="text-xs font-medium">Restoring your BankIQ session...</p>
+        </div>
+      );
+    }
+
+    if (passwordRecoveryMode) {
+      return (
+        <Suspense fallback={<RouteFallback />}>
+          <AuthPages initialMode="update_password" />
+        </Suspense>
+      );
+    }
+
+    if (!user) {
+      return (
+        <Suspense fallback={<RouteFallback />}>
+          <AuthPages />
+        </Suspense>
+      );
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white transition-colors duration-150">
+      <Navbar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+
+      <main className="flex-1">
+        {isNotFound ? (
+          <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-4">
+              <Compass className="w-7 h-7 text-sky-500 dark:text-sky-400" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400 mb-1">
+              404 · Page Not Found
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+              This route does not exist
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mb-6">
+              No BankIQ view matches <code className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-xs">{pathname}</code>. Return to the Banking Assistant or pick a tab above.
+            </p>
+            <button
+              type="button"
+              onClick={() => handleSelectTab('chat')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to BankIQ Home
+            </button>
+          </div>
+        ) : (
+          <Suspense fallback={<RouteFallback />}>
+            {/* Keep ChatAssistant mounted across tab switches & keyed by user.id for strict user isolation */}
+            <div className={activeTab === 'chat' ? 'block' : 'hidden'}>
+              <ChatAssistant
+                key={user?.id || 'guest'}
+                isActive={activeTab === 'chat'}
+                queuedPrompt={queuedPrompt}
+                onConsumeQueuedPrompt={handleConsumeQueuedPrompt}
+                newChatOnReturnNonce={newChatOnReturnNonce}
+              />
+            </div>
+            {activeTab === 'cards' &&
+              (selectedCardId ? (
+                <CardDetailPage
+                  cardId={selectedCardId}
+                  onSelectCardId={(id) => {
+                    setPopupSignal(null);
+                    setSelectedCardId(id);
+                  }}
+                  onBack={() => {
+                    setSelectedCardId(null);
+                    setCardPageContext(null);
+                    setPopupSignal(null);
+                  }}
+                  onAskCardAi={handleOpenFloatingAiForCard}
+                  onContextUpdate={(ctx) => setCardPageContext(ctx)}
+                />
+              ) : (
+                <CardExplorer
+                  onAskAboutCard={enqueuePromptToChat}
+                  onSelectCard={(cardId) => {
+                    setPopupSignal(null);
+                    setSelectedCardId(cardId);
+                  }}
+                />
+              ))}
+            {activeTab === 'loans' && <LoanCalculator onAskAboutLoan={enqueuePromptToChat} />}
+            {activeTab === 'documents' && <DocumentAnalyzer />}
+          </Suspense>
+        )}
+      </main>
+
+      {!isNotFound && activeTab === 'cards' && selectedCardId && (
+        <Suspense fallback={null}>
+          <FloatingAskBankIQ
+            pageContext={
+              cardPageContext || {
+                view: 'card_detail',
+                summary: 'Loading 360° card profile.',
+              }
+            }
+            openSignal={popupSignal}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AuthenticatedApp />
+    </AuthProvider>
+  );
+}
+
+export default App;

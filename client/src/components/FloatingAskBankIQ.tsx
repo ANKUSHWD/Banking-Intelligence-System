@@ -1,0 +1,429 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Bot,
+  ExternalLink,
+  Loader2,
+  Minimize2,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { PageContextInfo } from './CardDetailPage';
+import { useAuth } from '../contexts/AuthContext.js';
+import { safeHttpUrl } from '../lib/url.js';
+
+interface PopupCitation {
+  bankName: string;
+  productName: string;
+  pageNumber: number;
+  sourceUrl?: string | null;
+}
+
+interface PopupMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  citations?: PopupCitation[];
+}
+
+interface FloatingAskBankIQProps {
+  pageContext: PageContextInfo;
+  openSignal?: { nonce: number; prompt?: string } | null;
+}
+
+export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
+  pageContext,
+  openSignal,
+}) => {
+  const { getAccessToken } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<PopupMessage[]>([]);
+  const lastContextKeyRef = useRef<string>('');
+  const lastSignalNonceRef = useRef<number>(0);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const contextKey = `${pageContext.view}|${pageContext.bankName || ''}|${pageContext.productName || ''}`;
+
+  // Reset intro greeting smoothly when switching to a different card/page while preserving active conversation on same card
+  useEffect(() => {
+    if (lastContextKeyRef.current !== contextKey) {
+      lastContextKeyRef.current = contextKey;
+      setMessages([]);
+    }
+  }, [contextKey]);
+
+  // Handle external trigger from "Ask BankIQ AI" hero button
+  useEffect(() => {
+    if (!openSignal || openSignal.nonce === lastSignalNonceRef.current) return;
+    lastSignalNonceRef.current = openSignal.nonce;
+    setIsOpen(true);
+    if (openSignal.prompt && openSignal.prompt.trim()) {
+      void sendQuestion(openSignal.prompt.trim());
+    } else {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [openSignal]);
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
+
+  const contextLabel = pageContext.productName
+    ? `${pageContext.bankName} · ${pageContext.productName}`
+    : pageContext.view === 'cards'
+    ? 'Card Explorer Screen'
+    : pageContext.view === 'loans'
+    ? 'Loan Intelligence Calculator'
+    : pageContext.view === 'documents'
+    ? 'Document Analyzer & Knowledge Base'
+    : 'BankIQ Assistant Workspace';
+
+  const sendQuestion = async (overrideText?: string) => {
+    const question = (overrideText ?? input).trim();
+    if (!question || loading) return;
+
+    const history = messages
+      .filter((m) => m.content.trim().length > 0)
+      .map((m) => ({
+        role: m.role === 'user' ? ('user' as const) : ('model' as const),
+        parts: [{ text: m.content }],
+      }));
+
+    const userMsg: PopupMessage = {
+      id: `u_${Date.now()}`,
+      role: 'user',
+      content: question,
+    };
+    const assistantId = `a_${Date.now() + 1}`;
+    const assistantMsg: PopupMessage = {
+      id: assistantId,
+      role: 'assistant',
+      content: '',
+      citations: [],
+    };
+
+    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    if (!overrideText) setInput('');
+    setLoading(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+
+    const payload = {
+      question,
+      history,
+      pageContext,
+      persist: false,
+    };
+
+    const token = await getAccessToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    try {
+      const response = await fetch('/api/chat/stream', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error('Stream unavailable');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data: ')) continue;
+          let data: any;
+          try {
+            data = JSON.parse(trimmed.slice(6));
+          } catch {
+            continue;
+          }
+
+          if (data.type === 'error') {
+            throw new Error(data.error || 'Assistant stream failed.');
+          } else if (data.type === 'metadata') {
+            const cits: PopupCitation[] = Array.isArray(data.citations) ? data.citations : [];
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, citations: cits } : m))
+            );
+          } else if (data.type === 'token' && typeof data.text === 'string') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: m.content + data.text } : m
+              )
+            );
+          }
+        }
+      }
+    } catch {
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  content: json.answer || json.error || 'Could not retrieve answer.',
+                  citations: Array.isArray(json.citations) ? json.citations : [],
+                }
+              : m
+          )
+        );
+      } catch (err: any) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  content: err?.message || 'Unable to connect to BankIQ AI right now.',
+                }
+              : m
+          )
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className={`fixed right-5 z-40 flex flex-col items-end ${
+        pageContext.view === 'chat' ? 'bottom-24' : 'bottom-5'
+      }`}
+    >
+      {isOpen && (
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[78vh] bg-white border border-slate-200 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+          {/* Popup Header */}
+          <div className="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-sm font-bold">
+                <Sparkles className="w-4 h-4 text-blue-400 shrink-0" />
+                <span>Ask BankIQ</span>
+              </div>
+              <p className="text-[11px] text-slate-300 truncate mt-0.5" title={contextLabel}>
+                Scanned: {contextLabel}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {messages.length > 0 && (
+                <button
+                  onClick={() => setMessages([])}
+                  title="Reset popup conversation"
+                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                onClick={() => setIsOpen(false)}
+                title="Minimize"
+                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+              >
+                <Minimize2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50">
+            {messages.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600">
+                <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <Bot className="w-4 h-4 text-blue-600" />
+                  Context-Aware Banking Assistant
+                </div>
+                <p className="leading-relaxed">
+                  I&apos;ve scanned your active screen (<strong>{contextLabel}</strong>). Ask anything — I&apos;ll answer from verified bank documents and clearly distinguish bank terms from general RBI rules.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(pageContext.productName
+                    ? [
+                        `Explain ${pageContext.productName} key fees & exclusions`,
+                        `Check RBI liability rules vs bank terms`,
+                        `Who is eligible for this card?`,
+                      ]
+                    : pageContext.view === 'loans'
+                    ? [
+                        `Explain what's on this screen`,
+                        `Explain RBI floating rate foreclosure fee ban`,
+                      ]
+                    : pageContext.view === 'documents'
+                    ? [
+                        `How does BankIQ RAG index uploaded PDFs?`,
+                        `What document types give best card accuracy?`,
+                      ]
+                    : [
+                        `Explain what's on this screen`,
+                        `Compare RBI card closure & billing rules`,
+                      ]
+                  ).map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => void sendQuestion(q)}
+                      className="text-left text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`flex flex-col ${
+                    m.role === 'user' ? 'items-end' : 'items-start'
+                  }`}
+                >
+                  <div
+                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                      m.role === 'user'
+                        ? 'bg-blue-600 text-white rounded-br-sm'
+                        : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-xs'
+                    }`}
+                  >
+                    {m.content ? (
+                      m.role === 'assistant' ? (
+                        <div className="space-y-1">
+                          {m.content.split('\n').map((line, li) => {
+                            const t = line.trim();
+                            if (!t || t === '---') return <div key={li} className="h-1" />;
+                            const clean = t
+                              .replace(/^#{1,4}\s*/, '')
+                              .replace(/\*\*(.*?)\*\*/g, '$1')
+                              .replace(/^\*\s+/, '• ');
+                            const isHeading = /^#{1,4}\s+/.test(t);
+                            return (
+                              <p key={li} className={isHeading ? 'font-bold text-slate-900 mt-1' : ''}>
+                                {clean}
+                              </p>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        m.content
+                      )
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-slate-400">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Checking official docs &amp; RBI rules...
+                      </span>
+                    )}
+
+                    {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
+                        {Array.from(
+                          new Map(
+                            m.citations.map((c) => [`${c.bankName}|${c.productName}|${c.pageNumber}`, c])
+                          ).values()
+                        )
+                          .slice(0, 3)
+                          .map((c, idx) =>
+                            safeHttpUrl(c.sourceUrl) ? (
+                              <a
+                                key={idx}
+                                href={safeHttpUrl(c.sourceUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              >
+                                {c.bankName} p.{c.pageNumber}
+                                <ExternalLink className="w-2.5 h-2.5" />
+                              </a>
+                            ) : (
+                              <span
+                                key={idx}
+                                className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600"
+                              >
+                                {c.bankName} · {c.productName} p.{c.pageNumber}
+                              </span>
+                            )
+                          )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input + Required Disclaimer Footer */}
+          <div className="bg-white border-t border-slate-200 p-3 shrink-0 space-y-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendQuestion();
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask a follow-up about this page..."
+                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white transition-colors"
+                aria-label="Send popup question"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              </button>
+            </form>
+            <p className="text-[9.5px] text-slate-400 text-center leading-tight">
+              AI can make mistakes. Bank terms should be different, check info.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Bottom-Right Trigger Button */}
+      <button
+        onClick={() => {
+          setIsOpen((prev) => !prev);
+          if (!isOpen) requestAnimationFrame(() => inputRef.current?.focus());
+        }}
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xl border border-slate-700 transition-transform active:scale-95"
+      >
+        {isOpen ? (
+          <>
+            <X className="w-4 h-4 text-slate-300" />
+            <span>Close BankIQ</span>
+          </>
+        ) : (
+          <>
+            <Sparkles className="w-4 h-4 text-blue-400" />
+            <span>Ask BankIQ</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+};

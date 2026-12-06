@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#0284c7" />
+    <meta name="robots" content="index, follow" />
+
+    <title>BankIQ | Indian Banking Intelligence Platform</title>
+    <meta
+      name="description"
+      content="BankIQ is an AI-powered Indian banking intelligence platform for comparing credit & debit cards, calculating loan EMIs, and verifying RBI & bank MITC rules with citations."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo.svg" />
+    <link rel="canonical" href="https://bankiq.in/" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BankIQ" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="BankIQ | Indian Banking Intelligence Platform" />
+    <meta
+      property="og:description"
+      content="Compare Indian credit & debit cards, calculate Standard/Step-Up/Balloon loan EMIs, and inspect official RBI & bank MITC clauses with verified citations."
+    />
+    <meta property="og:url" content="https://bankiq.in/" />
+    <meta property="og:image" content="https://bankiq.in/logo.svg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="BankIQ | Indian Banking Intelligence Platform" />
+    <meta
+      name="twitter:description"
+      content="Compare Indian credit & debit cards, calculate loan EMIs, and verify official RBI & bank policy documents."
+    />
+    <meta name="twitter:image" content="https://bankiq.in/logo.svg" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "BankIQ",
+        "url": "https://bankiq.in/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["en-IN", "hi-IN"],
+        "description": "Indian Banking Intelligence Platform for grounded banking Q&A, credit & debit card comparisons, loan EMI calculations, and official MITC document inspection.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "BankIQ",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://bankiq.in/logo.svg"
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://ewubmskbvzquiwfzlmjq.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://accounts.google.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bankiq-theme');
+          var isDark = saved ? saved === 'dark' : true; // Default dark for finance dashboard
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

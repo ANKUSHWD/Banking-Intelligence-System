@@ -1,0 +1,711 @@
+{
+  "generatedAt": "2026-12-01T21:02:29.058Z",
+  "verifiedStructuredProducts": [],
+  "crawledLoanPages": [
+    {
+      "bankName": "State Bank of India",
+      "collection": "Loans",
+      "productName": "Personal Loans",
+      "sourceUrl": "https://sbi.bank.in/web/personal-banking/loans/personal-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.5,
+        10,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85,
+        6.9,
+        8.45
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "State Bank of India",
+      "collection": "Loans",
+      "productName": "Pension Loans",
+      "sourceUrl": "https://sbi.bank.in/web/personal-banking/pension-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.5,
+        10,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85,
+        6.9,
+        8.45
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Loans",
+      "productName": "bob swabhoomi home loan",
+      "sourceUrl": "https://bankofbaroda.bank.in/loans/home-loan/bob-swabhoomi-home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        15,
+        0.25,
+        20,
+        25,
+        40
+      ],
+      "observedInrAmounts": [
+        5000000,
+        75
+      ]
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Loans",
+      "productName": "bob Green Home Loan",
+      "sourceUrl": "https://bankofbaroda.bank.in/loans/home-loan/bob-green-home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        15,
+        50
+      ],
+      "observedInrAmounts": [
+        5000000
+      ]
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Loans",
+      "productName": "Home loan for NRIs",
+      "sourceUrl": "https://www.canarabank.bank.in/home-loan-for-nris",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10,
+        25,
+        20,
+        0.5
+      ],
+      "observedInrAmounts": [
+        75,
+        1500,
+        10000
+      ]
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Loans",
+      "productName": "Interest Rate Range on Loans",
+      "sourceUrl": "https://www.canarabank.bank.in/pages/interest-rate-range-on-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        8.25,
+        7.4,
+        10.25,
+        8.31,
+        7.7,
+        15.25,
+        9.34,
+        9.3,
+        11.8,
+        10.23,
+        9.5,
+        10.05
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Union Bank of India",
+      "collection": "Loans",
+      "productName": "MSME Loan view>",
+      "sourceUrl": "https://www.unionbankofindia.bank.in/en/subcatlist/msme",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Union Bank of India",
+      "collection": "Loans",
+      "productName": "Gold Loan view >",
+      "sourceUrl": "https://www.unionbankofindia.bank.in/en/listing/gold-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        0.1,
+        0.35,
+        0.25,
+        1.4,
+        1.65,
+        1.3,
+        1.55,
+        0.7,
+        0.95,
+        0.6,
+        0.85
+      ],
+      "observedInrAmounts": [
+        50
+      ]
+    },
+    {
+      "bankName": "Indian Bank",
+      "collection": "Loans",
+      "productName": "Home Loan",
+      "sourceUrl": "https://indianbank.bank.in/en/home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Bank",
+      "collection": "Loans",
+      "productName": "Vehicle Loan",
+      "sourceUrl": "https://indianbank.bank.in/en/vehicle-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Loans",
+      "productName": "Maha Super Housing Loan Scheme",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/personal-banking/loans/home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.25,
+        0.05,
+        0.25,
+        7.7,
+        8.35,
+        7.1,
+        7.15
+      ],
+      "observedInrAmounts": [
+        45643
+      ]
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Loans",
+      "productName": "Maha Super Car loan Scheme",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/personal-banking/loans/car-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.7,
+        0.25,
+        12,
+        7.25,
+        8.35,
+        7.1,
+        7.15
+      ],
+      "observedInrAmounts": [
+        40000,
+        5000,
+        35000,
+        1260000
+      ]
+    },
+    {
+      "bankName": "Central Bank of India",
+      "collection": "Loans",
+      "productName": "Housing Loans",
+      "sourceUrl": "https://centralbank.bank.in/en/housing-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Loans",
+      "productName": "Know More",
+      "sourceUrl": "https://www.iob.bank.in/en/personal-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        50,
+        30
+      ],
+      "observedInrAmounts": [
+        50000,
+        84000
+      ]
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Loans",
+      "productName": "Know More",
+      "sourceUrl": "https://www.iob.bank.in/en/home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        20,
+        8.4,
+        8.5,
+        25
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Loans",
+      "productName": "More",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/loans/advances",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        25,
+        2,
+        3,
+        0.5
+      ],
+      "observedInrAmounts": [
+        1500,
+        15000
+      ]
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Loans",
+      "productName": "More",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/personal-loans-advances",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        50,
+        6.9,
+        0.25,
+        0.35,
+        0.5,
+        10,
+        0.1,
+        15,
+        20,
+        30,
+        1,
+        0.3
+      ],
+      "observedInrAmounts": [
+        75,
+        50000,
+        100000,
+        20000,
+        30000,
+        150000,
+        1500,
+        15000,
+        1000,
+        10000,
+        8000,
+        60000
+      ]
+    },
+    {
+      "bankName": "Punjab & Sind Bank",
+      "collection": "Loans",
+      "productName": "Home loan",
+      "sourceUrl": "https://punjabandsind.bank.in/content/home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Punjab & Sind Bank",
+      "collection": "Loans",
+      "productName": "Education Loan",
+      "sourceUrl": "https://punjabandsind.bank.in/content/education-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Loans",
+      "productName": "Speciale Activ Rewarding account for our Home Loan customers",
+      "sourceUrl": "https://www.hdfc.bank.in/savings-account/speciale-activ-account",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5
+      ],
+      "observedInrAmounts": [
+        2200,
+        1000,
+        300,
+        41350,
+        25000
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Loans",
+      "productName": "Loan for Salaried/Individual",
+      "sourceUrl": "https://www.hdfc.bank.in/loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Loans",
+      "productName": "Personal Loan",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/loans/personal-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10.25,
+        15,
+        11,
+        12,
+        13,
+        14,
+        10.5,
+        2
+      ],
+      "observedInrAmounts": [
+        50,
+        30000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Loans",
+      "productName": "Home Loan",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/loans/home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        8,
+        10,
+        12,
+        15,
+        18,
+        1,
+        5,
+        20,
+        16,
+        9,
+        11
+      ],
+      "observedInrAmounts": [
+        40076,
+        404554,
+        240455,
+        280871,
+        48000,
+        180000,
+        2256,
+        200000,
+        90244,
+        29301,
+        5560,
+        23741
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Loans",
+      "productName": "Loan Against Fixed Deposit",
+      "sourceUrl": "https://www.axis.bank.in/loans/loan-against-fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        2,
+        5,
+        10.75,
+        8.39,
+        8,
+        26
+      ],
+      "observedInrAmounts": [
+        25000,
+        100000,
+        500
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Loans",
+      "productName": "24x7 OD Against FD",
+      "sourceUrl": "https://www.axis.bank.in/loans/24x7-instant-loan/24x7-overdraft-against-fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        2,
+        7.5,
+        9.75,
+        8.55
+      ],
+      "observedInrAmounts": [
+        50000,
+        25000,
+        85000,
+        100000
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Loans",
+      "productName": "Personal Loan",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan.html",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10.99,
+        9.99
+      ],
+      "observedInrAmounts": [
+        50000,
+        21737
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Loans",
+      "productName": "Eligibility",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan/eligibility.html",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10.99
+      ],
+      "observedInrAmounts": [
+        10000,
+        100000,
+        500000,
+        200000,
+        25000,
+        30000,
+        20000,
+        50000,
+        56000
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Loans",
+      "productName": "View All",
+      "sourceUrl": "https://www.idfcfirst.bank.in/personal-banking/loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199,
+        2222
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Loans",
+      "productName": "Personal Loan",
+      "sourceUrl": "https://www.idfcfirst.bank.in/personal-banking/loans/personal-loan?utm_source=website&utm_medium=L1PersonalLoans&utm_campaign=PL",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25,
+        38,
+        0.83,
+        4,
+        5,
+        2,
+        18
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199,
+        5072,
+        43435,
+        243435,
+        50000,
+        4614
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Loans",
+      "productName": "Personal Loan",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/loans/personal-loan.html?utm_source=website&utm_medium=header_nav&utm_campaign=loans-personal_loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10.49,
+        4,
+        7.25,
+        7.85,
+        6,
+        2,
+        3.5,
+        30
+      ],
+      "observedInrAmounts": [
+        30000,
+        25000,
+        50000,
+        50
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Loans",
+      "productName": "Business Loan",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/business/loans/small-ticket-business-loan.html?utm_source=website&utm_medium=header_nav&utm_campaign=loans-business_loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        15.99,
+        2,
+        5.5,
+        5,
+        3.5
+      ],
+      "observedInrAmounts": [
+        1000,
+        1500,
+        50,
+        200000
+      ]
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Loans",
+      "productName": "Loans",
+      "sourceUrl": "https://www.rbl.bank.in/personal-banking/loans",
+      "effectiveDate": "2026-11-26",
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Loans",
+      "productName": "Loan Against Securities",
+      "sourceUrl": "https://www.rbl.bank.in/personal-banking/loans/loan-against-securities",
+      "effectiveDate": "2026-11-26",
+      "observedRatesPercent": [
+        45
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bandhan Bank",
+      "collection": "Loans",
+      "productName": "Loans for Other Purposes for Existing Micro Loan Customers",
+      "sourceUrl": "https://www.bandhan.bank.in/business-banking/other-purpose-micro-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        1000,
+        15000
+      ]
+    },
+    {
+      "bankName": "Bandhan Bank",
+      "collection": "Loans",
+      "productName": "Loans for Medium &amp; Large Businesses",
+      "sourceUrl": "https://www.bandhan.bank.in/business-banking/businesses-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Loans",
+      "productName": "i_zoomdrive Auto Loan",
+      "sourceUrl": "https://www.idbi.bank.in/auto-loan.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1
+      ],
+      "observedInrAmounts": [
+        240000
+      ]
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Loans",
+      "productName": "I_learn Education Loan",
+      "sourceUrl": "https://www.idbi.bank.in/education-loan.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Loans",
+      "productName": "Loans",
+      "sourceUrl": "https://www.karnatakabank.bank.in/personal/loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10,
+        15
+      ],
+      "observedInrAmounts": [
+        3499,
+        44444,
+        3999,
+        825,
+        999,
+        500
+      ]
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Loans",
+      "productName": "Home Loans",
+      "sourceUrl": "https://www.karnatakabank.bank.in/personal/loans/home-loans",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5
+      ],
+      "observedInrAmounts": [
+        50000,
+        13800,
+        10000,
+        120000,
+        750,
+        500
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Loans",
+      "productName": "CUB Personal Loan - PQPL",
+      "sourceUrl": "https://www.cityunionbank.com/pre-qualified-unsecured-personal-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        11,
+        16,
+        1,
+        2
+      ],
+      "observedInrAmounts": [
+        100000
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Loans",
+      "productName": "CUB Home Loan / Housing Loan",
+      "sourceUrl": "https://www.cityunionbank.com/cub-housing-loan-home-loan",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        20000
+      ]
+    }
+  ]
+}

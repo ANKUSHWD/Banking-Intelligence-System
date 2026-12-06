@@ -1,0 +1,410 @@
+{
+  "generatedAt": "2026-12-01T21:02:29.059Z",
+  "crawledOfferPages": [
+    {
+      "bankName": "State Bank of India",
+      "collection": "Offers-Perks",
+      "productName": "Debit Card Offers",
+      "sourceUrl": "https://sbi.bank.in/web/personal-banking/cards/debit-card/debit-card-offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.5,
+        10,
+        15,
+        25,
+        32,
+        50,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3
+      ],
+      "observedInrAmounts": [
+        2500,
+        50000,
+        7500,
+        100000,
+        2000,
+        100,
+        599,
+        200,
+        1199,
+        399,
+        150,
+        999
+      ]
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://bankofbaroda.bank.in/personal-banking/offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Offers-Perks",
+      "productName": "EXCLUSIVE OFFERS",
+      "sourceUrl": "https://www.canarabank.bank.in/pages/exclusive-offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Bank",
+      "collection": "Offers-Perks",
+      "productName": "Ind Advantage (Reward Program)",
+      "sourceUrl": "https://indianbank.bank.in/en/ind-advantage-reward-program",
+      "effectiveDate": "2026-04-11",
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        200,
+        10000,
+        10001,
+        30000,
+        30001,
+        500
+      ]
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Offers-Perks",
+      "productName": "All Offers",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.25,
+        7.7,
+        8.35,
+        7.1,
+        7.15
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offer-Zone",
+      "sourceUrl": "https://www.iob.bank.in/en/offer-zone",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        2,
+        35,
+        25,
+        20,
+        15,
+        30,
+        40,
+        50,
+        10,
+        7,
+        5,
+        8
+      ],
+      "observedInrAmounts": [
+        299,
+        500,
+        2199,
+        200,
+        499,
+        2000,
+        1999,
+        125,
+        249,
+        110,
+        199,
+        100
+      ]
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/home",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        50000,
+        100000
+      ]
+    },
+    {
+      "bankName": "Punjab & Sind Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://punjabandsind.bank.in/content/offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Offers-Perks",
+      "productName": "Tata Neu Infinity HDFC Bank Credit Card Extraordinary Rewards. Ready for You.",
+      "sourceUrl": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        1.5,
+        0.5,
+        1
+      ],
+      "observedInrAmounts": [
+        50000,
+        400,
+        5000,
+        500,
+        300000,
+        100000,
+        120000,
+        121779,
+        1499
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://www.icici.bank.in/campaigns/bonanza/index",
+      "effectiveDate": "2026-12-31",
+      "observedRatesPercent": [
+        12,
+        10,
+        5,
+        7,
+        26,
+        27.5,
+        25,
+        20,
+        15,
+        7.5,
+        35,
+        8
+      ],
+      "observedInrAmounts": [
+        5000,
+        10000,
+        12500,
+        7500,
+        15000,
+        11250,
+        2490,
+        4000,
+        2000,
+        20000,
+        18000,
+        69999
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Offers-Perks",
+      "productName": "Axis Bank Rewards Credit Card",
+      "sourceUrl": "https://www.axis.bank.in/cards/credit-card/rewards-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        15,
+        10,
+        3.75,
+        2.5,
+        2,
+        3.5,
+        4,
+        3
+      ],
+      "observedInrAmounts": [
+        1000,
+        125,
+        30000,
+        150,
+        500,
+        7000,
+        50000,
+        400,
+        5000,
+        175,
+        750,
+        1200
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Offers-Perks",
+      "productName": "Credit Card Offers",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/credit-card-offers.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        20,
+        10,
+        15
+      ],
+      "observedInrAmounts": [
+        20000,
+        500,
+        1499,
+        4000,
+        10000,
+        750,
+        3000
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Offers-Perks",
+      "productName": "Startup Lounge",
+      "sourceUrl": "https://www.idfcfirst.bank.in/startup-banking/early-stage/lounge?utm_source=website&utm_medium=L1BusinessStartup&utm_campaign=Startup_launge",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Offers-Perks",
+      "productName": "IndusInd Bank Offers",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/offers.html?utm_source=website&utm_medium=header_nav&utm_campaign=cards-quick_links-indusind_bank_offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10,
+        25
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Offers-Perks",
+      "productName": "Flights, Hotels &amp; Travel",
+      "sourceUrl": "https://www.rbl.bank.in/offers?type=155357&amp;cat%5B0%5D=155362",
+      "effectiveDate": "2026-11-30",
+      "observedRatesPercent": [
+        5,
+        15,
+        25,
+        26,
+        22.5,
+        10
+      ],
+      "observedInrAmounts": [
+        4000,
+        3000,
+        150,
+        1499,
+        300,
+        1000,
+        2500,
+        100,
+        999,
+        7500,
+        500,
+        3500
+      ]
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Offers-Perks",
+      "productName": "Credit Card Offers",
+      "sourceUrl": "https://www.idbi.bank.in/credit-card-offers.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://www.karnatakabank.bank.in/offer",
+      "effectiveDate": "2026-07-30",
+      "observedRatesPercent": [
+        10,
+        15
+      ],
+      "observedInrAmounts": [
+        500,
+        3499,
+        44444,
+        3999,
+        825,
+        999
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Offers-Perks",
+      "productName": "Offers",
+      "sourceUrl": "https://www.cityunionbank.com/grab-exciting-offers-and-best-deals",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    }
+  ],
+  "verifiedCardRewards": [
+    {
+      "bankName": "HDFC Bank",
+      "productName": "Regalia Gold Credit Card",
+      "rewardRatePercent": 2.67,
+      "keyFeatures": [
+        "4 Reward Points per Rs. 150 retail spend",
+        "5X Reward Points on Marks & Spencer, Myntra, Nykaa, Reliance Digital",
+        "12 domestic lounge visits per year",
+        "6 international Priority Pass lounge visits"
+      ],
+      "exclusions": [
+        "Rent payments",
+        "Wallet top-ups",
+        "Government taxes",
+        "Fuel transactions"
+      ]
+    },
+    {
+      "bankName": "State Bank of India",
+      "productName": "SimplyCLICK Credit Card",
+      "rewardRatePercent": 1.25,
+      "keyFeatures": [
+        "10X Reward Points on Apollo 24/7, BookMyShow, Cleartrip, Domino’s, Myntra, Netmeds, Yatra",
+        "5X Reward Points on all other online spends",
+        "Rs. 500 Amazon.in voucher welcome benefit"
+      ],
+      "exclusions": [
+        "Fuel purchases",
+        "Wallet loads",
+        "Property rent payments",
+        "Utility bills"
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "productName": "Amazon Pay ICICI Credit Card",
+      "rewardRatePercent": 5,
+      "keyFeatures": [
+        "Lifetime Free card (No joining or annual renewal fee)",
+        "5% unlimited cashback on Amazon.in for Prime members",
+        "3% unlimited cashback on Amazon.in for non-Prime members",
+        "2% cashback on 100+ partner merchants paying via Amazon Pay",
+        "1% cashback on all other spends"
+      ],
+      "exclusions": [
+        "Gold/silver bullion",
+        "EMI purchases on Amazon",
+        "Fuel surcharge",
+        "Wallet reloads"
+      ]
+    }
+  ]
+}

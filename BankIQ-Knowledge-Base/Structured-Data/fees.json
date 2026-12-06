@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-12-01T21:02:29.058Z",
+  "crawledFeePages": [
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Fees-Charges",
+      "productName": "Deposit Locker Fees &amp; Charges",
+      "sourceUrl": "https://www.hdfc.bank.in/safe-deposit-locker",
+      "effectiveDate": "2023-12-31",
+      "observedRatesPercent": [
+        18
+      ],
+      "observedInrAmounts": [
+        4000,
+        3300,
+        2200,
+        1000,
+        7500,
+        5000,
+        3000,
+        2000,
+        12500,
+        10000,
+        15000,
+        8000
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Fees-Charges",
+      "productName": "Fees and Charges",
+      "sourceUrl": "https://www.hdfc.bank.in/wholesale-banking/fees-and-charges/penal-charges-ecg",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        2,
+        24,
+        18
+      ],
+      "observedInrAmounts": [
+        450,
+        2500,
+        5000
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Fees-Charges",
+      "productName": "Fees &amp; Charges",
+      "sourceUrl": "https://www.axis.bank.in/fees-and-charges",
+      "effectiveDate": "2026-02-01",
+      "observedRatesPercent": [
+        1.25,
+        2,
+        1,
+        8
+      ],
+      "observedInrAmounts": [
+        5000,
+        1200,
+        500,
+        100,
+        100000,
+        50
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Fees-Charges",
+      "productName": "Fees &amp; Charges",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/cards/prepaid-card/forex-card/forex-card-fees-and-charges.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        3.5,
+        1,
+        0.5,
+        0.1,
+        18
+      ],
+      "observedInrAmounts": [
+        250,
+        100000,
+        1000,
+        60000,
+        10000
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Fees-Charges",
+      "productName": "Fees &amp; Charges",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan/fees-and-charges.html",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        9.99,
+        5,
+        8,
+        4,
+        2,
+        20,
+        1,
+        13.5,
+        25,
+        0.4,
+        10.25,
+        23
+      ],
+      "observedInrAmounts": [
+        750,
+        500,
+        200,
+        1000,
+        495,
+        50000
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Fees-Charges",
+      "productName": "Credit Card Most Important Terms &amp; Conditions (MITC)",
+      "sourceUrl": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1.5,
+        5,
+        9,
+        7,
+        3,
+        2,
+        1,
+        6,
+        8,
+        4,
+        38,
+        23
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Fees-Charges",
+      "productName": "Schedule Of Charges",
+      "sourceUrl": "https://www.idfcfirst.bank.in/support/personal-banking-fees-and-charges",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199
+      ]
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Fees-Charges",
+      "productName": "CSK SRH Terms and Conditions",
+      "sourceUrl": "https://www.cityunionbank.com/csk-srh-mitc-kfs",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    }
+  ]
+}

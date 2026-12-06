@@ -1,0 +1,40 @@
+{
+  "name": "bankiq-server",
+  "version": "1.0.0",
+  "description": "Backend API & RAG Engine for BankIQ - Indian Banking Intelligence Platform",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "test:db": "tsx src/scripts/test-db-connection.ts",
+    "db:migrate": "tsx src/scripts/run-migrations.ts",
+    "db:backup": "tsx src/scripts/backup-db.ts",
+    "test:phase4": "tsx src/scripts/test-phase4-api.ts",
+    "test:phase6": "tsx src/scripts/test-phase6-e2e.ts",
+    "seed": "tsx src/scripts/seed-documents.ts",
+    "setup:conceptnet": "python scripts/setup_conceptnet.py --download",
+    "setup:conceptnet:pkg": "python -m venv .venv && .venv\\Scripts\\python -m pip install click requests ftfy langcodes wordfreq ordered-set numpy msgpack xmltodict \"setuptools<81\" && .venv\\Scripts\\python -m pip install --no-deps git+https://github.com/commonsense/conceptnet5.git",
+    "crawl:kb": "tsx src/scripts/crawl-and-ingest-kb.ts --crawl-only",
+    "ingest:kb": "tsx src/scripts/crawl-and-ingest-kb.ts --ingest-from-disk"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.13.1",
+    "@types/pdf-parse": "^1.1.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

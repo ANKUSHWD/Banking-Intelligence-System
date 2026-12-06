@@ -1,0 +1,35 @@
+{
+  "name": "bankiq",
+  "version": "1.0.0",
+  "description": "BankIQ: Indian Banking Intelligence Platform (RAG, Gemini, pgvector, React, Node)",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build:server": "cd server && npm run build",
+    "build:client": "cd client && npm run build",
+    "build": "npm run build:server && npm run build:client",
+    "seed": "cd server && npm run seed",
+    "setup:conceptnet": "cd server && npm run setup:conceptnet",
+    "test:phase6": "cd server && npm run test:phase6",
+    "test:chunker": "cd server && npx tsx src/scripts/test-chunker.ts",
+    "test:db": "cd server && npm run test:db",
+    "db:migrate": "cd server && npm run db:migrate",
+    "db:backup": "cd server && npm run db:backup"
+  },
+  "keywords": [
+    "indian-banking",
+    "rag",
+    "gemini",
+    "pgvector",
+    "credit-cards",
+    "loans",
+    "semantic-search"
+  ],
+  "author": "BankIQ Team",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  }
+}

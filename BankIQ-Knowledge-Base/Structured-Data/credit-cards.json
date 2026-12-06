@@ -1,0 +1,845 @@
+{
+  "generatedAt": "2026-12-01T21:02:29.057Z",
+  "verifiedStructuredProducts": [
+    {
+      "id": "571fff64-e916-42d1-8735-9af18c44c8d4",
+      "bank_name": "HDFC Bank",
+      "product_name": "Regalia Gold Credit Card",
+      "category": "credit_card",
+      "sub_category": "travel_lifestyle",
+      "annual_fee": 2500,
+      "fee_waiver_spend_annual": 400000,
+      "interest_rate_min": 45,
+      "interest_rate_max": 45,
+      "forex_markup_percent": 2,
+      "lounge_access_domestic_per_quarter": 3,
+      "lounge_access_international_per_year": 6,
+      "reward_rate_percentage": 2.67,
+      "min_income_annual": null,
+      "key_features": [
+        "4 Reward Points per Rs. 150 retail spend",
+        "5X Reward Points on Marks & Spencer, Myntra, Nykaa, Reliance Digital",
+        "12 domestic lounge visits per year",
+        "6 international Priority Pass lounge visits"
+      ],
+      "reward_structure": {},
+      "fee_details": {},
+      "eligibility_criteria": {},
+      "exclusions": [
+        "Rent payments",
+        "Wallet top-ups",
+        "Government taxes",
+        "Fuel transactions"
+      ],
+      "source_document_id": null,
+      "is_active": true,
+      "created_at": "2026-11-28T18:34:42.027889+00:00",
+      "updated_at": "2026-11-28T18:34:42.027889+00:00"
+    },
+    {
+      "id": "a70dda46-ca86-413a-9346-2b3f0c8f1e7c",
+      "bank_name": "State Bank of India",
+      "product_name": "SimplyCLICK Credit Card",
+      "category": "credit_card",
+      "sub_category": "shopping_cashback",
+      "annual_fee": 499,
+      "fee_waiver_spend_annual": 100000,
+      "interest_rate_min": 42,
+      "interest_rate_max": 42,
+      "forex_markup_percent": 3.5,
+      "lounge_access_domestic_per_quarter": 0,
+      "lounge_access_international_per_year": 0,
+      "reward_rate_percentage": 1.25,
+      "min_income_annual": null,
+      "key_features": [
+        "10X Reward Points on Apollo 24/7, BookMyShow, Cleartrip, Domino’s, Myntra, Netmeds, Yatra",
+        "5X Reward Points on all other online spends",
+        "Rs. 500 Amazon.in voucher welcome benefit"
+      ],
+      "reward_structure": {},
+      "fee_details": {},
+      "eligibility_criteria": {},
+      "exclusions": [
+        "Fuel purchases",
+        "Wallet loads",
+        "Property rent payments",
+        "Utility bills"
+      ],
+      "source_document_id": null,
+      "is_active": true,
+      "created_at": "2026-11-28T18:34:43.61479+00:00",
+      "updated_at": "2026-11-28T18:34:43.61479+00:00"
+    },
+    {
+      "id": "238d91ba-e830-485d-83b1-caddbd3ad110",
+      "bank_name": "ICICI Bank",
+      "product_name": "Amazon Pay ICICI Credit Card",
+      "category": "credit_card",
+      "sub_category": "cashback",
+      "annual_fee": 0,
+      "fee_waiver_spend_annual": 0,
+      "interest_rate_min": 42,
+      "interest_rate_max": 45.6,
+      "forex_markup_percent": 3.5,
+      "lounge_access_domestic_per_quarter": 0,
+      "lounge_access_international_per_year": 0,
+      "reward_rate_percentage": 5,
+      "min_income_annual": null,
+      "key_features": [
+        "Lifetime Free card (No joining or annual renewal fee)",
+        "5% unlimited cashback on Amazon.in for Prime members",
+        "3% unlimited cashback on Amazon.in for non-Prime members",
+        "2% cashback on 100+ partner merchants paying via Amazon Pay",
+        "1% cashback on all other spends"
+      ],
+      "reward_structure": {},
+      "fee_details": {},
+      "eligibility_criteria": {},
+      "exclusions": [
+        "Gold/silver bullion",
+        "EMI purchases on Amazon",
+        "Fuel surcharge",
+        "Wallet reloads"
+      ],
+      "source_document_id": null,
+      "is_active": true,
+      "created_at": "2026-11-28T18:34:44.679057+00:00",
+      "updated_at": "2026-11-28T18:34:44.679057+00:00"
+    }
+  ],
+  "crawledCardPages": [
+    {
+      "bankName": "State Bank of India",
+      "collection": "Credit-Cards",
+      "productName": "Yuva Kisan Credit Card",
+      "sourceUrl": "https://sbi.bank.in/web/agri-rural/yuva-kisan-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.5,
+        10,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85,
+        6.9,
+        8.45
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "State Bank of India",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://sbi.bank.in/web/yono/credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.5,
+        10,
+        11.6,
+        2.5,
+        9.2,
+        8,
+        7.9,
+        7.3,
+        8.75,
+        8.85,
+        6.9,
+        8.45
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Baroda",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://bankofbaroda.bank.in/digital-products/cards/credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        1,
+        4
+      ],
+      "observedInrAmounts": [
+        81000,
+        100,
+        1500,
+        150,
+        5000,
+        50000,
+        25000,
+        2500
+      ]
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Credit-Cards",
+      "productName": "Kisan Credit Card Scheme",
+      "sourceUrl": "https://www.canarabank.bank.in/pages/kisan-credit-card-scheme",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        15,
+        25,
+        10,
+        20
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Canara Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://www.canarabank.bank.in/credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Union Bank of India",
+      "collection": "Credit-Cards",
+      "productName": "Union Sparsh Credit Card",
+      "sourceUrl": "https://www.unionbankofindia.bank.in/en/listing/credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        6.5
+      ],
+      "observedInrAmounts": [
+        22000,
+        31750
+      ]
+    },
+    {
+      "bankName": "Indian Bank",
+      "collection": "Credit-Cards",
+      "productName": "Loan/OD/Credit Card against Deposit",
+      "sourceUrl": "https://indianbank.bank.in/en/loan/od/credit-card-against-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://indianbank.bank.in/en/credit-cards",
+      "effectiveDate": "2026-10-30",
+      "observedRatesPercent": [],
+      "observedInrAmounts": [
+        25000,
+        50000,
+        200000
+      ]
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Credit-Cards",
+      "productName": "Bank of Maharashtra SBI Credit Cards",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/bom-sbi-credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7.25,
+        7.7,
+        8.35,
+        7.1,
+        7.15
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Bank of Maharashtra",
+      "collection": "Credit-Cards",
+      "productName": "Mahabank Kisan Credit Card (MKCC)",
+      "sourceUrl": "https://bankofmaharashtra.bank.in/kisan-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        10,
+        20,
+        15,
+        7,
+        0.5,
+        2,
+        3,
+        7.25,
+        7.7,
+        8.35,
+        7.1,
+        7.15
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Central Bank of India",
+      "collection": "Credit-Cards",
+      "productName": "Central Kisan Credit Card ( CKCC)",
+      "sourceUrl": "https://centralbank.bank.in/en/central-kisan-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Central Bank of India",
+      "collection": "Credit-Cards",
+      "productName": "Central Kisan Credit Card",
+      "sourceUrl": "https://centralbank.bank.in/en/central-kisan-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7
+      ],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit-Card",
+      "sourceUrl": "https://www.iob.bank.in/en/credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        13,
+        15,
+        17,
+        3,
+        8,
+        50,
+        40,
+        30
+      ],
+      "observedInrAmounts": [
+        10000,
+        50000,
+        59000,
+        60000,
+        150000,
+        200000,
+        500000,
+        150,
+        100,
+        400,
+        5000,
+        250
+      ]
+    },
+    {
+      "bankName": "Indian Overseas Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card Offers",
+      "sourceUrl": "https://www.iob.bank.in/en/credit-card-offers",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        15
+      ],
+      "observedInrAmounts": [
+        100,
+        499,
+        500,
+        75,
+        350
+      ]
+    },
+    {
+      "bankName": "UCO Bank",
+      "collection": "Credit-Cards",
+      "productName": "More",
+      "sourceUrl": "https://uco.bank.in/en/web/guest/credit-card1",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1
+      ],
+      "observedInrAmounts": [
+        4999,
+        5000,
+        100,
+        6000,
+        12500,
+        1000,
+        2999,
+        3000,
+        50000,
+        7000,
+        499,
+        2000
+      ]
+    },
+    {
+      "bankName": "Punjab & Sind Bank",
+      "collection": "Credit-Cards",
+      "productName": "PSB SBI Co-branded Credit Card",
+      "sourceUrl": "https://punjabandsind.bank.in/content/credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        1.99
+      ],
+      "observedInrAmounts": [
+        499,
+        2000,
+        100,
+        100000,
+        150,
+        2999,
+        3000,
+        1000,
+        50000,
+        7000,
+        250,
+        4999
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://www.hdfc.bank.in/credit-cards",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        10,
+        20,
+        2.5,
+        2,
+        1,
+        1.5,
+        7,
+        3,
+        25,
+        50,
+        15
+      ],
+      "observedInrAmounts": [
+        300000,
+        5000000,
+        1000,
+        500,
+        50000,
+        1500,
+        2500,
+        75000,
+        150,
+        250,
+        200,
+        5000
+      ]
+    },
+    {
+      "bankName": "HDFC Bank",
+      "collection": "Credit-Cards",
+      "productName": "Millennia Credit Card The Best CashBack Credit Card",
+      "sourceUrl": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        1,
+        10,
+        50
+      ],
+      "observedInrAmounts": [
+        1000,
+        100000,
+        50000,
+        320000,
+        15180,
+        6000,
+        500,
+        2000,
+        150000,
+        400,
+        5000,
+        250
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card Bill Payment",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/payments/credit-card-bill-payment",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        18
+      ],
+      "observedInrAmounts": [
+        150,
+        100
+      ]
+    },
+    {
+      "bankName": "ICICI Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://www.icici.bank.in/personal-banking/cards/credit-card",
+      "effectiveDate": "2026-12-26",
+      "observedRatesPercent": [
+        1.49,
+        6,
+        0.99,
+        3.75,
+        2.5,
+        18
+      ],
+      "observedInrAmounts": [
+        7000,
+        20000,
+        240000,
+        10000,
+        100,
+        360000
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Credit-Cards",
+      "productName": "FD linked Credit Cards",
+      "sourceUrl": "https://www.axis.bank.in/cards/credit-card/credit-card-against-fixed-deposit",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        4,
+        25
+      ],
+      "observedInrAmounts": [
+        15000,
+        2500,
+        2000,
+        250,
+        1500,
+        200
+      ]
+    },
+    {
+      "bankName": "Axis Bank",
+      "collection": "Credit-Cards",
+      "productName": "IndianOil Easy Axis Bank Credit Card",
+      "sourceUrl": "https://www.axis.bank.in/cards/credit-card/indianoil-axis-bank-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        15,
+        4,
+        1,
+        10,
+        18,
+        3.75,
+        2.5,
+        2,
+        3.5,
+        3
+      ],
+      "observedInrAmounts": [
+        100,
+        350000,
+        400,
+        4000,
+        5000,
+        50,
+        1000,
+        500,
+        175,
+        501,
+        750,
+        5001
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        5,
+        3,
+        0.5,
+        2,
+        20,
+        1,
+        1.99,
+        15,
+        10
+      ],
+      "observedInrAmounts": [
+        80000,
+        750,
+        999,
+        100,
+        125000,
+        150,
+        50000,
+        3000,
+        449,
+        499,
+        10000,
+        12500
+      ]
+    },
+    {
+      "bankName": "Kotak Mahindra Bank",
+      "collection": "Credit-Cards",
+      "productName": "Kotak811 Credit Card",
+      "sourceUrl": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/kotak-811-credit-card.html",
+      "effectiveDate": "2026-09-30",
+      "observedRatesPercent": [
+        1,
+        1.8,
+        2.5
+      ],
+      "observedInrAmounts": [
+        3000,
+        100,
+        50000,
+        75000,
+        35000,
+        500,
+        4000,
+        3500,
+        125000,
+        150,
+        30000,
+        1500
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://www.idfcfirst.bank.in/credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25,
+        25,
+        2,
+        5,
+        6.5,
+        16.7,
+        33.33,
+        27,
+        12
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199,
+        1500,
+        2250,
+        2500,
+        250,
+        18000
+      ]
+    },
+    {
+      "bankName": "IDFC FIRST Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card Bill Payments",
+      "sourceUrl": "https://www.idfcfirst.bank.in/personal-banking/payments/cc-bill-payment?utm_source=website&utm_medium=L1PersonalPayments&utm_campaign=CCBillPay",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        7,
+        9.99,
+        1,
+        7.25
+      ],
+      "observedInrAmounts": [
+        12500,
+        3000,
+        2999,
+        5999,
+        499,
+        4999,
+        199
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html?utm_source=website&utm_medium=search_form&utm_campaign=popular_search_credit_card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        20,
+        1,
+        1.8,
+        25,
+        1.5,
+        5,
+        1.1,
+        10,
+        15,
+        30,
+        50,
+        1.79
+      ],
+      "observedInrAmounts": [
+        100,
+        1095,
+        500,
+        30000,
+        3550,
+        7500,
+        1000,
+        2000,
+        3000,
+        5000,
+        150,
+        200
+      ]
+    },
+    {
+      "bankName": "IndusInd Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        20,
+        1,
+        1.8,
+        25,
+        1.5,
+        5,
+        1.1,
+        10,
+        15,
+        30,
+        50,
+        1.79
+      ],
+      "observedInrAmounts": [
+        100,
+        1095,
+        500,
+        30000,
+        3550,
+        7500,
+        1000,
+        2000,
+        3000,
+        5000,
+        150,
+        200
+      ]
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://www.rbl.bank.in/personal-banking/cards/credit-cards",
+      "effectiveDate": "2026-11-26",
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "RBL Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card Offers",
+      "sourceUrl": "https://www.rbl.bank.in/offers-and-promotions?type=155357",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards Overview",
+      "sourceUrl": "https://www.idbi.bank.in/credit-card.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        5,
+        2.5
+      ],
+      "observedInrAmounts": [
+        500,
+        1800
+      ]
+    },
+    {
+      "bankName": "IDBI Bank",
+      "collection": "Credit-Cards",
+      "productName": "Royale Signature Credit Card",
+      "sourceUrl": "https://www.idbi.bank.in/royal-credit-card.aspx",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        2.5,
+        3.5,
+        13,
+        1.5
+      ],
+      "observedInrAmounts": [
+        100,
+        1500,
+        400,
+        5000,
+        500,
+        10000,
+        20000,
+        950,
+        200,
+        3000,
+        199
+      ]
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Cards",
+      "sourceUrl": "https://www.karnatakabank.bank.in/personal/credit-cards",
+      "effectiveDate": "2026-08-18",
+      "observedRatesPercent": [
+        10,
+        15
+      ],
+      "observedInrAmounts": [
+        3499,
+        44444,
+        3999,
+        825,
+        999,
+        500
+      ]
+    },
+    {
+      "bankName": "Karnataka Bank",
+      "collection": "Credit-Cards",
+      "productName": "Credit Card",
+      "sourceUrl": "https://www.karnatakabank.bank.in/search/node?keys=credit%20card",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Credit-Cards",
+      "productName": "SGI Exclusive CUB CSK/SRH Credit Cards",
+      "sourceUrl": "https://www.cityunionbank.com/cub-shriram-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [],
+      "observedInrAmounts": []
+    },
+    {
+      "bankName": "City Union Bank",
+      "collection": "Credit-Cards",
+      "productName": "CUB SalarySe Terms and Conditions",
+      "sourceUrl": "https://www.cityunionbank.com/cub-salaryse-level-up-credit-card",
+      "effectiveDate": null,
+      "observedRatesPercent": [
+        1,
+        37.5,
+        10,
+        5,
+        2
+      ],
+      "observedInrAmounts": [
+        20000,
+        10000
+      ]
+    }
+  ]
+}
