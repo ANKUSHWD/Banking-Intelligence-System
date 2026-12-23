@@ -82,4 +82,4 @@ BankIQ specializes in Indian credit cards, loan systems, reward structures, fees
 ### 4. Document Analyzer & Ingestion Portal
 * Upload official banking PDFs directly from the UI.
 * Automated SHA-256 deduplication.
-
+* Real-time ingestion stats: total pages, total chunks, Gemini 768d embedding generation, and pgvector storage.
