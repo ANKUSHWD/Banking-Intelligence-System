@@ -1,0 +1,1099 @@
+import { Buffer } from 'node:buffer';
+import { Hono, Context } from 'hono';
+import { cors } from 'hono/cors';
+import { setRuntimeEnv, getEnv } from '../../server/src/config/runtime-env.js';
+import { createUserSupabaseClient, getPublicAuthConfig, supabase } from '../../server/src/config/supabase.js';
+import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
+import { CardIntelligenceService } from '../../server/src/services/card-intelligence.service.js';
+import { ChatAttachmentService } from '../../server/src/services/chat-attachment.service.js';
+import { IngestionService } from '../../server/src/services/ingestion.service.js';
+import { RetrievalService } from '../../server/src/services/retrieval.service.js';
+import { ChatHistoryService, ChatRecord } from '../../server/src/services/chat-history.service.js';
+import { FinancialCalculator, RepaymentFrequency } from '../../server/src/utils/financial-math.js';
+import type { BankingDocType } from '../../server/src/types/index.js';
+
+type WorkerUserSupabase = ReturnType<typeof createUserSupabaseClient>;
+type WorkerAuthUser = NonNullable<Awaited<ReturnType<typeof supabase.auth.getUser>>['data']['user']>;
+
+interface WorkerEnv extends Cloudflare.Env {
+  CORS_ORIGINS?: string;
+  RATE_LIMIT_AI_MAX?: string;
+  RATE_LIMIT_WRITE_MAX?: string;
+  [key: string]: unknown;
+}
+
+type AppVariables = {
+  authUser?: WorkerAuthUser;
+  accessToken?: string;
+  userSupabase?: WorkerUserSupabase;
+};
+
+const app = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VALID_DOC_TYPES = new Set<BankingDocType>(['mitc', 'fee_schedule', 'policy', 'brochure', 'terms_conditions']);
+const VALID_FREQUENCIES = new Set<RepaymentFrequency>(['monthly', 'bi_weekly', 'weekly', 'accelerated_bi_weekly']);
+const VALID_LOAN_STRUCTURES = new Set(['standard', 'step_up', 'balloon']);
+const VALID_REWARD_CARD_TYPES = new Set(['standard_rewards', 'premium_travel', 'lifestyle_cashback']);
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
+function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value);
+}
+
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[%_\\]/g, '\\$&');
+}
+
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function applyRateLimit(c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>, name: string, defaultMax: number): Response | null {
+  const envKey = name === 'ai' ? 'RATE_LIMIT_AI_MAX' : 'RATE_LIMIT_WRITE_MAX';
+  const max = Number(getEnv(envKey)) || defaultMax;
+  const windowMs = 60_000;
+  const now = Date.now();
+
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets.entries()) {
+      if (now >= v.resetAt) rateBuckets.delete(k);
+    }
+  }
+
+  const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
+  const identity = c.get('authUser')?.id || ip;
+  const key = `${name}:${identity}`;
+
+  let bucket = rateBuckets.get(key);
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + windowMs };
+    rateBuckets.set(key, bucket);
+  }
+
+  bucket.count += 1;
+  const remaining = Math.max(0, max - bucket.count);
+  const resetSeconds = Math.ceil((bucket.resetAt - now) / 1000);
+
+  c.header('X-RateLimit-Limit', String(max));
+  c.header('X-RateLimit-Remaining', String(remaining));
+  c.header('X-RateLimit-Reset', String(Math.ceil(bucket.resetAt / 1000)));
+
+  if (bucket.count > max) {
+    c.header('Retry-After', String(Math.max(1, resetSeconds)));
+    return c.json(
+      {
+        error: 'Too many requests. Please wait a moment and try again.',
+        retryAfterSeconds: Math.max(1, resetSeconds),
+      },
+      429
+    );
+  }
+  return null;
+}
+
+function extractBearerToken(c: Context): string | null {
+  const header = c.req.header('authorization');
+  if (!header) return null;
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
+}
+
+async function resolveAuth(c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>, required: boolean): Promise<Response | null> {
+  const rawAuth = c.req.header('authorization');
+  if (!rawAuth) {
+    return required ? c.json({ error: 'Authentication required. Please sign in.' }, 401) : null;
+  }
+
+  const token = extractBearerToken(c);
+  if (!token) {
+    return c.json({ error: required ? 'Authentication required. Please sign in.' : 'Malformed Authorization header.' }, 401);
+  }
+
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data?.user) {
+    return c.json({ error: 'Invalid or expired session. Please sign in again.' }, 401);
+  }
+
+  c.set('authUser', data.user);
+  c.set('accessToken', token);
+  c.set('userSupabase', createUserSupabaseClient(token));
+  return null;
+}
+
+function parseChatBody(body: any) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return {
+      question: '',
+      history: [] as any[],
+      attachments: [] as any[],
+      pageContext: undefined,
+      persist: true,
+      validationError: 'Request body must be a JSON object.',
+    };
+  }
+  const question = typeof body.question === 'string' ? body.question.trim() : '';
+  if (question.length > 4000) {
+    return {
+      question,
+      history: [],
+      attachments: [],
+      pageContext: undefined,
+      persist: true,
+      validationError: 'Field `question` exceeds 4000 characters.',
+    };
+  }
+  const history = Array.isArray(body.history)
+    ? body.history
+    : Array.isArray(body.chatHistory)
+    ? body.chatHistory
+    : [];
+  const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+  if (attachments.length > 10) {
+    return {
+      question,
+      history,
+      attachments,
+      pageContext: undefined,
+      persist: true,
+      validationError: 'Maximum 10 attachments allowed per request.',
+    };
+  }
+  const pageContext = body.pageContext && typeof body.pageContext === 'object' ? body.pageContext : undefined;
+  const rawChatId = typeof body.chatId === 'string' ? body.chatId.trim() : '';
+  if (rawChatId && !isValidUuid(rawChatId)) {
+    return {
+      question,
+      history,
+      attachments,
+      pageContext,
+      persist: true,
+      validationError: 'Invalid `chatId` format. Expected UUID.',
+    };
+  }
+  return {
+    question,
+    history,
+    attachments,
+    pageContext,
+    chatId: rawChatId || undefined,
+    persist: body.persist !== false,
+  };
+}
+
+async function resolveAuthenticatedChat(
+  c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
+  chatId: string | undefined,
+  persist: boolean,
+  fallbackHistory: any[]
+): Promise<{ chat: ChatRecord | null; effectiveHistory: any[]; errorResponse?: Response }> {
+  const authUser = c.get('authUser');
+  const userSupabase = c.get('userSupabase');
+
+  if (chatId && !authUser) {
+    return {
+      chat: null,
+      effectiveHistory: fallbackHistory,
+      errorResponse: c.json({ error: 'Authentication required to access saved conversations.' }, 401),
+    };
+  }
+
+  if (!authUser || !userSupabase) {
+    return { chat: null, effectiveHistory: fallbackHistory };
+  }
+
+  if (chatId) {
+    const ownedChat = await ChatHistoryService.getOwnedChat(userSupabase, authUser.id, chatId);
+    if (!ownedChat) {
+      return {
+        chat: null,
+        effectiveHistory: fallbackHistory,
+        errorResponse: c.json({ error: 'Conversation not found or access denied.' }, 404),
+      };
+    }
+    const dbWindow = await ChatHistoryService.getRecentHistoryWindow(userSupabase, authUser.id, ownedChat.id);
+    return { chat: ownedChat, effectiveHistory: dbWindow };
+  }
+
+  if (!persist) {
+    return { chat: null, effectiveHistory: fallbackHistory };
+  }
+
+  const created = await ChatHistoryService.createChat(userSupabase, authUser.id);
+  return { chat: created, effectiveHistory: [] };
+}
+
+async function parseJsonBody(c: Context): Promise<{ body: any; errorResponse?: Response }> {
+  const rawLen = Number(c.req.header('content-length') || 0);
+  if (rawLen > 10 * 1024 * 1024) {
+    return { body: null, errorResponse: c.json({ error: 'Request payload exceeds maximum allowed size.' }, 413) };
+  }
+  try {
+    const text = await c.req.text();
+    if (!text) return { body: {} };
+    if (text.length > 10 * 1024 * 1024) {
+      return { body: null, errorResponse: c.json({ error: 'Request payload exceeds maximum allowed size.' }, 413) };
+    }
+    return { body: JSON.parse(text) };
+  } catch {
+    return { body: null, errorResponse: c.json({ error: 'Invalid JSON request body.' }, 400) };
+  }
+}
+
+app.use('/api/*', async (c, next) => {
+  setRuntimeEnv(c.env);
+  await next();
+
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'DENY');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.header('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  c.header('Cross-Origin-Resource-Policy', 'same-site');
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  if (new URL(c.req.url).protocol === 'https:') {
+    c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+});
+
+app.use(
+  '/api/*',
+  cors({
+    origin: (origin, c) => {
+      if (!origin) return origin;
+      const reqOrigin = new URL(c.req.url).origin;
+      const envOrigins = (getEnv('CORS_ORIGINS') || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const allowed = new Set([...DEFAULT_ALLOWED_ORIGINS, reqOrigin, ...envOrigins]);
+      return allowed.has(origin) ? origin : undefined;
+    },
+    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+const api = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
+
+api.get('/health', (c) => {
+  const geminiKey = getEnv('GEMINI_API_KEY');
+  const hasGeminiKey = Boolean(geminiKey && geminiKey !== 'MISSING_API_KEY');
+  const hasSupabaseUrl = Boolean(getEnv('SUPABASE_URL'));
+
+  return c.json({
+    status: 'healthy',
+    platform: 'BankIQ Indian Banking Intelligence Platform',
+    runtime: 'cloudflare-workers',
+    timestamp: new Date().toISOString(),
+    config: {
+      geminiKeyConfigured: hasGeminiKey,
+      supabaseConfigured: hasSupabaseUrl,
+      embeddingModel: 'gemini-embedding-001 (768d)',
+      reasoningModel: 'gemini-3.5-flash',
+      conceptnet5: {
+        installed: false,
+        source: 'unavailable',
+        dbPath: '',
+        version: null,
+        edgesCount: 0,
+      },
+    },
+  });
+});
+
+api.get('/auth/config', (c) => {
+  const cfg = getPublicAuthConfig();
+  c.header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+  return c.json({
+    supabaseUrl: cfg.supabaseUrl,
+    supabaseAnonKey: cfg.supabaseAnonKey,
+    configured: cfg.configured,
+    googleOAuthEnabled: true,
+  });
+});
+
+api.post('/chat/upload', async (c) => {
+  const authErr = await resolveAuth(c, false);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  try {
+    const body = await c.req.parseBody();
+    const uploaded = body.file;
+    if (!(uploaded instanceof File)) {
+      return c.json({ error: 'Please provide a file.' }, 400);
+    }
+    if (uploaded.size > MAX_UPLOAD_BYTES) {
+      return c.json({ error: 'File too large' }, 400);
+    }
+    const buffer = Buffer.from(await uploaded.arrayBuffer());
+    const attachment = await ChatAttachmentService.extractAttachment({
+      buffer,
+      originalname: uploaded.name || 'uploaded-file',
+      mimetype: uploaded.type || 'application/octet-stream',
+    });
+    return c.json({ success: true, attachment });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Could not process uploaded file.' }, 400);
+  }
+});
+
+api.post('/chat/transcribe', async (c) => {
+  const authErr = await resolveAuth(c, false);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  try {
+    const body = await c.req.parseBody();
+    const uploaded = body.audio;
+    if (!(uploaded instanceof File)) {
+      return c.json({ error: 'Please provide a file.' }, 400);
+    }
+    if (uploaded.size > MAX_UPLOAD_BYTES) {
+      return c.json({ error: 'File too large' }, 400);
+    }
+    if (!uploaded.type.startsWith('audio/')) {
+      return c.json({ error: 'Uploaded file must be an audio recording.' }, 400);
+    }
+    const buffer = Buffer.from(await uploaded.arrayBuffer());
+    const transcript = await ChatAttachmentService.transcribeSpeechAudio(buffer, uploaded.type);
+    return c.json({ success: true, transcript });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Could not process uploaded file.' }, 400);
+  }
+});
+
+api.post('/chat', async (c) => {
+  const authErr = await resolveAuth(c, false);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(body);
+    if (validationError) return c.json({ error: validationError }, 400);
+    if (!question && attachments.length === 0) {
+      return c.json({ error: 'Field `question` or at least one attachment is required.' }, 400);
+    }
+
+    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, persist, history);
+    if (chatErr) return chatErr;
+
+    const effectiveQuestion = question || 'Please analyze the uploaded file(s) and summarize the key details.';
+    const ragResult = await GeminiRagService.answerBankingQuery(effectiveQuestion, effectiveHistory, attachments, pageContext);
+
+    let chatTitle = chat?.title;
+    const authUser = c.get('authUser');
+    const userSupabase = c.get('userSupabase');
+    if (chat && authUser && userSupabase && ragResult.answer) {
+      const attachmentNames = attachments
+        .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
+        .filter(Boolean);
+      const saved = await ChatHistoryService.saveTurn(userSupabase, authUser.id, chat, {
+        userContent: effectiveQuestion,
+        userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
+        assistantContent: ragResult.answer,
+        assistantMetadata: {
+          citations: ragResult.citations,
+          confidenceScore: ragResult.confidenceScore,
+          queryAnalysis: ragResult.queryAnalysis,
+          retrievedChunksCount: ragResult.retrievedChunksCount,
+        },
+      });
+      chatTitle = saved.chatTitle;
+    }
+
+    return c.json({
+      ...ragResult,
+      ...(chat ? { chatId: chat.id, chatTitle } : {}),
+    });
+  } catch (error: any) {
+    console.error('Chat endpoint error:', error);
+    return c.json(
+      { error: error?.message || 'An error occurred while generating the banking intelligence response.' },
+      500
+    );
+  }
+});
+
+api.post('/chat/stream', async (c) => {
+  const authErr = await resolveAuth(c, false);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(body);
+    if (validationError) return c.json({ error: validationError }, 400);
+    if (!question && attachments.length === 0) {
+      return c.json({ error: 'Field `question` or at least one attachment is required.' }, 400);
+    }
+
+    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, persist, history);
+    if (chatErr) return chatErr;
+
+    const effectiveQuestion = question || 'Please analyze the uploaded file(s) and summarize the key details.';
+    const authUser = c.get('authUser');
+    const userSupabase = c.get('userSupabase');
+    const encoder = new TextEncoder();
+
+    const readable = new ReadableStream({
+      async start(controller) {
+        try {
+          const stream = GeminiRagService.answerBankingQueryStream(
+            effectiveQuestion,
+            effectiveHistory,
+            attachments,
+            pageContext
+          );
+          let streamedAnswer = '';
+          let streamMeta: any = {};
+
+          for await (const chunk of stream) {
+            if (chunk.type === 'metadata') {
+              streamMeta = chunk;
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({
+                    ...chunk,
+                    ...(chat ? { chatId: chat.id, chatTitle: chat.title } : {}),
+                  })}\n\n`
+                )
+              );
+              continue;
+            }
+            if (chunk.type === 'token' && typeof chunk.text === 'string') {
+              streamedAnswer += chunk.text;
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+              continue;
+            }
+            if (chunk.type === 'done') {
+              let finalTitle = chat?.title;
+              if (chat && authUser && userSupabase && streamedAnswer.trim()) {
+                const isRefusal = /not have verified|verified official banking documents|database yet/i.test(streamedAnswer);
+                const attachmentNames = attachments
+                  .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
+                  .filter(Boolean);
+                const saved = await ChatHistoryService.saveTurn(userSupabase, authUser.id, chat, {
+                  userContent: effectiveQuestion,
+                  userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
+                  assistantContent: streamedAnswer,
+                  assistantMetadata: {
+                    citations: isRefusal ? [] : streamMeta.citations || [],
+                    confidenceScore: streamMeta.confidenceScore,
+                    queryAnalysis: streamMeta.queryAnalysis,
+                    retrievedChunksCount: streamMeta.retrievedChunksCount,
+                  },
+                });
+                finalTitle = saved.chatTitle;
+              }
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({
+                    ...chunk,
+                    ...(chat ? { chatId: chat.id, chatTitle: finalTitle } : {}),
+                  })}\n\n`
+                )
+              );
+              continue;
+            }
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+          }
+          controller.close();
+        } catch (err: any) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'error', error: err?.message })}\n\n`));
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(readable, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      },
+    });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Stream generation failed.' }, 500);
+  }
+});
+
+api.post('/ingest', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  try {
+    const body = await c.req.parseBody();
+    const uploaded = body.document;
+    if (!(uploaded instanceof File)) {
+      return c.json({ error: 'Please upload a valid PDF document.' }, 400);
+    }
+    if (uploaded.size > MAX_UPLOAD_BYTES) {
+      return c.json({ error: 'File too large' }, 400);
+    }
+
+    const isPdf = uploaded.type === 'application/pdf' || uploaded.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      return c.json({ error: 'Only PDF documents are supported for ingestion.' }, 400);
+    }
+
+    const cleanBank = typeof body.bankName === 'string' ? body.bankName.trim() : '';
+    const cleanProduct = typeof body.productName === 'string' ? body.productName.trim() : '';
+    if (!cleanBank || !cleanProduct) {
+      return c.json({ error: 'Fields `bankName` and `productName` are required.' }, 400);
+    }
+    if (cleanBank.length > 200 || cleanProduct.length > 200) {
+      return c.json({ error: '`bankName` and `productName` must be 200 characters or fewer.' }, 400);
+    }
+
+    const rawDocType = typeof body.docType === 'string' && body.docType.trim() ? body.docType.trim() : 'mitc';
+    if (!VALID_DOC_TYPES.has(rawDocType as BankingDocType)) {
+      return c.json({ error: `Invalid \`docType\`. Allowed values: ${Array.from(VALID_DOC_TYPES).join(', ')}.` }, 400);
+    }
+
+    const effectiveDate = typeof body.effectiveDate === 'string' ? body.effectiveDate.trim() : undefined;
+    if (effectiveDate && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+      return c.json({ error: 'Invalid `effectiveDate`. Expected YYYY-MM-DD format.' }, 400);
+    }
+
+    const cleanSourceUrl = typeof body.sourceUrl === 'string' ? body.sourceUrl.trim() : '';
+    if (cleanSourceUrl && !isSafeHttpUrl(cleanSourceUrl)) {
+      return c.json({ error: 'Invalid `sourceUrl`. Only http:// and https:// URLs are allowed.' }, 400);
+    }
+
+    const result = await IngestionService.ingestDocument({
+      fileBuffer: Buffer.from(await uploaded.arrayBuffer()),
+      fileName: uploaded.name || 'document.pdf',
+      bankName: cleanBank,
+      productName: cleanProduct,
+      docType: rawDocType as BankingDocType,
+      publicationDate: typeof body.publicationDate === 'string' ? body.publicationDate : undefined,
+      effectiveDate,
+      version: typeof body.version === 'string' && body.version.trim() ? body.version.trim() : '1.0',
+      sourceUrl: cleanSourceUrl || undefined,
+    });
+
+    return c.json(result);
+  } catch (error: any) {
+    console.error('Ingestion endpoint error:', error);
+    return c.json({ error: error?.message || 'Failed to ingest and process document.' }, 500);
+  }
+});
+
+api.get('/documents', async (c) => {
+  try {
+    const documents = await IngestionService.listDocuments();
+    return c.json({ documents });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.get('/documents/:id', async (c) => {
+  try {
+    const docId = c.req.param('id').trim();
+    if (!isValidUuid(docId)) {
+      return c.json({ error: 'Invalid document ID format. Expected UUID.' }, 400);
+    }
+    const document = await IngestionService.getDocument(docId);
+    if (!document) return c.json({ error: 'Document not found.' }, 404);
+    return c.json({ document });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.get('/documents/:id/chunks', async (c) => {
+  try {
+    const docId = c.req.param('id').trim();
+    if (!isValidUuid(docId)) {
+      return c.json({ error: 'Invalid document ID format. Expected UUID.' }, 400);
+    }
+    let limit = 50;
+    const rawLimit = c.req.query('limit');
+    if (rawLimit !== undefined) {
+      const parsedLimit = Number(rawLimit);
+      if (!Number.isInteger(parsedLimit) || parsedLimit < 1) {
+        return c.json({ error: 'Query parameter `limit` must be a positive integer.' }, 400);
+      }
+      limit = Math.min(200, parsedLimit);
+    }
+    const chunks = await IngestionService.getDocumentChunks(docId, limit);
+    return c.json({ documentId: docId, totalReturned: chunks.length, chunks });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.delete('/documents/:id', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const docId = c.req.param('id').trim();
+    if (!isValidUuid(docId)) {
+      return c.json({ error: 'Invalid document ID format. Expected UUID.' }, 400);
+    }
+    const existing = await IngestionService.getDocument(docId);
+    if (!existing) return c.json({ error: 'Document not found.' }, 404);
+    await IngestionService.deleteDocument(docId);
+    return c.json({ success: true, message: 'Document and associated vector chunks deleted successfully.' });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.post('/loans/calculate-emi', async (c) => {
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const {
+      principal,
+      annualInterestRate,
+      tenureMonths,
+      frequency = 'monthly',
+      structureType = 'standard',
+      stepUpPercentage = 5,
+      balloonPercentage = 20,
+    } = body || {};
+
+    if (
+      typeof principal !== 'number' ||
+      !Number.isFinite(principal) ||
+      principal <= 0 ||
+      principal > 1_000_000_000 ||
+      typeof annualInterestRate !== 'number' ||
+      !Number.isFinite(annualInterestRate) ||
+      annualInterestRate < 0 ||
+      annualInterestRate > 100 ||
+      typeof tenureMonths !== 'number' ||
+      !Number.isInteger(tenureMonths) ||
+      tenureMonths < 1 ||
+      tenureMonths > 600
+    ) {
+      return c.json(
+        { error: 'Provide valid positive `principal` (<= 1e9), `annualInterestRate` (0-100), and integer `tenureMonths` (1-600).' },
+        400
+      );
+    }
+    if (!VALID_LOAN_STRUCTURES.has(structureType)) {
+      return c.json({ error: 'Invalid `structureType`. Expected standard, step_up, or balloon.' }, 400);
+    }
+    if (structureType === 'standard' && !VALID_FREQUENCIES.has(frequency)) {
+      return c.json({ error: 'Invalid `frequency`. Expected monthly, bi_weekly, weekly, or accelerated_bi_weekly.' }, 400);
+    }
+    if (structureType === 'step_up') {
+      if (typeof stepUpPercentage !== 'number' || !Number.isFinite(stepUpPercentage) || stepUpPercentage < 0 || stepUpPercentage > 50) {
+        return c.json({ error: '`stepUpPercentage` must be a finite number between 0 and 50.' }, 400);
+      }
+      return c.json(FinancialCalculator.calculateStepUpEmi(principal, annualInterestRate, tenureMonths, stepUpPercentage));
+    }
+    if (structureType === 'balloon') {
+      if (typeof balloonPercentage !== 'number' || !Number.isFinite(balloonPercentage) || balloonPercentage < 1 || balloonPercentage > 80) {
+        return c.json({ error: '`balloonPercentage` must be a finite number between 1 and 80.' }, 400);
+      }
+      return c.json(FinancialCalculator.calculateBalloonEmi(principal, annualInterestRate, tenureMonths, balloonPercentage));
+    }
+    return c.json(FinancialCalculator.calculateEmi(principal, annualInterestRate, tenureMonths, frequency));
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 400);
+  }
+});
+
+api.get('/cards', async (c) => {
+  try {
+    const category = c.req.query('category');
+    const bank = c.req.query('bank');
+    const sector = c.req.query('sector');
+    const cardType = c.req.query('cardType');
+
+    let query = supabase
+      .from('banking_products')
+      .select(
+        'id, bank_name, product_name, category, sub_category, annual_fee, fee_waiver_spend_annual, forex_markup_percent, lounge_access_domestic_per_quarter, lounge_access_international_per_year, reward_rate_percentage, key_features, exclusions, fee_details'
+      )
+      .eq('is_active', true);
+
+    if (cardType === 'credit_card' || cardType === 'debit_card') {
+      query = query.eq('category', cardType);
+    } else {
+      query = query.in('category', ['credit_card', 'debit_card']);
+    }
+
+    if (category && category !== 'All') {
+      query = query.ilike('sub_category', `%${escapeLikePattern(category)}%`);
+    }
+    if (bank && bank !== 'All') {
+      query = query.ilike('bank_name', `%${escapeLikePattern(bank)}%`);
+    }
+
+    const { data: dbCards, error } = await query
+      .order('bank_name', { ascending: true })
+      .order('product_name', { ascending: true });
+
+    if (error) {
+      console.warn('Could not fetch cards from DB:', error.message);
+    }
+
+    let cards = dbCards || [];
+    if (sector && sector !== 'All') {
+      const target = sector.toLowerCase();
+      cards = cards.filter((card: any) => (card.fee_details?.bankSector || '').toLowerCase().includes(target));
+    }
+
+    c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    return c.json({ cards });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.post('/cards/compare', async (c) => {
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const { cardIds, annualSpend = 300000 } = body || {};
+    if (!cardIds || !Array.isArray(cardIds) || cardIds.length < 2 || cardIds.length > 4) {
+      return c.json({ error: 'Please provide between 2 and 4 card IDs to compare in `cardIds` array.' }, 400);
+    }
+    if (!cardIds.every((id) => typeof id === 'string' && isValidUuid(id))) {
+      return c.json({ error: 'All entries in `cardIds` must be valid UUID strings.' }, 400);
+    }
+
+    const spendNum = Number(annualSpend);
+    if (!Number.isFinite(spendNum) || spendNum < 0 || spendNum > 10_000_000_000) {
+      return c.json({ error: '`annualSpend` must be a valid non-negative number.' }, 400);
+    }
+
+    const { data: dbCards, error } = await supabase
+      .from('banking_products')
+      .select('*')
+      .in('category', ['credit_card', 'debit_card'])
+      .in('id', cardIds);
+
+    if (error) return c.json({ error: error.message }, 500);
+
+    const cards = dbCards || [];
+    if (cards.length === 0) {
+      return c.json({ error: 'None of the requested cards were found in the database.' }, 404);
+    }
+
+    const comparedCards = cards.map((card) => {
+      const annualFee = card.annual_fee !== null && card.annual_fee !== undefined ? Number(card.annual_fee) : 0;
+      const feeWaiverSpend = card.fee_waiver_spend_annual !== null && card.fee_waiver_spend_annual !== undefined ? Number(card.fee_waiver_spend_annual) : null;
+      const rewardRate = card.reward_rate_percentage !== null && card.reward_rate_percentage !== undefined ? Number(card.reward_rate_percentage) : 1.5;
+
+      const isFeeWaived = feeWaiverSpend !== null && feeWaiverSpend > 0 && spendNum >= feeWaiverSpend;
+      const effectiveAnnualFee = isFeeWaived ? 0 : annualFee;
+      const annualGrossRewardsInr = Math.round((spendNum * rewardRate) / 100);
+      const netAnnualValueInr = annualGrossRewardsInr - effectiveAnnualFee;
+
+      const domesticLoungePerQuarter = Number(card.lounge_access_domestic_per_quarter ?? 0);
+      const internationalLoungePerYear = Number(card.lounge_access_international_per_year ?? 0);
+      const totalAnnualLoungeVisits = (domesticLoungePerQuarter >= 99 ? 24 : domesticLoungePerQuarter * 4) + internationalLoungePerYear;
+
+      return {
+        id: card.id,
+        bankName: card.bank_name,
+        productName: card.product_name,
+        category: card.sub_category || 'general',
+        annualFee,
+        feeWaiverSpend,
+        isFeeWaived,
+        effectiveAnnualFee,
+        rewardRatePercent: rewardRate,
+        annualGrossRewardsInr,
+        netAnnualValueInr,
+        forexMarkupPercent: card.forex_markup_percent !== null && card.forex_markup_percent !== undefined ? Number(card.forex_markup_percent) : 3.5,
+        domesticLoungePerQuarter,
+        internationalLoungePerYear,
+        totalAnnualLoungeVisits,
+        keyFeatures: card.key_features || [],
+        exclusions: card.exclusions || [],
+      };
+    });
+
+    const highestNetValueCard = [...comparedCards].sort((a, b) => b.netAnnualValueInr - a.netAnnualValueInr)[0];
+    const bestTravelCard = [...comparedCards].sort((a, b) => b.totalAnnualLoungeVisits - a.totalAnnualLoungeVisits)[0];
+    const lowestForexCard = [...comparedCards].sort((a, b) => a.forexMarkupPercent - b.forexMarkupPercent)[0];
+
+    return c.json({
+      simulatedAnnualSpend: spendNum,
+      cardsComparedCount: comparedCards.length,
+      cards: comparedCards,
+      recommendations: {
+        highestNetValue: {
+          productName: highestNetValueCard.productName,
+          bankName: highestNetValueCard.bankName,
+          netValueInr: highestNetValueCard.netAnnualValueInr,
+          reason: `Generates highest net annual return of ₹${highestNetValueCard.netAnnualValueInr.toLocaleString('en-IN')} on annual spend of ₹${spendNum.toLocaleString('en-IN')}.`,
+        },
+        bestForTravel: {
+          productName: bestTravelCard.productName,
+          bankName: bestTravelCard.bankName,
+          totalLoungeVisits: bestTravelCard.totalAnnualLoungeVisits,
+          reason: `Provides ${bestTravelCard.totalAnnualLoungeVisits} total annual airport lounge visits.`,
+        },
+        lowestForex: {
+          productName: lowestForexCard.productName,
+          bankName: lowestForexCard.bankName,
+          markup: `${lowestForexCard.forexMarkupPercent}%`,
+          reason: `Lowest foreign exchange markup of ${lowestForexCard.forexMarkupPercent}% on international spends.`,
+        },
+      },
+    });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.get('/cards/:id', async (c) => {
+  try {
+    const cardId = c.req.param('id').trim();
+    if (!isValidUuid(cardId)) {
+      return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
+    }
+    const { data: card, error } = await supabase
+      .from('banking_products')
+      .select('*')
+      .in('category', ['credit_card', 'debit_card'])
+      .eq('id', cardId)
+      .maybeSingle();
+
+    if (error) return c.json({ error: error.message }, 500);
+    if (!card) return c.json({ error: 'Card not found.' }, 404);
+    return c.json({ card });
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.get('/cards/:id/profile', async (c) => {
+  try {
+    const cardId = c.req.param('id').trim();
+    if (!isValidUuid(cardId)) {
+      return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
+    }
+    const data = await CardIntelligenceService.getCardProfile360(cardId);
+    if (!data) return c.json({ error: 'Card not found.' }, 404);
+    c.header('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    return c.json(data);
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to build 360° card profile.' }, 500);
+  }
+});
+
+api.post('/cards/:id/benefit-conditions', async (c) => {
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const cardId = c.req.param('id').trim();
+    if (!isValidUuid(cardId)) {
+      return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
+    }
+    const benefitTitle = typeof body?.benefitTitle === 'string' ? body.benefitTitle.trim() : '';
+    if (!benefitTitle || benefitTitle.length > 200) {
+      return c.json({ error: 'Field `benefitTitle` is required (max 200 chars).' }, 400);
+    }
+    const result = await CardIntelligenceService.getBenefitConditions(cardId, benefitTitle);
+    if (!result) return c.json({ error: 'Card not found.' }, 404);
+    return c.json(result);
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to fetch benefit conditions.' }, 500);
+  }
+});
+
+api.post('/rewards/calculate-value', async (c) => {
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const { points, spendAmountInr = 0, cardType = 'standard_rewards' } = body || {};
+    if (typeof points !== 'number' || !Number.isFinite(points) || points < 0 || points > 100_000_000) {
+      return c.json({ error: 'Please provide a valid non-negative number for `points`.' }, 400);
+    }
+    if (typeof spendAmountInr !== 'number' || !Number.isFinite(spendAmountInr) || spendAmountInr < 0) {
+      return c.json({ error: '`spendAmountInr` must be a valid non-negative number.' }, 400);
+    }
+    if (!VALID_REWARD_CARD_TYPES.has(cardType)) {
+      return c.json({ error: 'Invalid `cardType`. Expected standard_rewards, premium_travel, or lifestyle_cashback.' }, 400);
+    }
+    return c.json(FinancialCalculator.calculateRewardValue(points, spendAmountInr, cardType));
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 400);
+  }
+});
+
+api.post('/search/inspect', async (c) => {
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const { query, bankName, productName, docType, matchCount = 5 } = body || {};
+    if (!query || typeof query !== 'string' || query.trim().length === 0) {
+      return c.json({ error: 'Field `query` is required.' }, 400);
+    }
+    if (query.trim().length > 1000) {
+      return c.json({ error: 'Field `query` exceeds 1000 characters.' }, 400);
+    }
+    const parsedMatchCount = Number(matchCount);
+    if (!Number.isInteger(parsedMatchCount) || parsedMatchCount < 1) {
+      return c.json({ error: 'Field `matchCount` must be a positive integer.' }, 400);
+    }
+    const inspection = await RetrievalService.inspectHybridSearch(query.trim(), {
+      bankName: typeof bankName === 'string' && bankName.trim() ? bankName.trim() : undefined,
+      productName: typeof productName === 'string' && productName.trim() ? productName.trim() : undefined,
+      docType: typeof docType === 'string' && docType.trim() ? docType.trim() : undefined,
+      matchCount: Math.min(20, parsedMatchCount),
+    });
+    return c.json(inspection);
+  } catch (error: any) {
+    return c.json({ error: error?.message }, 500);
+  }
+});
+
+api.get('/chats', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const chats = await ChatHistoryService.listChats(c.get('userSupabase')!, c.get('authUser')!.id, c.req.query('q'));
+    c.header('Cache-Control', 'private, no-store');
+    return c.json({ chats });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to load conversations.' }, 500);
+  }
+});
+
+api.post('/chats', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const rawTitle = body?.title;
+    if (rawTitle !== undefined && typeof rawTitle !== 'string') {
+      return c.json({ error: 'Field `title` must be a string.' }, 400);
+    }
+    const title = typeof rawTitle === 'string' ? rawTitle.trim() : undefined;
+    if (title && title.length > 200) {
+      return c.json({ error: 'Field `title` must be 200 characters or fewer.' }, 400);
+    }
+    const chat = await ChatHistoryService.createChat(c.get('userSupabase')!, c.get('authUser')!.id, title);
+    return c.json({ chat }, 201);
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to create conversation.' }, 500);
+  }
+});
+
+api.get('/chats/:id', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const chatId = c.req.param('id').trim();
+    if (!isValidUuid(chatId)) {
+      return c.json({ error: 'Invalid conversation ID format. Expected UUID.' }, 400);
+    }
+    const result = await ChatHistoryService.getChatWithMessages(c.get('userSupabase')!, c.get('authUser')!.id, chatId);
+    if (!result) return c.json({ error: 'Conversation not found or access denied.' }, 404);
+    return c.json(result);
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to load conversation.' }, 500);
+  }
+});
+
+api.patch('/chats/:id', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const chatId = c.req.param('id').trim();
+    if (!isValidUuid(chatId)) {
+      return c.json({ error: 'Invalid conversation ID format. Expected UUID.' }, 400);
+    }
+    const title = typeof body?.title === 'string' ? body.title.trim() : '';
+    if (!title) return c.json({ error: 'Field `title` is required.' }, 400);
+    if (title.length > 200) return c.json({ error: 'Field `title` must be 200 characters or fewer.' }, 400);
+
+    const updated = await ChatHistoryService.renameChat(c.get('userSupabase')!, c.get('authUser')!.id, chatId, title);
+    if (!updated) return c.json({ error: 'Conversation not found or access denied.' }, 404);
+    return c.json({ chat: updated });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to rename conversation.' }, 500);
+  }
+});
+
+api.delete('/chats/:id', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const chatId = c.req.param('id').trim();
+    if (!isValidUuid(chatId)) {
+      return c.json({ error: 'Invalid conversation ID format. Expected UUID.' }, 400);
+    }
+    const deleted = await ChatHistoryService.deleteChat(c.get('userSupabase')!, c.get('authUser')!.id, chatId);
+    if (!deleted) return c.json({ error: 'Conversation not found or access denied.' }, 404);
+    return c.json({ deleted: true });
+  } catch (error: any) {
+    return c.json({ error: error?.message || 'Failed to delete conversation.' }, 500);
+  }
+});
+
+api.all('*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
+
+app.route('/api', api);
+
+export default app;

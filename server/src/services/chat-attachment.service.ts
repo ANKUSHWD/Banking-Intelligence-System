@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import path from 'path';
 import zlib from 'zlib';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getEnv } from '../config/runtime-env.js';
 import { PdfParserService } from './pdf-parser.service.js';
 
 const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
@@ -71,7 +72,7 @@ async function runGeminiInline(
   prompt: string,
   allowEmpty = false
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = getEnv('GEMINI_API_KEY');
   if (!apiKey || apiKey === 'MISSING_API_KEY') {
     throw new Error('GEMINI_API_KEY is not configured for multimodal file extraction.');
   }

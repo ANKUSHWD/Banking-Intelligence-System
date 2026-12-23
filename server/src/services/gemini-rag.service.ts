@@ -1,6 +1,5 @@
 import { Content, GoogleGenerativeAI } from '@google/generative-ai';
-import dotenv from 'dotenv';
-import path from 'path';
+import { getEnv } from '../config/runtime-env.js';
 import { supabase } from '../config/supabase.js';
 import { EmbeddingService } from './embedding.service.js';
 import { RetrievalService } from './retrieval.service.js';
@@ -9,11 +8,14 @@ import { RecursiveTextChunker } from './chunker.service.js';
 import { FinancialCalculator, EmiCalculationResult, StepUpEmiResult, BalloonEmiResult } from '../utils/financial-math.js';
 import { IndianNumberParser } from '../utils/indian-number-parser.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+function getGeminiKey(): string | undefined {
+  const key = getEnv('GEMINI_API_KEY');
+  return key && key !== 'MISSING_API_KEY' ? key : undefined;
+}
 
-const apiKey = process.env.GEMINI_API_KEY;
-const genAI = new GoogleGenerativeAI(apiKey || 'MISSING_API_KEY');
+function getGenAI(): GoogleGenerativeAI {
+  return new GoogleGenerativeAI(getGeminiKey() || 'MISSING_API_KEY');
+}
 
 const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 const MAX_HISTORY_MESSAGES = 14;
@@ -266,7 +268,7 @@ async function generateWithFallback(prompt: string): Promise<string> {
   let lastError: any = null;
   for (const modelName of CHAT_MODELS) {
     try {
-      const model = genAI.getGenerativeModel({ model: modelName });
+      const model = getGenAI().getGenerativeModel({ model: modelName });
       const result = await model.generateContent(prompt);
       return result.response.text();
     } catch (err: any) {
@@ -334,7 +336,7 @@ export class GeminiRagService {
     history: Content[] = [],
     attachments: ChatAttachmentInput[] = []
   ): Promise<QueryAnalysis> {
-    if (!apiKey) {
+    if (!getGeminiKey()) {
       return {
         detectedLanguage: 'English',
         userIntent: 'general_banking',
@@ -781,8 +783,8 @@ ${unverifiedBankingQuery
     attachments: ChatAttachmentInput[] = [],
     pageContext?: PageContextInput
   ): Promise<RagResponse> {
-    if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not set. Please add it to your .env file.');
+    if (!getGeminiKey()) {
+      throw new Error('GEMINI_API_KEY is not set.');
     }
 
     const { analysis, chatHistory, turnPrompt, citations, retrievedChunks, confidenceScore, deterministicCalculation } =
@@ -792,7 +794,7 @@ ${unverifiedBankingQuery
     let lastError: any = null;
     for (const modelName of CHAT_MODELS) {
       try {
-        const model = genAI.getGenerativeModel({
+        const model = getGenAI().getGenerativeModel({
           model: modelName,
           systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
         });
@@ -833,7 +835,7 @@ ${unverifiedBankingQuery
     attachments: ChatAttachmentInput[] = [],
     pageContext?: PageContextInput
   ) {
-    if (!apiKey) {
+    if (!getGeminiKey()) {
       throw new Error('GEMINI_API_KEY is not set.');
     }
 
@@ -855,7 +857,7 @@ ${unverifiedBankingQuery
     let lastStreamErr: any = null;
     for (const modelName of CHAT_MODELS) {
       try {
-        const model = genAI.getGenerativeModel({
+        const model = getGenAI().getGenerativeModel({
           model: modelName,
           systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
         });

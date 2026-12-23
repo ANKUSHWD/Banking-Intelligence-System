@@ -1,12 +1,20 @@
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getEnv } from '../config/runtime-env.js';
 import { supabase } from '../config/supabase.js';
 import { RetrievalService } from './retrieval.service.js';
 import { HybridSearchResult } from '../types/index.js';
 
-const apiKey = process.env.GEMINI_API_KEY;
-const genAI = new GoogleGenerativeAI(apiKey || 'MISSING_API_KEY');
+function getGeminiKey(): string | undefined {
+  const key = getEnv('GEMINI_API_KEY');
+  return key && key !== 'MISSING_API_KEY' ? key : undefined;
+}
+
+function getGenAI(): GoogleGenerativeAI {
+  return new GoogleGenerativeAI(getGeminiKey() || 'MISSING_API_KEY');
+}
+
 const INTEL_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 const CACHE_FILE = path.resolve(process.cwd(), 'data/card-intel-cache.json');
 let cacheWriteLock = Promise.resolve();
@@ -475,7 +483,7 @@ async function generateGeminiStructuredProfile(
   fallback: CardProfile360Payload,
   chunks: HybridSearchResult[]
 ): Promise<CardProfile360Payload> {
-  if (!apiKey || chunks.length === 0) return fallback;
+  if (!getGeminiKey() || chunks.length === 0) return fallback;
 
   const chunksContext = chunks
     .slice(0, 12)
@@ -557,7 +565,7 @@ Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')})
 
   for (const modelName of INTEL_MODELS) {
     try {
-      const model = genAI.getGenerativeModel({ model: modelName });
+      const model = getGenAI().getGenerativeModel({ model: modelName });
       const res = await model.generateContent(prompt);
       const raw = res.response.text().replace(/```json/gi, '').replace(/```/g, '').trim();
       const parsed = JSON.parse(raw);
@@ -749,7 +757,7 @@ export class CardIntelligenceService {
     }
 
     let conditionsSummary = '';
-    if (apiKey && chunks.length > 0) {
+    if (getGeminiKey() && chunks.length > 0) {
       const prompt = `
 Extract the EXACT conditions, caps, eligibility rules, and exclusions for "${benefitTitle}" on [${card.bank_name}] ${card.product_name}.
 Use ONLY the verified excerpts and structured features below. If the excerpts do not actually mention "${benefitTitle}" for this card, state clearly that no verified conditions for this benefit exist in the retrieved excerpts.
@@ -763,7 +771,7 @@ ${chunks.map((c, i) => `[Page ${c.page_number} - ${c.product_name}]\n${c.content
 
       for (const modelName of INTEL_MODELS) {
         try {
-          const model = genAI.getGenerativeModel({ model: modelName });
+          const model = getGenAI().getGenerativeModel({ model: modelName });
           const r = await model.generateContent(prompt);
           conditionsSummary = r.response.text().trim();
           break;

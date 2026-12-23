@@ -1,30 +1,23 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import dotenv from 'dotenv';
-import path from 'path';
+import { getEnv } from '../config/runtime-env.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
-
-const apiKey = process.env.GEMINI_API_KEY;
-
-if (!apiKey) {
-  console.warn('⚠️ [Embedding Service] GEMINI_API_KEY is not defined in environment variables.');
+function getEmbeddingModel() {
+  const apiKey = getEnv('GEMINI_API_KEY');
+  if (!apiKey || apiKey === 'MISSING_API_KEY') {
+    throw new Error(
+      'Gemini API Key missing. Please set GEMINI_API_KEY in your environment to generate embeddings.'
+    );
+  }
+  const genAI = new GoogleGenerativeAI(apiKey);
+  return genAI.getGenerativeModel({ model: 'gemini-embedding-001' });
 }
-
-const genAI = new GoogleGenerativeAI(apiKey || 'MISSING_API_KEY');
-// Using gemini-embedding-001 with 768 dimensions output
-const embeddingModel = genAI.getGenerativeModel({ model: 'gemini-embedding-001' });
 
 export class EmbeddingService {
   /**
    * Generates a 768-dimensional dense vector for a single search query or chunk
    */
   static async embedText(text: string): Promise<number[]> {
-    if (!apiKey) {
-      throw new Error(
-        'Gemini API Key missing. Please set GEMINI_API_KEY in your .env file to generate embeddings.'
-      );
-    }
+    const embeddingModel = getEmbeddingModel();
 
     const cleanInput = text.trim();
     if (!cleanInput) {
@@ -76,9 +69,7 @@ export class EmbeddingService {
     texts: string[],
     batchSize = 50
   ): Promise<number[][]> {
-    if (!apiKey) {
-      throw new Error('Gemini API Key missing. Please set GEMINI_API_KEY in your .env file.');
-    }
+    const embeddingModel = getEmbeddingModel();
 
     const effectiveBatchSize = Math.min(Math.max(batchSize, 1), 100);
     const embeddings: number[][] = [];

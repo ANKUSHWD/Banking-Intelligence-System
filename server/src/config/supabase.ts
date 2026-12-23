@@ -1,31 +1,54 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
-import path from 'path';
+import { getEnv } from './runtime-env.js';
 
-// Load environment variables from server root or project root
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+let cachedKeySignature = '';
+let cachedClient: SupabaseClient | null = null;
 
-const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
-const supabaseKey = supabaseServiceKey || supabaseAnonKey;
-
-if (!supabaseUrl || !supabaseKey) {
-  console.warn(
-    '⚠️ [Supabase Config] Missing SUPABASE_URL or SUPABASE_KEY. Please verify your .env file.'
-  );
-} else if (!supabaseServiceKey) {
-  console.warn(
-    '⚠️ [Supabase Config] Missing SUPABASE_SERVICE_ROLE_KEY; server admin/ingestion operations may be restricted by RLS.'
-  );
+function resolveSupabaseConfig() {
+  const supabaseUrl = getEnv('SUPABASE_URL') || '';
+  const supabaseServiceKey = getEnv('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const supabaseAnonKey = getEnv('SUPABASE_ANON_KEY') || '';
+  return {
+    supabaseUrl,
+    supabaseServiceKey,
+    supabaseAnonKey,
+    supabaseKey: supabaseServiceKey || supabaseAnonKey,
+  };
 }
 
-// Server-side client (service role when configured) for RAG index & token verification
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
+function getSupabaseClient(): SupabaseClient {
+  const { supabaseUrl, supabaseServiceKey, supabaseKey } = resolveSupabaseConfig();
+  const sig = `${supabaseUrl}|${supabaseKey}`;
+  if (cachedClient && cachedKeySignature === sig) {
+    return cachedClient;
+  }
+
+  if (!supabaseUrl || !supabaseKey) {
+    console.warn(
+      '⚠️ [Supabase Config] Missing SUPABASE_URL or SUPABASE_KEY. Please verify your environment configuration.'
+    );
+  } else if (!supabaseServiceKey) {
+    console.warn(
+      '⚠️ [Supabase Config] Missing SUPABASE_SERVICE_ROLE_KEY; server admin/ingestion operations may be restricted by RLS.'
+    );
+  }
+
+  cachedKeySignature = sig;
+  cachedClient = createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+  return cachedClient;
+}
+
+// Server-side client (lazy proxy so both Node scripts and Cloudflare Workers resolve runtime env bindings cleanly)
+export const supabase = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    const client = getSupabaseClient();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === 'function' ? value.bind(client) : value;
   },
 });
 
@@ -34,6 +57,7 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
  * (`auth.uid() = user_id`) is enforced at the database layer.
  */
 export function createUserSupabaseClient(accessToken: string): SupabaseClient {
+  const { supabaseUrl, supabaseAnonKey, supabaseKey } = resolveSupabaseConfig();
   const clientKey = supabaseAnonKey || supabaseKey;
   return createClient(supabaseUrl, clientKey, {
     auth: {
@@ -49,6 +73,7 @@ export function createUserSupabaseClient(accessToken: string): SupabaseClient {
 }
 
 export function getPublicAuthConfig() {
+  const { supabaseUrl, supabaseAnonKey } = resolveSupabaseConfig();
   return {
     supabaseUrl,
     supabaseAnonKey,

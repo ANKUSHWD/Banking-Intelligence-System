@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv, Plugin } from 'vite';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import react from '@vitejs/plugin-react';
 
 function seoConfigPlugin(siteUrl: string, googleVerification: string): Plugin {
@@ -18,15 +19,42 @@ function seoConfigPlugin(siteUrl: string, googleVerification: string): Plugin {
       }
       return out;
     },
-    closeBundle() {
-      const distDir = path.resolve(__dirname, 'dist');
+    writeBundle(options) {
+      const outDir = options.dir || path.resolve(__dirname, 'dist');
       for (const file of ['robots.txt', 'sitemap.xml']) {
-        const target = path.join(distDir, file);
+        const target = path.join(outDir, file);
         if (fs.existsSync(target)) {
           const updated = fs.readFileSync(target, 'utf8').replace(/https:\/\/bankiq\.in/g, cleanOrigin);
           fs.writeFileSync(target, updated, 'utf8');
         }
       }
+    },
+  };
+}
+
+function workerStubsPlugin(): Plugin {
+  const pdfStub = path.resolve(__dirname, 'worker/pdf-parser.stub.ts');
+  const conceptnetStub = path.resolve(__dirname, 'worker/conceptnet.stub.ts');
+  return {
+    name: 'bankiq-worker-stubs',
+    enforce: 'pre',
+    resolveId(source) {
+      if (this.environment?.name === 'client') return null;
+      if (
+        source.endsWith('/pdf-parser.service.js') ||
+        source.endsWith('/pdf-parser.service.ts') ||
+        source === './pdf-parser.service.js'
+      ) {
+        return pdfStub;
+      }
+      if (
+        source.endsWith('/conceptnet.service.js') ||
+        source.endsWith('/conceptnet.service.ts') ||
+        source === './conceptnet.service.js'
+      ) {
+        return conceptnetStub;
+      }
+      return null;
     },
   };
 }
@@ -38,7 +66,7 @@ export default defineConfig(({ mode }) => {
   const googleVerification = (env.VITE_GOOGLE_SITE_VERIFICATION || env.GOOGLE_SITE_VERIFICATION || '').trim();
 
   return {
-    plugins: [react(), seoConfigPlugin(siteUrl, googleVerification)],
+    plugins: [workerStubsPlugin(), react(), cloudflare(), seoConfigPlugin(siteUrl, googleVerification)],
     envDir: '..',
     server: {
       port: 3000,
@@ -46,12 +74,6 @@ export default defineConfig(({ mode }) => {
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
-      },
-      proxy: {
-        '/api': {
-          target: 'http://localhost:5000',
-          changeOrigin: true,
-        },
       },
     },
     preview: {
@@ -61,13 +83,17 @@ export default defineConfig(({ mode }) => {
         'Referrer-Policy': 'strict-origin-when-cross-origin',
       },
     },
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom'],
-            'vendor-supabase': ['@supabase/supabase-js'],
-            'vendor-icons': ['lucide-react'],
+    environments: {
+      client: {
+        build: {
+          rollupOptions: {
+            output: {
+              manualChunks: {
+                'vendor-react': ['react', 'react-dom'],
+                'vendor-supabase': ['@supabase/supabase-js'],
+                'vendor-icons': ['lucide-react'],
+              },
+            },
           },
         },
       },
