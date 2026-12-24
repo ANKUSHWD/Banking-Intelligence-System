@@ -5,6 +5,7 @@ import { EmbeddingService } from './embedding.service.js';
 import { RetrievalService } from './retrieval.service.js';
 import { ConceptNetService } from './conceptnet.service.js';
 import { RecursiveTextChunker } from './chunker.service.js';
+import { PromptGuardService, SAFE_PROMPT_GUARD_REFUSAL } from './prompt-guard.service.js';
 import { FinancialCalculator, EmiCalculationResult, StepUpEmiResult, BalloonEmiResult } from '../utils/financial-math.js';
 import { IndianNumberParser } from '../utils/indian-number-parser.js';
 
@@ -602,10 +603,10 @@ Latest User Message: "${userPrompt}"
           .eq('is_active', true);
 
         if (normalizedBank) {
-          prodQuery = prodQuery.ilike('bank_name', `%${normalizedBank}%`);
+          prodQuery = prodQuery.ilike('bank_name', `%${normalizedBank.replace(/[%_\\]/g, '\\$&')}%`);
         }
         if (analysis.extractedProduct) {
-          prodQuery = prodQuery.ilike('product_name', `%${analysis.extractedProduct}%`);
+          prodQuery = prodQuery.ilike('product_name', `%${analysis.extractedProduct.replace(/[%_\\]/g, '\\$&')}%`);
         }
 
         const { data: prodRows } = await prodQuery.limit(6);
@@ -774,6 +775,43 @@ ${unverifiedBankingQuery
     };
   }
 
+  private static buildBlockedRagResponse(): RagResponse {
+    return {
+      answer: SAFE_PROMPT_GUARD_REFUSAL,
+      citations: [],
+      retrievedChunksCount: 0,
+      confidenceScore: 0,
+      queryAnalysis: {
+        detectedLanguage: 'English',
+        userIntent: 'casual_conversation',
+        needsRetrieval: false,
+        englishSearchQuery: '',
+        hydeSnippet: '',
+      },
+      deterministicCalculation: null,
+    };
+  }
+
+  private static async checkInputPromptGuard(
+    userQuestion: string,
+    history: ChatHistoryInput[],
+    attachments: ChatAttachmentInput[]
+  ) {
+    const recentUserTurns = normalizeChatHistory(history)
+      .filter((t) => t.role === 'user')
+      .slice(-3)
+      .map((t) => t.parts.map((p) => ('text' in p ? p.text : '')).join(' '));
+    const attachmentPreview = attachments
+      .map((a) => (typeof a?.extractedText === 'string' ? a.extractedText.slice(0, 600) : ''))
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 1200);
+    return PromptGuardService.inspectInput(userQuestion, {
+      recentUserTurns,
+      attachmentPreview: attachmentPreview || undefined,
+    });
+  }
+
   /**
    * Standard Non-Streaming Banking Question Answering with Conversational Memory
    */
@@ -785,6 +823,11 @@ ${unverifiedBankingQuery
   ): Promise<RagResponse> {
     if (!getGeminiKey()) {
       throw new Error('GEMINI_API_KEY is not set.');
+    }
+
+    const inputGuard = await this.checkInputPromptGuard(userQuestion, history, attachments);
+    if (inputGuard.blocked) {
+      return this.buildBlockedRagResponse();
     }
 
     const { analysis, chatHistory, turnPrompt, citations, retrievedChunks, confidenceScore, deterministicCalculation } =
@@ -814,6 +857,11 @@ ${unverifiedBankingQuery
       throw lastError;
     }
 
+    const outputGuard = await PromptGuardService.inspectOutput(answer, userQuestion);
+    if (outputGuard.blocked) {
+      return this.buildBlockedRagResponse();
+    }
+
     const isRefusal = /not have verified|verified official banking documents|database yet/i.test(answer);
 
     return {
@@ -839,20 +887,33 @@ ${unverifiedBankingQuery
       throw new Error('GEMINI_API_KEY is not set.');
     }
 
+    yield { type: 'keepalive' };
+    const inputGuard = await this.checkInputPromptGuard(userQuestion, history, attachments);
+    if (inputGuard.blocked) {
+      const blocked = this.buildBlockedRagResponse();
+      yield {
+        type: 'metadata',
+        queryAnalysis: blocked.queryAnalysis,
+        citations: [],
+        retrievedChunksCount: 0,
+        confidenceScore: 0,
+        deterministicCalculation: null,
+      };
+      yield {
+        type: 'token',
+        text: SAFE_PROMPT_GUARD_REFUSAL,
+      };
+      yield { type: 'done' };
+      return;
+    }
+
+    yield { type: 'keepalive' };
     const { analysis, chatHistory, turnPrompt, citations, retrievedChunks, confidenceScore, deterministicCalculation } =
       await this.prepareRagContext(userQuestion, history, attachments, pageContext);
 
-    // Send metadata header first
-    yield {
-      type: 'metadata',
-      queryAnalysis: analysis,
-      citations,
-      retrievedChunksCount: retrievedChunks.length,
-      confidenceScore,
-      deterministicCalculation,
-    };
-
-    // Stream tokens from candidate models
+    yield { type: 'keepalive' };
+    // Collect candidate response before emitting tokens so the separate output classifier can verify no prompt leak
+    let candidateAnswer = '';
     let streamedSuccess = false;
     let lastStreamErr: any = null;
     for (const modelName of CHAT_MODELS) {
@@ -864,15 +925,12 @@ ${unverifiedBankingQuery
         const chat = model.startChat({ history: chatHistory });
         const streamResult = await chat.sendMessageStream(turnPrompt);
 
+        let collected = '';
         for await (const chunk of streamResult.stream) {
           const chunkText = chunk.text();
-          if (chunkText) {
-            yield {
-              type: 'token',
-              text: chunkText,
-            };
-          }
+          if (chunkText) collected += chunkText;
         }
+        candidateAnswer = collected;
         streamedSuccess = true;
         break;
       } catch (err: any) {
@@ -886,12 +944,60 @@ ${unverifiedBankingQuery
       const isNetworkOrTlsErr = /fetch failed|certificate|SELF_SIGNED_CERT_IN_CHAIN|UNTRUSTED_ROOT|ECONNRESET|ENOTFOUND|ETIMEDOUT/i.test(errText);
       const isQuotaErr = /429|quota|rate limit|RESOURCE_EXHAUSTED/i.test(errText);
       yield {
+        type: 'metadata',
+        queryAnalysis: analysis,
+        citations,
+        retrievedChunksCount: retrievedChunks.length,
+        confidenceScore,
+        deterministicCalculation,
+      };
+      yield {
         type: 'token',
         text: isNetworkOrTlsErr
           ? '⚠️ Unable to reach Gemini API (`fetch failed` — check internet access, proxy/firewall, or TLS certificate trust) and try again.'
           : isQuotaErr
           ? '⚠️ Gemini API rate limit or quota reached temporarily. Please wait a moment and try again.'
           : '⚠️ An error occurred while generating streaming response. Please try again.',
+      };
+      yield { type: 'done' };
+      return;
+    }
+
+    yield { type: 'keepalive' };
+    const outputGuard = await PromptGuardService.inspectOutput(candidateAnswer, userQuestion);
+    if (outputGuard.blocked) {
+      const blocked = this.buildBlockedRagResponse();
+      yield {
+        type: 'metadata',
+        queryAnalysis: blocked.queryAnalysis,
+        citations: [],
+        retrievedChunksCount: 0,
+        confidenceScore: 0,
+        deterministicCalculation: null,
+      };
+      yield {
+        type: 'token',
+        text: SAFE_PROMPT_GUARD_REFUSAL,
+      };
+      yield { type: 'done' };
+      return;
+    }
+
+    yield {
+      type: 'metadata',
+      queryAnalysis: analysis,
+      citations,
+      retrievedChunksCount: retrievedChunks.length,
+      confidenceScore,
+      deterministicCalculation,
+    };
+
+    // Emit verified response in smooth chunks
+    const CHUNK_SIZE = 48;
+    for (let i = 0; i < candidateAnswer.length; i += CHUNK_SIZE) {
+      yield {
+        type: 'token',
+        text: candidateAnswer.slice(i, i + CHUNK_SIZE),
       };
     }
 

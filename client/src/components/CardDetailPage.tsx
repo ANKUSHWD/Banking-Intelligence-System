@@ -24,6 +24,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
 
 export interface PageContextInfo {
@@ -204,6 +205,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
   onAskCardAi,
   onContextUpdate,
 }) => {
+  const { getAccessToken } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [card, setCard] = useState<CardRecord | null>(null);
@@ -308,9 +310,12 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
       data: null,
     });
     try {
+      const token = await getAccessToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/benefit-conditions`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ benefitTitle }),
       });
       const json = await res.json();
@@ -342,9 +347,12 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
       data: null,
     });
     try {
+      const token = await getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
       const [docRes, chunksRes] = await Promise.all([
-        fetch(`/api/documents/${encodeURIComponent(entry.documentId)}`),
-        fetch(`/api/documents/${encodeURIComponent(entry.documentId)}/chunks?limit=40`),
+        fetch(`/api/documents/${encodeURIComponent(entry.documentId)}`, { headers }),
+        fetch(`/api/documents/${encodeURIComponent(entry.documentId)}/chunks?limit=40`, { headers }),
       ]);
       const docJson = await docRes.json();
       const chunksJson = await chunksRes.json();

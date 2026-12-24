@@ -3,6 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import apiRoutes from './routes/api.routes.js';
+import { closePgPool } from './config/postgres.js';
+import { ConceptNetService } from './services/conceptnet.service.js';
 
 // Load environment variables
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -14,7 +16,7 @@ const PORT = process.env.PORT || 5000;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-const DEFAULT_ALLOWED_ORIGINS = [
+const DEV_ALLOWED_ORIGINS = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   'http://localhost:5173',
@@ -24,7 +26,10 @@ const envOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const allowedOrigins = new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]);
+const allowedOrigins = new Set([
+  ...(process.env.NODE_ENV === 'production' ? [] : DEV_ALLOWED_ORIGINS),
+  ...envOrigins,
+]);
 
 // Optional HTTPS enforcement behind reverse proxy when ENFORCE_HTTPS=true
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -79,12 +84,19 @@ app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-// Root greeting
+// Root greeting (omit internal endpoint map in production)
 app.get('/', (req, res) => {
-  res.json({
+  const baseInfo = {
     name: 'BankIQ Backend API',
     description: 'Indian Banking Intelligence Platform (RAG + pgvector + Gemini)',
     version: '1.0.0',
+  };
+  if (process.env.NODE_ENV === 'production') {
+    res.json(baseInfo);
+    return;
+  }
+  res.json({
+    ...baseInfo,
     endpoints: {
       health: 'GET /api/health',
       authConfig: 'GET /api/auth/config',
@@ -124,10 +136,32 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   res.status(err?.status || 500).json({ error: 'Internal server error.' });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n==================================================`);
   console.log(`🚀 BankIQ Server running on port ${PORT}`);
   console.log(`📡 URL: http://localhost:${PORT}`);
   console.log(`🔗 API Base: http://localhost:${PORT}/api`);
   console.log(`==================================================\n`);
+});
+
+let shuttingDown = false;
+async function gracefulShutdown(signal: string) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`\n[Server] Received ${signal}. Closing HTTP server and DB connections...`);
+  server.close(async () => {
+    ConceptNetService.close();
+    await closePgPool().catch(() => {});
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+
+process.on('SIGINT', () => void gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => void gracefulShutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => {
+  console.error('[Server] Unhandled promise rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[Server] Uncaught exception:', err);
 });

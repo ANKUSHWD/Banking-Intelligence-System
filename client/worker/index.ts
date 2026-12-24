@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer';
 import { Hono, Context } from 'hono';
 import { cors } from 'hono/cors';
 import { setRuntimeEnv, getEnv } from '../../server/src/config/runtime-env.js';
+import { isAdminUser } from '../../server/src/middleware/auth.middleware.js';
 import { createUserSupabaseClient, getPublicAuthConfig, supabase } from '../../server/src/config/supabase.js';
 import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
 import { CardIntelligenceService } from '../../server/src/services/card-intelligence.service.js';
@@ -37,7 +38,7 @@ const VALID_LOAN_STRUCTURES = new Set(['standard', 'step_up', 'balloon']);
 const VALID_REWARD_CARD_TYPES = new Set(['standard_rewards', 'premium_travel', 'lifestyle_cashback']);
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
-const DEFAULT_ALLOWED_ORIGINS = [
+const DEV_ALLOWED_ORIGINS = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   'http://localhost:5173',
@@ -113,7 +114,11 @@ function extractBearerToken(c: Context): string | null {
   return match ? match[1].trim() : null;
 }
 
-async function resolveAuth(c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>, required: boolean): Promise<Response | null> {
+async function resolveAuth(
+  c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
+  required: boolean,
+  adminRequired = false
+): Promise<Response | null> {
   const rawAuth = c.req.header('authorization');
   if (!rawAuth) {
     return required ? c.json({ error: 'Authentication required. Please sign in.' }, 401) : null;
@@ -127,6 +132,10 @@ async function resolveAuth(c: Context<{ Bindings: WorkerEnv; Variables: AppVaria
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user) {
     return c.json({ error: 'Invalid or expired session. Please sign in again.' }, 401);
+  }
+
+  if (adminRequired && !isAdminUser(data.user)) {
+    return c.json({ error: 'Administrator privileges are required to modify global banking documents.' }, 403);
   }
 
   c.set('authUser', data.user);
@@ -274,12 +283,13 @@ app.use(
   cors({
     origin: (origin, c) => {
       if (!origin) return origin;
-      const reqOrigin = new URL(c.req.url).origin;
+      const reqUrl = new URL(c.req.url);
+      const isLocalHost = reqUrl.hostname === 'localhost' || reqUrl.hostname === '127.0.0.1';
       const envOrigins = (getEnv('CORS_ORIGINS') || '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
-      const allowed = new Set([...DEFAULT_ALLOWED_ORIGINS, reqOrigin, ...envOrigins]);
+      const allowed = new Set([...(isLocalHost ? DEV_ALLOWED_ORIGINS : []), reqUrl.origin, ...envOrigins]);
       return allowed.has(origin) ? origin : undefined;
     },
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -288,6 +298,39 @@ app.use(
 );
 
 const api = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
+
+api.use('/chat/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/chat', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/chats/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/chats', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/documents/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/documents', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/ingest', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/search/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
 
 api.get('/health', (c) => {
   const geminiKey = getEnv('GEMINI_API_KEY');
@@ -327,7 +370,7 @@ api.get('/auth/config', (c) => {
 });
 
 api.post('/chat/upload', async (c) => {
-  const authErr = await resolveAuth(c, false);
+  const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
@@ -354,7 +397,7 @@ api.post('/chat/upload', async (c) => {
 });
 
 api.post('/chat/transcribe', async (c) => {
-  const authErr = await resolveAuth(c, false);
+  const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
@@ -380,7 +423,7 @@ api.post('/chat/transcribe', async (c) => {
 });
 
 api.post('/chat', async (c) => {
-  const authErr = await resolveAuth(c, false);
+  const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
@@ -429,14 +472,14 @@ api.post('/chat', async (c) => {
   } catch (error: any) {
     console.error('Chat endpoint error:', error);
     return c.json(
-      { error: error?.message || 'An error occurred while generating the banking intelligence response.' },
+      { error: 'An error occurred while generating the banking intelligence response.' },
       500
     );
   }
 });
 
 api.post('/chat/stream', async (c) => {
-  const authErr = await resolveAuth(c, false);
+  const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
@@ -461,6 +504,7 @@ api.post('/chat/stream', async (c) => {
 
     const readable = new ReadableStream({
       async start(controller) {
+        controller.enqueue(encoder.encode(': keepalive\n\n'));
         try {
           const stream = GeminiRagService.answerBankingQueryStream(
             effectiveQuestion,
@@ -472,6 +516,10 @@ api.post('/chat/stream', async (c) => {
           let streamMeta: any = {};
 
           for await (const chunk of stream) {
+            if (chunk.type === 'keepalive') {
+              controller.enqueue(encoder.encode(': keepalive\n\n'));
+              continue;
+            }
             if (chunk.type === 'metadata') {
               streamMeta = chunk;
               controller.enqueue(
@@ -523,7 +571,8 @@ api.post('/chat/stream', async (c) => {
           }
           controller.close();
         } catch (err: any) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'error', error: err?.message })}\n\n`));
+          console.error('Stream chunk error:', err);
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'error', error: 'Stream generation failed.' })}\n\n`));
           controller.close();
         }
       },
@@ -537,12 +586,13 @@ api.post('/chat/stream', async (c) => {
       },
     });
   } catch (error: any) {
-    return c.json({ error: error?.message || 'Stream generation failed.' }, 500);
+    console.error('Stream endpoint error:', error);
+    return c.json({ error: 'Stream generation failed.' }, 500);
   }
 });
 
 api.post('/ingest', async (c) => {
-  const authErr = await resolveAuth(c, true);
+  const authErr = await resolveAuth(c, true, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
@@ -601,20 +651,25 @@ api.post('/ingest', async (c) => {
     return c.json(result);
   } catch (error: any) {
     console.error('Ingestion endpoint error:', error);
-    return c.json({ error: error?.message || 'Failed to ingest and process document.' }, 500);
+    return c.json({ error: 'Failed to ingest and process document.' }, 500);
   }
 });
 
 api.get('/documents', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
   try {
     const documents = await IngestionService.listDocuments();
     return c.json({ documents });
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('List documents error:', error);
+    return c.json({ error: 'Failed to load documents.' }, 500);
   }
 });
 
 api.get('/documents/:id', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
   try {
     const docId = c.req.param('id').trim();
     if (!isValidUuid(docId)) {
@@ -624,11 +679,14 @@ api.get('/documents/:id', async (c) => {
     if (!document) return c.json({ error: 'Document not found.' }, 404);
     return c.json({ document });
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('Get document error:', error);
+    return c.json({ error: 'Failed to load document.' }, 500);
   }
 });
 
 api.get('/documents/:id/chunks', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
   try {
     const docId = c.req.param('id').trim();
     if (!isValidUuid(docId)) {
@@ -646,12 +704,13 @@ api.get('/documents/:id/chunks', async (c) => {
     const chunks = await IngestionService.getDocumentChunks(docId, limit);
     return c.json({ documentId: docId, totalReturned: chunks.length, chunks });
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('Get document chunks error:', error);
+    return c.json({ error: 'Failed to load document chunks.' }, 500);
   }
 });
 
 api.delete('/documents/:id', async (c) => {
-  const authErr = await resolveAuth(c, true);
+  const authErr = await resolveAuth(c, true, true);
   if (authErr) return authErr;
   const limited = applyRateLimit(c, 'write', 60);
   if (limited) return limited;
@@ -666,11 +725,14 @@ api.delete('/documents/:id', async (c) => {
     await IngestionService.deleteDocument(docId);
     return c.json({ success: true, message: 'Document and associated vector chunks deleted successfully.' });
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('Delete document error:', error);
+    return c.json({ error: 'Failed to delete document.' }, 500);
   }
 });
 
 api.post('/loans/calculate-emi', async (c) => {
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
 
@@ -777,6 +839,8 @@ api.get('/cards', async (c) => {
 });
 
 api.post('/cards/compare', async (c) => {
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
 
@@ -898,6 +962,8 @@ api.get('/cards/:id', async (c) => {
 });
 
 api.get('/cards/:id/profile', async (c) => {
+  const limited = applyRateLimit(c, 'ai', 30);
+  if (limited) return limited;
   try {
     const cardId = c.req.param('id').trim();
     if (!isValidUuid(cardId)) {
@@ -913,6 +979,8 @@ api.get('/cards/:id/profile', async (c) => {
 });
 
 api.post('/cards/:id/benefit-conditions', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
@@ -932,11 +1000,14 @@ api.post('/cards/:id/benefit-conditions', async (c) => {
     if (!result) return c.json({ error: 'Card not found.' }, 404);
     return c.json(result);
   } catch (error: any) {
-    return c.json({ error: error?.message || 'Failed to fetch benefit conditions.' }, 500);
+    console.error('Benefit conditions error:', error);
+    return c.json({ error: 'Failed to fetch benefit conditions.' }, 500);
   }
 });
 
 api.post('/rewards/calculate-value', async (c) => {
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
 
@@ -958,6 +1029,8 @@ api.post('/rewards/calculate-value', async (c) => {
 });
 
 api.post('/search/inspect', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
   const limited = applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
@@ -984,7 +1057,8 @@ api.post('/search/inspect', async (c) => {
     });
     return c.json(inspection);
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('Search inspect error:', error);
+    return c.json({ error: 'Failed to inspect hybrid search.' }, 500);
   }
 });
 
@@ -1093,6 +1167,11 @@ api.delete('/chats/:id', async (c) => {
 });
 
 api.all('*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
+
+app.onError((err, c) => {
+  console.error('Unhandled worker error:', err);
+  return c.json({ error: 'Internal server error.' }, 500);
+});
 
 app.route('/api', api);
 

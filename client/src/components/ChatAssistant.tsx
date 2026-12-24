@@ -588,8 +588,13 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
             const formData = new FormData();
             formData.append('audio', audioBlob, `speech.${ext}`);
 
+            const token = await getAccessToken();
+            const headers: Record<string, string> = {};
+            if (token) headers.Authorization = `Bearer ${token}`;
+
             const res = await fetch('/api/chat/transcribe', {
               method: 'POST',
+              headers,
               body: formData,
             });
             const data = await res.json().catch(() => ({}));
@@ -681,12 +686,17 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     setUploadError(null);
 
     try {
+      const token = await getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+
       for (const file of files) {
         const formData = new FormData();
         formData.append('file', file);
 
         const res = await fetch('/api/chat/upload', {
           method: 'POST',
+          headers,
           body: formData,
         });
         const data = await res.json().catch(() => ({}));
@@ -954,7 +964,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
             m.id === assistantId
               ? {
                   ...m,
-                  content: `⚠️ **Error:** ${finalErr.message || 'Could not connect to BankIQ AI Engine.'}\n\nPlease verify that your \`GEMINI_API_KEY\` and \`SUPABASE_URL\` are set up in the \`.env\` file.`,
+                  content: `⚠️ **Error:** ${finalErr.message || 'Unable to connect to BankIQ AI right now. Please try again in a moment.'}`,
                 }
               : m
           ),

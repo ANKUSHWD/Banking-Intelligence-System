@@ -65,23 +65,31 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.VITE_SITE_URL || env.SITE_URL || 'https://bankiq.in').trim();
   const googleVerification = (env.VITE_GOOGLE_SITE_VERIFICATION || env.GOOGLE_SITE_VERIFICATION || '').trim();
 
+  const previewSecurityHeaders = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
+    'Content-Security-Policy':
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  };
+
+  // Vite dev mode injects an inline React Refresh preamble and HMR WebSocket client
+  const devSecurityHeaders = {
+    ...previewSecurityHeaders,
+    'Content-Security-Policy':
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' ws://localhost:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co https://accounts.google.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  };
+
   return {
     plugins: [workerStubsPlugin(), react(), cloudflare(), seoConfigPlugin(siteUrl, googleVerification)],
     envDir: '..',
     server: {
       port: 3000,
-      headers: {
-        'X-Content-Type-Options': 'nosniff',
-        'X-Frame-Options': 'DENY',
-        'Referrer-Policy': 'strict-origin-when-cross-origin',
-      },
+      headers: devSecurityHeaders,
     },
     preview: {
-      headers: {
-        'X-Content-Type-Options': 'nosniff',
-        'X-Frame-Options': 'DENY',
-        'Referrer-Policy': 'strict-origin-when-cross-origin',
-      },
+      headers: previewSecurityHeaders,
     },
     environments: {
       client: {

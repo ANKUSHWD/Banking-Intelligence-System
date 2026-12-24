@@ -61,7 +61,7 @@ export class ChatHistoryService {
       .from('messages')
       .select('chat_id')
       .eq('user_id', userId)
-      .ilike('content', `%${q}%`)
+      .ilike('content', `%${q.replace(/[%_\\]/g, '\\$&')}%`)
       .limit(100);
 
     for (const row of msgMatches || []) {

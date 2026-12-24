@@ -166,6 +166,20 @@ async function run() {
     assert.strictEqual(chunkErr, null, `Insert chunk failed: ${chunkErr?.message}`);
     assert.ok(createdChunk?.id);
 
+    // Duplicate (document_id, chunk_index) must fail unique index uq_document_chunks_doc_chunk_idx
+    const { error: dupChunkErr } = await supabase.from('document_chunks').insert({
+      document_id: testDocId,
+      bank_name: 'Audit Test Bank',
+      product_name: `Audit Product ${tag}`,
+      doc_type: 'mitc',
+      chunk_index: 0,
+      page_number: 1,
+      content: 'Duplicate chunk index',
+      char_length: 21,
+      embedding: dummyVec,
+    });
+    assert.ok(dupChunkErr, 'Duplicate (document_id, chunk_index) must violate unique constraint');
+
     // Insert banking_products referencing source_document_id (ON DELETE SET NULL)
     const { data: createdProd, error: prodErr } = await supabase
       .from('banking_products')
@@ -223,9 +237,20 @@ async function run() {
     testUserId = uRes.data.user!.id;
 
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    // Unauthenticated anon query must return 0 rows (RLS protected)
+    // Unauthenticated anon query must return 0 rows on user AND catalog tables (RLS protected)
     const { data: anonChats } = await anonClient.from('chats').select('id').limit(5);
     assert.strictEqual((anonChats || []).length, 0, 'Unauthenticated anon client must not read chats via RLS');
+    for (const protectedTable of ['documents', 'document_chunks', 'banking_products', 'schema_migrations']) {
+      const { data: anonRows, error: anonReadErr } = await anonClient.from(protectedTable).select('*').limit(1);
+      assert.strictEqual((anonRows || []).length, 0, `Unauthenticated anon client must not read ${protectedTable}`);
+      assert.ok(anonReadErr, `Anon role must not have SELECT privilege on ${protectedTable}`);
+    }
+    const { error: anonRpcErr } = await anonClient.rpc('match_documents_hybrid', {
+      query_text: 'hdfc',
+      query_embedding: new Array(768).fill(0.01),
+      match_count: 1,
+    });
+    assert.ok(anonRpcErr, 'Unauthenticated anon client must not execute match_documents_hybrid RPC');
 
     const userClient = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const login = await userClient.auth.signInWithPassword({ email, password });
@@ -244,6 +269,15 @@ async function run() {
       .select('id')
       .single();
     assert.strictEqual(msgErr, null, `Insert message failed: ${msgErr?.message}`);
+
+    // Composite FK (chat_id, user_id) must reject mismatched user_id even via service_role
+    const { error: crossOwnerMsgErr } = await supabase.from('messages').insert({
+      chat_id: chatRow!.id,
+      user_id: '00000000-0000-4000-8000-000000000099',
+      role: 'user',
+      content: 'Cross owner FK test',
+    });
+    assert.ok(crossOwnerMsgErr, 'Composite FK fk_messages_chat_owner must reject mismatched user_id');
 
     // Delete parent chat -> verify cascade deletes messages
     const { error: delChatErr } = await userClient.from('chats').delete().eq('id', chatRow!.id);

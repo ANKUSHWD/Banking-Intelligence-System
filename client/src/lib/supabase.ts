@@ -5,9 +5,26 @@ const REMEMBER_SESSION_KEY = 'bankiq-remember-session';
 export function getRememberSession(): boolean {
   try {
     const val = localStorage.getItem(REMEMBER_SESSION_KEY);
-    return val !== 'false';
+    return val === 'true';
   } catch {
-    return true;
+    return false;
+  }
+}
+
+export function clearAllAuthStorage(): void {
+  try {
+    for (const store of [localStorage, sessionStorage]) {
+      for (let i = store.length - 1; i >= 0; i--) {
+        const key = store.key(i);
+        if (key && key.startsWith('sb-') && (key.endsWith('-auth-token') || key.endsWith('-code-verifier'))) {
+          store.removeItem(key);
+        }
+      }
+    }
+    localStorage.removeItem('bankiq-chat-sessions');
+    localStorage.removeItem(REMEMBER_SESSION_KEY);
+  } catch {
+    // ignore storage errors
   }
 }
 
@@ -141,6 +158,7 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
 
     cachedClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
+        flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,

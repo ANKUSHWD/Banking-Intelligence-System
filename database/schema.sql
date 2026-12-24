@@ -82,6 +82,8 @@ USING gin(fts_tokens);
 
 -- B-Tree & Trigram GIN indexes for fast metadata and ILIKE '%...%' filtering
 CREATE INDEX IF NOT EXISTS idx_chunks_doc_id ON document_chunks(document_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_document_chunks_doc_chunk_idx ON document_chunks(document_id, chunk_index);
+CREATE INDEX IF NOT EXISTS idx_document_chunks_doc_type ON document_chunks(doc_type);
 CREATE INDEX IF NOT EXISTS idx_chunks_bank ON document_chunks(bank_name);
 CREATE INDEX IF NOT EXISTS idx_chunks_product ON document_chunks(product_name);
 CREATE INDEX IF NOT EXISTS idx_chunks_page ON document_chunks(page_number);
@@ -122,6 +124,8 @@ CREATE TABLE IF NOT EXISTS banking_products (
 CREATE INDEX IF NOT EXISTS idx_banking_products_category ON banking_products(category, bank_name);
 CREATE INDEX IF NOT EXISTS idx_banking_products_active ON banking_products(is_active, bank_name, product_name);
 CREATE INDEX IF NOT EXISTS idx_banking_products_bank_trgm ON banking_products USING gin (bank_name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_banking_products_source_doc ON banking_products(source_document_id) WHERE source_document_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_banking_products_bank_product_ci ON banking_products(lower(trim(bank_name)), lower(trim(product_name)));
 
 -- ==============================================================================
 -- FUNCTION: match_documents_hybrid
@@ -222,7 +226,8 @@ CREATE TABLE IF NOT EXISTS chats (
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     title TEXT NOT NULL DEFAULT 'New Chat',
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT uq_chats_id_user UNIQUE (id, user_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_chats_user_updated ON chats(user_id, updated_at DESC);
@@ -234,7 +239,8 @@ CREATE TABLE IF NOT EXISTS messages (
     role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     content TEXT NOT NULL,
     metadata JSONB DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT fk_messages_chat_owner FOREIGN KEY (chat_id, user_id) REFERENCES chats(id, user_id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON messages(chat_id, created_at ASC);
@@ -254,3 +260,17 @@ CREATE POLICY "Users can manage own messages"
     ON messages FOR ALL
     USING (auth.uid() = user_id)
     WITH CHECK (auth.uid() = user_id);
+
+-- Protect global catalog & document tables from direct PostgREST access via anon/authenticated keys
+ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE document_chunks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE banking_products ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON FUNCTION match_documents_hybrid(TEXT, vector, INT, TEXT, TEXT, TEXT, INT)
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION match_documents_hybrid(TEXT, vector, INT, TEXT, TEXT, TEXT, INT)
+    TO service_role;
+
+REVOKE ALL ON TABLE documents, document_chunks, banking_products FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE chats, messages FROM PUBLIC, anon;
+REVOKE TRUNCATE, TRIGGER, REFERENCES ON TABLE chats, messages FROM authenticated;

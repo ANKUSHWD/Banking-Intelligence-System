@@ -166,6 +166,31 @@ export class IngestionService {
       .single();
 
     if (insertDocError || !docRecord) {
+      // Handle concurrent duplicate file_hash race cleanly instead of throwing 500
+      if (insertDocError?.code === '23505' || /duplicate key/i.test(insertDocError?.message || '')) {
+        const { data: winner } = await supabase
+          .from('documents')
+          .select('id, bank_name, product_name, total_pages')
+          .eq('file_hash', fileHash)
+          .maybeSingle();
+        if (winner) {
+          const { count } = await supabase
+            .from('document_chunks')
+            .select('*', { count: 'exact', head: true })
+            .eq('document_id', winner.id);
+          return {
+            success: true,
+            message: 'Document already indexed with identical SHA-256 hash.',
+            documentId: winner.id,
+            bankName: winner.bank_name,
+            productName: winner.product_name,
+            totalPages: winner.total_pages,
+            totalChunks: count || 0,
+            fileHash,
+            isDuplicate: true,
+          };
+        }
+      }
       throw new Error(`Failed to insert document record: ${insertDocError?.message}`);
     }
 
@@ -220,10 +245,13 @@ export class IngestionService {
         }
       }
 
-      await supabase
+      const { error: indexedUpdateErr } = await supabase
         .from('documents')
         .update({ status: 'indexed', updated_at: new Date().toISOString() })
         .eq('id', documentId);
+      if (indexedUpdateErr) {
+        throw new Error(`Failed to finalize document index status: ${indexedUpdateErr.message}`);
+      }
 
       return {
         success: true,
@@ -239,7 +267,10 @@ export class IngestionService {
     } catch (processError: any) {
       await supabase
         .from('documents')
-        .update({ status: 'failed', metadata: { error: processError.message } })
+        .update({
+          status: 'failed',
+          metadata: { error: String(processError?.message || 'Processing failed').slice(0, 200) },
+        })
         .eq('id', documentId);
 
       throw processError;

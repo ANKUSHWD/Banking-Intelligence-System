@@ -147,6 +147,18 @@ export class ConceptNetService {
     }
   }
 
+  static close(): void {
+    if (this.db) {
+      try {
+        this.db.close?.();
+      } catch {
+        // ignore close errors during shutdown
+      }
+      this.db = null;
+      this.initAttempted = false;
+    }
+  }
+
   static getStatus() {
     if (!this.initAttempted) {
       this.getDb();

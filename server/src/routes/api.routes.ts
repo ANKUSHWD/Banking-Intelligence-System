@@ -7,7 +7,7 @@ import { IngestionService } from '../services/ingestion.service.js';
 import { RetrievalService } from '../services/retrieval.service.js';
 import { ConceptNetService } from '../services/conceptnet.service.js';
 import { ChatHistoryService, ChatRecord } from '../services/chat-history.service.js';
-import { AuthenticatedRequest, optionalAuth, requireAuth } from '../middleware/auth.middleware.js';
+import { AuthenticatedRequest, requireAdmin, requireAuth } from '../middleware/auth.middleware.js';
 import { sensitiveAiLimiter, sensitiveWriteLimiter } from '../middleware/rate-limit.middleware.js';
 import { FinancialCalculator, RepaymentFrequency } from '../utils/financial-math.js';
 import { getPublicAuthConfig, supabase } from '../config/supabase.js';
@@ -40,6 +40,12 @@ const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit
+});
+
+// Prevent browser/proxy/CDN caching on authenticated user & document endpoints
+router.use(['/chat', '/chats', '/documents', '/ingest', '/search'], (_req, res, next) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  next();
 });
 
 /**
@@ -210,7 +216,7 @@ function handleSingleFileUpload(
  */
 router.post(
   '/chat/upload',
-  optionalAuth,
+  requireAuth,
   sensitiveAiLimiter,
   handleSingleFileUpload('file', async (file, res) => {
     const attachment = await ChatAttachmentService.extractAttachment(file);
@@ -223,7 +229,7 @@ router.post(
  */
 router.post(
   '/chat/transcribe',
-  optionalAuth,
+  requireAuth,
   sensitiveAiLimiter,
   handleSingleFileUpload('audio', async (file, res) => {
     if (!file.mimetype.startsWith('audio/')) {
@@ -238,7 +244,7 @@ router.post(
 /**
  * AI Banking Assistant Chat Endpoint (RAG Pipeline + Authenticated Persistent History)
  */
-router.post('/chat', optionalAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(req.body);
     if (validationError) {
@@ -295,7 +301,7 @@ router.post('/chat', optionalAuth, sensitiveAiLimiter, async (req: Authenticated
   } catch (error: any) {
     console.error('Chat endpoint error:', error);
     res.status(500).json({
-      error: error.message || 'An error occurred while generating the banking intelligence response.',
+      error: 'An error occurred while generating the banking intelligence response.',
     });
   }
 });
@@ -303,7 +309,7 @@ router.post('/chat', optionalAuth, sensitiveAiLimiter, async (req: Authenticated
 /**
  * AI Banking Assistant Real-time Streaming Endpoint (Server-Sent Events - SSE + Persistent History)
  */
-router.post('/chat/stream', optionalAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(req.body);
     if (validationError) {
@@ -329,6 +335,7 @@ router.post('/chat/stream', optionalAuth, sensitiveAiLimiter, async (req: Authen
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
+    res.write(': keepalive\n\n');
 
     const effectiveQuestion =
       question || 'Please analyze the uploaded file(s) and summarize the key details.';
@@ -342,65 +349,81 @@ router.post('/chat/stream', optionalAuth, sensitiveAiLimiter, async (req: Authen
     let streamedAnswer = '';
     let streamMeta: any = {};
 
-    for await (const chunk of stream) {
-      if (chunk.type === 'metadata') {
-        streamMeta = chunk;
-        res.write(
-          `data: ${JSON.stringify({
-            ...chunk,
-            ...(chat ? { chatId: chat.id, chatTitle: chat.title } : {}),
-          })}\n\n`
-        );
-        continue;
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(': keepalive\n\n');
+      } catch {
+        // ignore if socket closed
       }
+    }, 10_000);
 
-      if (chunk.type === 'token' && typeof chunk.text === 'string') {
-        streamedAnswer += chunk.text;
-        res.write(`data: ${JSON.stringify(chunk)}\n\n`);
-        continue;
-      }
-
-      if (chunk.type === 'done') {
-        let finalTitle = chat?.title;
-        if (chat && req.authUser && req.userSupabase && streamedAnswer.trim()) {
-          const isRefusal = /not have verified|verified official banking documents|database yet/i.test(
-            streamedAnswer
-          );
-          const attachmentNames = attachments
-            .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
-            .filter(Boolean);
-          const saved = await ChatHistoryService.saveTurn(req.userSupabase, req.authUser.id, chat, {
-            userContent: effectiveQuestion,
-            userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
-            assistantContent: streamedAnswer,
-            assistantMetadata: {
-              citations: isRefusal ? [] : streamMeta.citations || [],
-              confidenceScore: streamMeta.confidenceScore,
-              queryAnalysis: streamMeta.queryAnalysis,
-              retrievedChunksCount: streamMeta.retrievedChunksCount,
-            },
-          });
-          finalTitle = saved.chatTitle;
+    try {
+      for await (const chunk of stream) {
+        if (chunk.type === 'keepalive') {
+          res.write(': keepalive\n\n');
+          continue;
         }
-        res.write(
-          `data: ${JSON.stringify({
-            ...chunk,
-            ...(chat ? { chatId: chat.id, chatTitle: finalTitle } : {}),
-          })}\n\n`
-        );
-        continue;
-      }
+        if (chunk.type === 'metadata') {
+          streamMeta = chunk;
+          res.write(
+            `data: ${JSON.stringify({
+              ...chunk,
+              ...(chat ? { chatId: chat.id, chatTitle: chat.title } : {}),
+            })}\n\n`
+          );
+          continue;
+        }
 
-      res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+        if (chunk.type === 'token' && typeof chunk.text === 'string') {
+          streamedAnswer += chunk.text;
+          res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+          continue;
+        }
+
+        if (chunk.type === 'done') {
+          let finalTitle = chat?.title;
+          if (chat && req.authUser && req.userSupabase && streamedAnswer.trim()) {
+            const isRefusal = /not have verified|verified official banking documents|database yet/i.test(
+              streamedAnswer
+            );
+            const attachmentNames = attachments
+              .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
+              .filter(Boolean);
+            const saved = await ChatHistoryService.saveTurn(req.userSupabase, req.authUser.id, chat, {
+              userContent: effectiveQuestion,
+              userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
+              assistantContent: streamedAnswer,
+              assistantMetadata: {
+                citations: isRefusal ? [] : streamMeta.citations || [],
+                confidenceScore: streamMeta.confidenceScore,
+                queryAnalysis: streamMeta.queryAnalysis,
+                retrievedChunksCount: streamMeta.retrievedChunksCount,
+              },
+            });
+            finalTitle = saved.chatTitle;
+          }
+          res.write(
+            `data: ${JSON.stringify({
+              ...chunk,
+              ...(chat ? { chatId: chat.id, chatTitle: finalTitle } : {}),
+            })}\n\n`
+          );
+          continue;
+        }
+
+        res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+      }
+    } finally {
+      clearInterval(heartbeat);
     }
 
     res.end();
   } catch (error: any) {
     console.error('Stream endpoint error:', error);
     if (!res.headersSent) {
-      res.status(500).json({ error: error.message || 'Stream generation failed.' });
+      res.status(500).json({ error: 'Stream generation failed.' });
     } else {
-      res.write(`data: ${JSON.stringify({ type: 'error', error: error.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'error', error: 'Stream generation failed.' })}\n\n`);
       res.end();
     }
   }
@@ -409,7 +432,7 @@ router.post('/chat/stream', optionalAuth, sensitiveAiLimiter, async (req: Authen
 /**
  * Banking Document Ingestion Endpoint (PDF upload, chunking, Gemini embedding, pgvector store)
  */
-router.post('/ingest', requireAuth, sensitiveAiLimiter, (req: Request, res: Response): void => {
+router.post('/ingest', requireAdmin, sensitiveAiLimiter, (req: Request, res: Response): void => {
   upload.single('document')(req, res, async (uploadErr: any) => {
     if (uploadErr) {
       res.status(400).json({ error: uploadErr.message || 'File upload failed.' });
@@ -478,7 +501,7 @@ router.post('/ingest', requireAuth, sensitiveAiLimiter, (req: Request, res: Resp
     } catch (error: any) {
       console.error('Ingestion endpoint error:', error);
       res.status(500).json({
-        error: error.message || 'Failed to ingest and process document.',
+        error: 'Failed to ingest and process document.',
       });
     }
   });
@@ -487,19 +510,20 @@ router.post('/ingest', requireAuth, sensitiveAiLimiter, (req: Request, res: Resp
 /**
  * List Indexed Banking Documents
  */
-router.get('/documents', async (req: Request, res: Response): Promise<void> => {
+router.get('/documents', requireAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const documents = await IngestionService.listDocuments();
     res.json({ documents });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('List documents error:', error);
+    res.status(500).json({ error: 'Failed to load documents.' });
   }
 });
 
 /**
  * Get Specific Document Details with chunk statistics
  */
-router.get('/documents/:id', async (req: Request, res: Response): Promise<void> => {
+router.get('/documents/:id', requireAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const docId = String(req.params.id || '').trim();
     if (!isValidUuid(docId)) {
@@ -513,14 +537,15 @@ router.get('/documents/:id', async (req: Request, res: Response): Promise<void> 
     }
     res.json({ document });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Get document error:', error);
+    res.status(500).json({ error: 'Failed to load document.' });
   }
 });
 
 /**
  * Get Chunk Passages for a Document (inspection & verification)
  */
-router.get('/documents/:id/chunks', async (req: Request, res: Response): Promise<void> => {
+router.get('/documents/:id/chunks', requireAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const docId = String(req.params.id || '').trim();
     if (!isValidUuid(docId)) {
@@ -539,14 +564,15 @@ router.get('/documents/:id/chunks', async (req: Request, res: Response): Promise
     const chunks = await IngestionService.getDocumentChunks(docId, limit);
     res.json({ documentId: docId, totalReturned: chunks.length, chunks });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Get document chunks error:', error);
+    res.status(500).json({ error: 'Failed to load document chunks.' });
   }
 });
 
 /**
  * Delete Ingested Document and all associated vector chunks
  */
-router.delete('/documents/:id', requireAuth, sensitiveWriteLimiter, async (req: Request, res: Response): Promise<void> => {
+router.delete('/documents/:id', requireAdmin, sensitiveWriteLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const docId = String(req.params.id || '').trim();
     if (!isValidUuid(docId)) {
@@ -561,14 +587,15 @@ router.delete('/documents/:id', requireAuth, sensitiveWriteLimiter, async (req: 
     await IngestionService.deleteDocument(docId);
     res.json({ success: true, message: 'Document and associated vector chunks deleted successfully.' });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Delete document error:', error);
+    res.status(500).json({ error: 'Failed to delete document.' });
   }
 });
 
 /**
  * Deterministic Loan EMI & Amortization Calculator (Standard, Step-Up, and Balloon)
  */
-router.post('/loans/calculate-emi', (req: Request, res: Response) => {
+router.post('/loans/calculate-emi', sensitiveWriteLimiter, (req: Request, res: Response) => {
   try {
     const {
       principal,
@@ -712,7 +739,8 @@ router.get('/cards', async (req: Request, res: Response): Promise<void> => {
     res.setHeader('X-Cache', 'MISS');
     res.json(payload);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Cards list error:', error);
+    res.status(500).json({ error: 'Failed to load cards.' });
   }
 });
 
@@ -721,7 +749,7 @@ router.get('/cards', async (req: Request, res: Response): Promise<void> => {
  * Compares 2-4 credit/debit cards side-by-side with net reward yield calculation, fee waiver analysis,
  * airport lounge limits, and exclusions matrix.
  */
-router.post('/cards/compare', async (req: Request, res: Response): Promise<void> => {
+router.post('/cards/compare', sensitiveWriteLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const { cardIds, annualSpend = 300000 } = req.body || {};
 
@@ -754,7 +782,8 @@ router.post('/cards/compare', async (req: Request, res: Response): Promise<void>
       .in('id', cardIds);
 
     if (error) {
-      res.status(500).json({ error: error.message });
+      console.error('Cards compare error:', error.message);
+      res.status(500).json({ error: 'Failed to compare cards.' });
       return;
     }
 
@@ -830,7 +859,8 @@ router.post('/cards/compare', async (req: Request, res: Response): Promise<void>
       },
     });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Cards compare error:', error);
+    res.status(500).json({ error: 'Failed to compare cards.' });
   }
 });
 
@@ -852,7 +882,8 @@ router.get('/cards/:id', async (req: Request, res: Response): Promise<void> => {
       .maybeSingle();
 
     if (error) {
-      res.status(500).json({ error: error.message });
+      console.error('Get card error:', error.message);
+      res.status(500).json({ error: 'Failed to load card.' });
       return;
     }
 
@@ -863,14 +894,15 @@ router.get('/cards/:id', async (req: Request, res: Response): Promise<void> => {
 
     res.json({ card });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Get card error:', error);
+    res.status(500).json({ error: 'Failed to load card.' });
   }
 });
 
 /**
  * 360-Degree Card Profile Intelligence Endpoint (Layer 1 DB + Layer 2 pgvector + Layer 3 Gemini extraction)
  */
-router.get('/cards/:id/profile', async (req: Request, res: Response): Promise<void> => {
+router.get('/cards/:id/profile', sensitiveAiLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const cardId = String(req.params.id || '').trim();
     if (!isValidUuid(cardId)) {
@@ -885,14 +917,15 @@ router.get('/cards/:id/profile', async (req: Request, res: Response): Promise<vo
     res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
     res.json(data);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to build 360° card profile.' });
+    console.error('Card profile error:', error);
+    res.status(500).json({ error: 'Failed to build 360° card profile.' });
   }
 });
 
 /**
  * Benefit-Specific Grounded Conditions Lookup ("View Conditions" inside Card Detail Page)
  */
-router.post('/cards/:id/benefit-conditions', sensitiveAiLimiter, async (req: Request, res: Response): Promise<void> => {
+router.post('/cards/:id/benefit-conditions', requireAuth, sensitiveAiLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const cardId = String(req.params.id || '').trim();
     if (!isValidUuid(cardId)) {
@@ -912,7 +945,8 @@ router.post('/cards/:id/benefit-conditions', sensitiveAiLimiter, async (req: Req
     }
     res.json(result);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to fetch benefit conditions.' });
+    console.error('Benefit conditions error:', error);
+    res.status(500).json({ error: 'Failed to fetch benefit conditions.' });
   }
 });
 
@@ -920,7 +954,7 @@ router.post('/cards/:id/benefit-conditions', sensitiveAiLimiter, async (req: Req
  * Reward Point Cash Valuation Calculator:
  * Converts credit card reward points to real INR value based on Indian bank redemption catalogs.
  */
-router.post('/rewards/calculate-value', (req: Request, res: Response) => {
+router.post('/rewards/calculate-value', sensitiveWriteLimiter, (req: Request, res: Response) => {
   try {
     const { points, spendAmountInr = 0, cardType = 'standard_rewards' } = req.body || {};
 
@@ -955,7 +989,7 @@ router.post('/rewards/calculate-value', (req: Request, res: Response) => {
  * Hybrid Search & Vector RRF Inspection Endpoint:
  * Allows inspecting dense vector + BM25 keyword search ranks, hybrid RRF scores, and chunk citations.
  */
-router.post('/search/inspect', sensitiveAiLimiter, async (req: Request, res: Response): Promise<void> => {
+router.post('/search/inspect', requireAuth, sensitiveAiLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const { query, bankName, productName, docType, matchCount = 5 } = req.body || {};
 
@@ -983,7 +1017,8 @@ router.post('/search/inspect', sensitiveAiLimiter, async (req: Request, res: Res
 
     res.json(inspection);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error('Search inspect error:', error);
+    res.status(500).json({ error: 'Failed to inspect hybrid search.' });
   }
 });
 
@@ -998,7 +1033,8 @@ router.get('/chats', requireAuth, sensitiveWriteLimiter, async (req: Authenticat
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({ chats });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to load conversations.' });
+    console.error('List chats error:', error);
+    res.status(500).json({ error: 'Failed to load conversations.' });
   }
 });
 
@@ -1017,7 +1053,8 @@ router.post('/chats', requireAuth, sensitiveWriteLimiter, async (req: Authentica
     const chat = await ChatHistoryService.createChat(req.userSupabase!, req.authUser!.id, title);
     res.status(201).json({ chat });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to create conversation.' });
+    console.error('Create chat error:', error);
+    res.status(500).json({ error: 'Failed to create conversation.' });
   }
 });
 
@@ -1039,7 +1076,8 @@ router.get('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Authent
     }
     res.json(result);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to load conversation.' });
+    console.error('Get chat error:', error);
+    res.status(500).json({ error: 'Failed to load conversation.' });
   }
 });
 
@@ -1071,7 +1109,8 @@ router.patch('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Authe
     }
     res.json({ chat: updated });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to rename conversation.' });
+    console.error('Rename chat error:', error);
+    res.status(500).json({ error: 'Failed to rename conversation.' });
   }
 });
 
@@ -1093,7 +1132,8 @@ router.delete('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Auth
     }
     res.json({ deleted: true });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to delete conversation.' });
+    console.error('Delete chat error:', error);
+    res.status(500).json({ error: 'Failed to delete conversation.' });
   }
 });
 

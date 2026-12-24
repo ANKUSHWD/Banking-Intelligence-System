@@ -43,7 +43,10 @@ export const DocumentAnalyzer: React.FC = () => {
   const fetchDocuments = async () => {
     setLoadingDocs(true);
     try {
-      const res = await fetch('/api/documents');
+      const token = await getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch('/api/documents', { headers });
       if (res.ok) {
         const data = await res.json();
         setDocuments(data.documents || []);
@@ -73,7 +76,10 @@ export const DocumentAnalyzer: React.FC = () => {
     setLoadingChunks(true);
     setChunks([]);
     try {
-      const res = await fetch(`/api/documents/${doc.id}/chunks?limit=50`);
+      const token = await getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`/api/documents/${doc.id}/chunks?limit=50`, { headers });
       if (res.ok) {
         const data = await res.json();
         setChunks(data.chunks || []);
@@ -114,9 +120,12 @@ export const DocumentAnalyzer: React.FC = () => {
     if (!searchQuery.trim()) return;
     setInspectingSearch(true);
     try {
+      const token = await getAccessToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch('/api/search/inspect', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ query: searchQuery.trim(), matchCount: 4 }),
       });
       if (res.ok) {

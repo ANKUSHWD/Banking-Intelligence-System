@@ -1,11 +1,22 @@
 import { NextFunction, Request, Response } from 'express';
 import { SupabaseClient, User } from '@supabase/supabase-js';
+import { getEnv } from '../config/runtime-env.js';
 import { createUserSupabaseClient, supabase } from '../config/supabase.js';
 
 export interface AuthenticatedRequest extends Request {
   authUser?: User;
   accessToken?: string;
   userSupabase?: SupabaseClient;
+}
+
+export function isAdminUser(user?: User | null): boolean {
+  if (!user) return false;
+  if (user.app_metadata?.role === 'admin') return true;
+  const adminEmails = (getEnv('ADMIN_EMAILS') || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return Boolean(user.email && adminEmails.includes(user.email.toLowerCase()));
 }
 
 function extractBearerToken(req: Request): string | null {
@@ -59,6 +70,25 @@ export async function requireAuth(
   } catch {
     res.status(401).json({ error: 'Authentication verification failed.' });
   }
+}
+
+/**
+ * Requires an authenticated admin user (`app_metadata.role === 'admin'` or email in `ADMIN_EMAILS`).
+ */
+export async function requireAdmin(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  await requireAuth(req, res, () => {
+    if (!isAdminUser(req.authUser)) {
+      res.status(403).json({
+        error: 'Administrator privileges are required to modify global banking documents.',
+      });
+      return;
+    }
+    next();
+  });
 }
 
 /**

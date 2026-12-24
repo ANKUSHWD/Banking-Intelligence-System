@@ -4,6 +4,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getEnv } from '../config/runtime-env.js';
 import { supabase } from '../config/supabase.js';
 import { RetrievalService } from './retrieval.service.js';
+import { PromptGuardService, SAFE_PROMPT_GUARD_REFUSAL } from './prompt-guard.service.js';
 import { HybridSearchResult } from '../types/index.js';
 
 function getGeminiKey(): string | undefined {
@@ -706,6 +707,16 @@ export class CardIntelligenceService {
   }
 
   static async getBenefitConditions(cardId: string, benefitTitle: string) {
+    const inputGuard = await PromptGuardService.inspectInput(benefitTitle);
+    if (inputGuard.blocked) {
+      return {
+        benefitTitle,
+        found: false,
+        conditionsSummary: SAFE_PROMPT_GUARD_REFUSAL,
+        citations: [],
+      };
+    }
+
     const { data: card, error } = await supabase
       .from('banking_products')
       .select('*')
@@ -786,6 +797,16 @@ ${chunks.map((c, i) => `[Page ${c.page_number} - ${c.product_name}]\n${c.content
         chunks.length > 0
           ? chunks.map((c) => `[Page ${c.page_number} · ${c.product_name}] ${c.content.slice(0, 320)}`).join('\n\n')
           : (card.key_features || []).join('\n');
+    }
+
+    const outputGuard = await PromptGuardService.inspectOutput(conditionsSummary, benefitTitle);
+    if (outputGuard.blocked) {
+      return {
+        benefitTitle,
+        found: false,
+        conditionsSummary: SAFE_PROMPT_GUARD_REFUSAL,
+        citations: [],
+      };
     }
 
     return {

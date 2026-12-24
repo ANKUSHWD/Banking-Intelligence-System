@@ -1,10 +1,12 @@
 declare module 'pg' {
   export interface PoolConfig {
     connectionString?: string;
-    ssl?: boolean | { rejectUnauthorized?: boolean };
+    ssl?: boolean | { rejectUnauthorized?: boolean; ca?: string };
     max?: number;
     idleTimeoutMillis?: number;
     connectionTimeoutMillis?: number;
+    statement_timeout?: number;
+    query_timeout?: number;
   }
 
   export interface QueryResult<R = any> {

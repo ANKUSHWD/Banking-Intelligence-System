@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import http from 'http';
 import fs from 'fs';
+import { createClient } from '@supabase/supabase-js';
 import apiRoutes from '../routes/api.routes.js';
 import { supabase } from '../config/supabase.js';
 import { IngestionService } from '../services/ingestion.service.js';
@@ -295,70 +296,109 @@ async function runPhase6Verification() {
     // -------------------------------------------------------------------------------------------------
     console.log('--- [AREA 7] Live API Endpoints (SSE Streaming & REST) ---');
 
-    // 7A: POST /api/chat (REST fallback)
-    console.log('Testing POST /api/chat (Standard REST response)...');
-    const restRes = await fetch(`${baseUrl}/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: 'ICICI Amazon Pay card ke features aur cashback details batao' }),
-    });
-    const restData: any = await restRes.json();
-    console.log(`Status: ${restRes.status}, Answer length: ${restData.answer?.length} chars, Citations: ${restData.citations?.length}`);
-    if (!restData.answer || restData.citations.length === 0) {
-      throw new Error('REST /api/chat failed to return valid grounded response.');
+    const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+    if (!supabaseAnonKey) {
+      throw new Error('Missing SUPABASE_ANON_KEY for Area 7 authenticated API verification.');
     }
-    console.log('✅ 7A PASSED: REST /api/chat returns full grounded response.');
+    const ts = Date.now();
+    const e2eEmail = `bankiq.phase6.${ts}@gmail.com`;
+    const e2ePass = `Phase6#${ts}A1`;
+    let e2eUserId: string | null = null;
 
-    // 7B: POST /api/chat/stream (SSE Streaming)
-    console.log('Testing POST /api/chat/stream (Server-Sent Events streaming)...');
-    const streamRes = await fetch(`${baseUrl}/chat/stream`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: 'HDFC Regalia Gold annual charges' }),
-    });
+    try {
+      const createdE2e = await supabase.auth.admin.createUser({
+        email: e2eEmail,
+        password: e2ePass,
+        email_confirm: true,
+      });
+      if (createdE2e.error || !createdE2e.data.user) {
+        throw new Error(`Failed to create Phase 6 test user: ${createdE2e.error?.message}`);
+      }
+      e2eUserId = createdE2e.data.user.id;
 
-    if (!streamRes.ok || !streamRes.body) {
-      throw new Error(`SSE endpoint failed with status ${streamRes.status}`);
-    }
+      const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const loginRes = await userClient.auth.signInWithPassword({ email: e2eEmail, password: e2ePass });
+      if (loginRes.error || !loginRes.data.session) {
+        throw new Error(`Failed to sign in Phase 6 test user: ${loginRes.error?.message}`);
+      }
+      const authHeaders = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginRes.data.session.access_token}`,
+      };
 
-    const reader = streamRes.body.getReader();
-    const decoder = new TextDecoder();
-    let tokenCount = 0;
-    let streamDone = false;
-    let accumulatedText = '';
-    let buffer = '';
+      // 7A: POST /api/chat (REST fallback)
+      console.log('Testing POST /api/chat (Standard REST response)...');
+      const restRes = await fetch(`${baseUrl}/chat`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ question: 'ICICI Amazon Pay card ke features aur cashback details batao', persist: false }),
+      });
+      const restData: any = await restRes.json();
+      console.log(`Status: ${restRes.status}, Answer length: ${restData.answer?.length} chars, Citations: ${restData.citations?.length}`);
+      if (restRes.status !== 200 || !restData.answer || restData.citations.length === 0) {
+        throw new Error('REST /api/chat failed to return valid grounded response.');
+      }
+      console.log('✅ 7A PASSED: REST /api/chat returns full grounded response.');
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
+      // 7B: POST /api/chat/stream (SSE Streaming)
+      console.log('Testing POST /api/chat/stream (Server-Sent Events streaming)...');
+      const streamRes = await fetch(`${baseUrl}/chat/stream`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ question: 'HDFC Regalia Gold annual charges', persist: false }),
+      });
 
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('data: ')) {
-          try {
-            const data = JSON.parse(trimmed.slice(6));
-            if (data.type === 'token' && data.text) {
-              tokenCount++;
-              accumulatedText += data.text;
+      if (!streamRes.ok || !streamRes.body) {
+        throw new Error(`SSE endpoint failed with status ${streamRes.status}`);
+      }
+
+      const reader = streamRes.body.getReader();
+      const decoder = new TextDecoder();
+      let tokenCount = 0;
+      let streamDone = false;
+      let accumulatedText = '';
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(trimmed.slice(6));
+              if (data.type === 'token' && data.text) {
+                tokenCount++;
+                accumulatedText += data.text;
+              }
+              if (data.type === 'done' || data.done) {
+                streamDone = true;
+              }
+            } catch {
+              // Partial JSON buffer
             }
-            if (data.type === 'done' || data.done) {
-              streamDone = true;
-            }
-          } catch {
-            // Partial JSON buffer
           }
         }
       }
-    }
 
-    console.log(`Stream complete: received ${tokenCount} incremental tokens, streamDone: ${streamDone}`);
-    if (tokenCount === 0 || !streamDone) {
-      throw new Error('SSE stream did not emit tokens or complete properly.');
+      console.log(`Stream complete: received ${tokenCount} incremental tokens, streamDone: ${streamDone}`);
+      if (tokenCount === 0 || !streamDone) {
+        throw new Error('SSE stream did not emit tokens or complete properly.');
+      }
+      console.log('✅ 7B PASSED: Real-time SSE streaming stream tokens & done signals verified.');
+    } finally {
+      if (e2eUserId) {
+        await supabase.from('messages').delete().eq('user_id', e2eUserId);
+        await supabase.from('chats').delete().eq('user_id', e2eUserId);
+        await supabase.auth.admin.deleteUser(e2eUserId).catch(() => {});
+      }
     }
-    console.log('✅ 7B PASSED: Real-time SSE streaming stream tokens & done signals verified.');
 
     // 7C: POST /api/cards/compare
     console.log('Testing POST /api/cards/compare...');

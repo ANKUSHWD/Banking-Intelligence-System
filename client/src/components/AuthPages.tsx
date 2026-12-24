@@ -38,7 +38,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [rememberSession, setRememberSession] = useState(true);
+  const [rememberSession, setRememberSession] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -87,8 +87,8 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters.');
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setErrorMsg('Password must be at least 8 characters and include a letter and a number.');
       return;
     }
     if (password !== confirmPassword) {
@@ -136,8 +136,8 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (password.length < 6) {
-      setErrorMsg('New password must be at least 6 characters.');
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setErrorMsg('New password must be at least 8 characters and include a letter and a number.');
       return;
     }
     if (password !== confirmPassword) {
@@ -438,7 +438,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 chars (letter + number)"
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                 />
                 <button
@@ -546,7 +546,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 chars (letter + number)"
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                 />
                 <button

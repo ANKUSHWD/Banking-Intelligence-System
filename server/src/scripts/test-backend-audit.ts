@@ -104,14 +104,16 @@ async function run() {
   assert.strictEqual((await fetch(`${BASE_API}/cards/${RANDOM_UUID}`)).status, 404);
   assert.strictEqual((await fetch(`${BASE_API}/cards/axis-atlas/profile`)).status, 400);
   assert.strictEqual((await fetch(`${BASE_API}/cards/${RANDOM_UUID}/profile`)).status, 404);
-  assert.strictEqual((await fetch(`${BASE_API}/cards/${card0}/profile`)).status, 200);
+  const profileRes = await fetch(`${BASE_API}/cards/${card0}/profile`);
+  assert.strictEqual(profileRes.status, 200);
+  assert.ok(profileRes.headers.get('x-ratelimit-limit'), 'Rate limit header expected on /cards/:id/profile');
 
-  const badCond = await fetch(`${BASE_API}/cards/${card0}/benefit-conditions`, {
+  const badCondUnauth = await fetch(`${BASE_API}/cards/${card0}/benefit-conditions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ benefitTitle: '' }),
   });
-  assert.strictEqual(badCond.status, 400);
+  assert.strictEqual(badCondUnauth.status, 401);
 
   const compareOk = await fetch(`${BASE_API}/cards/compare`, {
     method: 'POST',
@@ -119,6 +121,7 @@ async function run() {
     body: JSON.stringify({ cardIds: [card0, card1], annualSpend: 300000 }),
   });
   assert.strictEqual(compareOk.status, 200);
+  assert.ok(compareOk.headers.get('x-ratelimit-limit'), 'Rate limit header expected on /cards/compare');
   const compareBad = await fetch(`${BASE_API}/cards/compare`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -126,19 +129,13 @@ async function run() {
   });
   assert.strictEqual(compareBad.status, 400);
 
-  const docsRes = await fetch(`${BASE_API}/documents`);
-  assert.strictEqual(docsRes.status, 200);
-  const docsJson: any = await docsRes.json();
-  assert.ok(docsJson.documents.length > 0);
-  const doc0 = docsJson.documents[0].id;
-  assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}`)).status, 200);
-  assert.strictEqual((await fetch(`${BASE_API}/documents/not-a-uuid`)).status, 400);
-  assert.strictEqual((await fetch(`${BASE_API}/documents/${RANDOM_UUID}`)).status, 404);
-  assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}/chunks?limit=2`)).status, 200);
-  assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}/chunks?limit=0`)).status, 400);
+  // Unauthenticated document, search, chat, upload & transcribe routes must return 401
+  assert.strictEqual((await fetch(`${BASE_API}/documents`)).status, 401);
+  assert.strictEqual((await fetch(`${BASE_API}/documents/${RANDOM_UUID}`)).status, 401);
+  assert.strictEqual((await fetch(`${BASE_API}/documents/${RANDOM_UUID}/chunks`)).status, 401);
   assert.strictEqual((await fetch(`${BASE_API}/documents/bad-id`, { method: 'DELETE' })).status, 401);
   assert.strictEqual((await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { method: 'DELETE' })).status, 401);
-  console.log('✅ Cards & Documents GET/POST/DELETE + UUID/query validation + unauth DELETE 401');
+  console.log('✅ Cards GET/POST + UUID/query validation + unauth document/benefit 401');
 
   // 6. Calculators, Search Inspect, Upload & Ingest Validation
   const emiOk = await fetch(`${BASE_API}/loans/calculate-emi`, {
@@ -174,21 +171,14 @@ async function run() {
   });
   assert.strictEqual(rewBad.status, 400);
 
-  const searchOk = await fetch(`${BASE_API}/search/inspect`, {
+  const unauthSearch = await fetch(`${BASE_API}/search/inspect`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: 'foreclosure charges', matchCount: 2 }),
   });
-  assert.strictEqual(searchOk.status, 200);
-  assert.ok(searchOk.headers.get('x-ratelimit-limit'), 'Rate limit header expected on /search/inspect');
-  const searchBad = await fetch(`${BASE_API}/search/inspect`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: '   ' }),
-  });
-  assert.strictEqual(searchBad.status, 400);
+  assert.strictEqual(unauthSearch.status, 401);
 
-  // Unauthenticated /ingest must return 401
+  // Unauthenticated /ingest, /chat/transcribe, /chat, /chat/stream must return 401
   const nonPdfForm = new FormData();
   nonPdfForm.append('document', new Blob(['hello'], { type: 'text/plain' }), 'notes.txt');
   nonPdfForm.append('bankName', 'HDFC Bank');
@@ -196,22 +186,19 @@ async function run() {
   const unauthIngest = await fetch(`${BASE_API}/ingest`, { method: 'POST', body: nonPdfForm });
   assert.strictEqual(unauthIngest.status, 401);
 
-  // Non-audio rejected on /chat/transcribe
   const nonAudioForm = new FormData();
   nonAudioForm.append('audio', new Blob(['hello'], { type: 'text/plain' }), 'notes.txt');
-  const badTranscribe = await fetch(`${BASE_API}/chat/transcribe`, { method: 'POST', body: nonAudioForm });
-  assert.strictEqual(badTranscribe.status, 400);
+  assert.strictEqual((await fetch(`${BASE_API}/chat/transcribe`, { method: 'POST', body: nonAudioForm })).status, 401);
 
-  // Empty /chat and /chat/stream rejected
   assert.strictEqual(
     (await fetch(`${BASE_API}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) })).status,
-    400
+    401
   );
   assert.strictEqual(
     (await fetch(`${BASE_API}/chat/stream`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId: 'bad' }) })).status,
-    400
+    401
   );
-  console.log('✅ Calculators, Search, Upload, Transcribe, Ingest & Chat validation');
+  console.log('✅ Calculators & Unauth 401 enforcement on Search, Transcribe, Ingest & Chat');
 
   // 7. Authentication & Authorization + Full Chats CRUD (GET, POST, PATCH, DELETE)
   assert.strictEqual((await fetch(`${BASE_API}/chats`)).status, 401);
@@ -228,31 +215,102 @@ async function run() {
     401
   );
 
-  // Create synthetic user A & user B for authenticated CRUD + cross-user authz check
+  // Create synthetic user A (non-admin), user B, and admin user for authenticated CRUD + authz checks
   const ts = Date.now();
   const supabaseUrl = process.env.SUPABASE_URL!;
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY!;
   const emailA = `bankiq.audit.a.${ts}@gmail.com`;
   const emailB = `bankiq.audit.b.${ts}@gmail.com`;
+  const emailAdmin = `bankiq.audit.admin.${ts}@gmail.com`;
   const pass = `AuditPass#${ts}`;
   let uidA: string | null = null;
   let uidB: string | null = null;
+  let uidAdmin: string | null = null;
 
   try {
     const uA = await supabase.auth.admin.createUser({ email: emailA, password: pass, email_confirm: true });
     const uB = await supabase.auth.admin.createUser({ email: emailB, password: pass, email_confirm: true });
-    if (uA.error || !uA.data.user || uB.error || !uB.data.user) {
+    const uAdmin = await supabase.auth.admin.createUser({
+      email: emailAdmin,
+      password: pass,
+      email_confirm: true,
+      app_metadata: { role: 'admin' },
+    });
+    if (uA.error || !uA.data.user || uB.error || !uB.data.user || uAdmin.error || !uAdmin.data.user) {
       throw new Error('Failed to create audit test users');
     }
     uidA = uA.data.user.id;
     uidB = uB.data.user.id;
+    uidAdmin = uAdmin.data.user.id;
 
     const cA = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const cB = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const cAdmin = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const sA = await cA.auth.signInWithPassword({ email: emailA, password: pass });
     const sB = await cB.auth.signInWithPassword({ email: emailB, password: pass });
+    const sAdmin = await cAdmin.auth.signInWithPassword({ email: emailAdmin, password: pass });
     const tokA = sA.data.session!.access_token;
     const tokB = sB.data.session!.access_token;
+    const tokAdmin = sAdmin.data.session!.access_token;
+
+    // Authenticated documents, benefit-conditions, search, chat & transcribe validation
+    const docsRes = await fetch(`${BASE_API}/documents`, { headers: { Authorization: `Bearer ${tokA}` } });
+    assert.strictEqual(docsRes.status, 200);
+    const docsJson: any = await docsRes.json();
+    assert.ok(docsJson.documents.length > 0);
+    const doc0 = docsJson.documents[0].id;
+    assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 200);
+    assert.strictEqual((await fetch(`${BASE_API}/documents/not-a-uuid`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 400);
+    assert.strictEqual((await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 404);
+    assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}/chunks?limit=2`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 200);
+    assert.strictEqual((await fetch(`${BASE_API}/documents/${doc0}/chunks?limit=0`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 400);
+
+    const badCond = await fetch(`${BASE_API}/cards/${card0}/benefit-conditions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokA}` },
+      body: JSON.stringify({ benefitTitle: '' }),
+    });
+    assert.strictEqual(badCond.status, 400);
+
+    const searchOk = await fetch(`${BASE_API}/search/inspect`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokA}` },
+      body: JSON.stringify({ query: 'foreclosure charges', matchCount: 2 }),
+    });
+    assert.strictEqual(searchOk.status, 200);
+    assert.ok(searchOk.headers.get('x-ratelimit-limit'), 'Rate limit header expected on /search/inspect');
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/search/inspect`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokA}` },
+        body: JSON.stringify({ query: '   ' }),
+      })).status,
+      400
+    );
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/chat/transcribe`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokA}` },
+        body: nonAudioForm,
+      })).status,
+      400
+    );
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokA}` },
+        body: JSON.stringify({}),
+      })).status,
+      400
+    );
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/chat/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokA}` },
+        body: JSON.stringify({ chatId: 'bad' }),
+      })).status,
+      400
+    );
 
     const createRes = await fetch(`${BASE_API}/chats`, {
       method: 'POST',
@@ -292,13 +350,27 @@ async function run() {
     assert.strictEqual(delRes.status, 200);
     assert.strictEqual((await fetch(`${BASE_API}/chats/${chatId}`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 404);
 
-    // Authenticated validation on DELETE /documents/:id and POST /ingest
+    // Non-admin user must receive 403 on global document mutations
     assert.strictEqual(
-      (await fetch(`${BASE_API}/documents/bad-id`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokA}` } })).status,
+      (await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokA}` } })).status,
+      403
+    );
+    const nonAdminIngest = new FormData();
+    nonAdminIngest.append('document', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), 'test.pdf');
+    nonAdminIngest.append('bankName', 'HDFC Bank');
+    nonAdminIngest.append('productName', 'Test');
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/ingest`, { method: 'POST', headers: { Authorization: `Bearer ${tokA}` }, body: nonAdminIngest })).status,
+      403
+    );
+
+    // Admin validation on DELETE /documents/:id and POST /ingest
+    assert.strictEqual(
+      (await fetch(`${BASE_API}/documents/bad-id`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokAdmin}` } })).status,
       400
     );
     assert.strictEqual(
-      (await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokA}` } })).status,
+      (await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokAdmin}` } })).status,
       404
     );
     const authBadPdf = new FormData();
@@ -306,7 +378,7 @@ async function run() {
     authBadPdf.append('bankName', 'HDFC Bank');
     authBadPdf.append('productName', 'Test');
     assert.strictEqual(
-      (await fetch(`${BASE_API}/ingest`, { method: 'POST', headers: { Authorization: `Bearer ${tokA}` }, body: authBadPdf })).status,
+      (await fetch(`${BASE_API}/ingest`, { method: 'POST', headers: { Authorization: `Bearer ${tokAdmin}` }, body: authBadPdf })).status,
       400
     );
     const authBadUrl = new FormData();
@@ -315,12 +387,12 @@ async function run() {
     authBadUrl.append('productName', 'Test');
     authBadUrl.append('sourceUrl', 'javascript:alert(1)');
     assert.strictEqual(
-      (await fetch(`${BASE_API}/ingest`, { method: 'POST', headers: { Authorization: `Bearer ${tokA}` }, body: authBadUrl })).status,
+      (await fetch(`${BASE_API}/ingest`, { method: 'POST', headers: { Authorization: `Bearer ${tokAdmin}` }, body: authBadUrl })).status,
       400
     );
-    console.log('✅ Authentication (401) & Authorization (cross-user 404) + GET/POST/PATCH/DELETE /api/chats + Auth /ingest & DELETE validation');
+    console.log('✅ Authentication (401), Non-Admin (403) & Authorization (cross-user 404) + GET/POST/PATCH/DELETE /api/chats + Admin /ingest & DELETE validation');
   } finally {
-    for (const uid of [uidA, uidB]) {
+    for (const uid of [uidA, uidB, uidAdmin]) {
       if (!uid) continue;
       await supabase.from('messages').delete().eq('user_id', uid);
       await supabase.from('chats').delete().eq('user_id', uid);

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { getSupabaseClient, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
+import { clearAllAuthStorage, getSupabaseClient, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
 
 interface AuthContextValue {
   user: User | null;
@@ -77,8 +77,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signIn = useCallback(async (email: string, password: string, rememberSession: boolean) => {
+    clearAllAuthStorage();
     setRememberSession(rememberSession);
     const client = await getSupabaseClient();
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
     const { data, error } = await client.auth.signInWithPassword({
       email: email.trim(),
       password,
@@ -104,8 +106,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signInWithGoogle = useCallback(async (loginHint?: string): Promise<string | null> => {
+    clearAllAuthStorage();
     setRememberSession(true);
     const client = await getSupabaseClient();
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
     const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
     const queryParams: Record<string, string> = { prompt: 'select_account' };
     if (loginHint && loginHint.trim()) {
@@ -154,11 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = useCallback(async () => {
     const client = await getSupabaseClient();
     await client.auth.signOut();
-    try {
-      localStorage.removeItem('bankiq-chat-sessions');
-    } catch {
-      // ignore
-    }
+    clearAllAuthStorage();
     setSession(null);
     setUser(null);
     setPasswordRecoveryMode(false);
@@ -168,7 +168,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const client = await getSupabaseClient();
       const { data } = await client.auth.getSession();
-      return data.session?.access_token ?? null;
+      const current = data.session;
+      if (!current) return null;
+
+      // Proactively rotate refresh/access token when within 60 seconds of expiry
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (current.expires_at && current.expires_at - nowSec <= 60) {
+        const { data: refreshed, error } = await client.auth.refreshSession();
+        if (!error && refreshed.session) {
+          setSession(refreshed.session);
+          setUser(refreshed.session.user ?? null);
+          return refreshed.session.access_token;
+        }
+      }
+      return current.access_token ?? null;
     } catch {
       return session?.access_token ?? null;
     }

@@ -121,8 +121,8 @@ export class RetrievalService {
           .select('id, document_id, bank_name, product_name, doc_type, page_number, section_title, content, metadata')
           .textSearch('fts_tokens', keywords.join(' OR '), { type: 'websearch', config: 'english' });
 
-        if (bankName) query = query.ilike('bank_name', `%${bankName}%`);
-        if (productName) query = query.ilike('product_name', `%${productName}%`);
+        if (bankName) query = query.ilike('bank_name', `%${bankName.replace(/[%_\\]/g, '\\$&')}%`);
+        if (productName) query = query.ilike('product_name', `%${productName.replace(/[%_\\]/g, '\\$&')}%`);
         if (docType) query = query.eq('doc_type', docType);
 
         const { data, error } = await query.limit(matchCount);
@@ -267,8 +267,8 @@ export class RetrievalService {
       .from('document_chunks')
       .select('id, document_id, bank_name, product_name, doc_type, page_number, section_title, content, metadata');
 
-    if (bankName) query = query.ilike('bank_name', `%${bankName}%`);
-    if (productName) query = query.ilike('product_name', `%${productName}%`);
+    if (bankName) query = query.ilike('bank_name', `%${bankName.replace(/[%_\\]/g, '\\$&')}%`);
+    if (productName) query = query.ilike('product_name', `%${productName.replace(/[%_\\]/g, '\\$&')}%`);
     if (docType) query = query.eq('doc_type', docType);
 
     const { data, error } = await query.limit(matchCount);
