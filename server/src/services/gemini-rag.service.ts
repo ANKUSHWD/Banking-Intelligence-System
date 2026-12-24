@@ -18,7 +18,25 @@ function getGenAI(): GoogleGenerativeAI {
   return new GoogleGenerativeAI(getGeminiKey() || 'MISSING_API_KEY');
 }
 
-const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+const chatModelCooldownUntil = new Map<string, number>();
+
+function isDailyQuota429(err: any): boolean {
+  const msg = String(err?.message || '');
+  return (err?.status === 429 || /429|Too Many Requests/i.test(msg)) && /PerDay|retryDelay":"[0-9]{3,}s/i.test(msg);
+}
+
+function getShortRetryDelayMs(err: any): number | null {
+  const msg = String(err?.message || '');
+  if (!(err?.status === 429 || /429|Too Many Requests|RESOURCE_EXHAUSTED/i.test(msg))) return null;
+  if (isDailyQuota429(err)) return null;
+  const match = msg.match(/retry in\s+([0-9]+(?:\.[0-9]+)?)s/i) || msg.match(/retryDelay":"([0-9]+)s"/i);
+  if (match) {
+    const ms = Math.ceil(Number(match[1]) * 1000) + 500;
+    return ms <= 25_000 ? ms : 3_000;
+  }
+  return 2_500;
+}
 const MAX_HISTORY_MESSAGES = 14;
 const MAX_TOTAL_ATTACHMENT_CHARS = 60000;
 
@@ -267,16 +285,29 @@ export function normalizeChatHistory(history: ChatHistoryInput[] = []): Content[
 
 async function generateWithFallback(prompt: string): Promise<string> {
   let lastError: any = null;
-  for (const modelName of CHAT_MODELS) {
-    try {
-      const model = getGenAI().getGenerativeModel({ model: modelName });
-      const result = await model.generateContent(prompt);
-      return result.response.text();
-    } catch (err: any) {
-      lastError = err;
-      console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
-      await new Promise((r) => setTimeout(r, 400));
+  for (let pass = 0; pass < 2; pass++) {
+    const now = Date.now();
+    for (const modelName of CHAT_MODELS) {
+      if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
+      try {
+        const model = getGenAI().getGenerativeModel({ model: modelName });
+        const result = await model.generateContent(prompt);
+        return result.response.text();
+      } catch (err: any) {
+        lastError = err;
+        if (isDailyQuota429(err)) {
+          chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+        }
+        console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
+        await new Promise((r) => setTimeout(r, 300));
+      }
     }
+    const retryMs = pass === 0 ? getShortRetryDelayMs(lastError) : null;
+    if (retryMs !== null) {
+      await new Promise((r) => setTimeout(r, retryMs));
+      continue;
+    }
+    break;
   }
   throw lastError || new Error('All Gemini candidate models failed to respond.');
 }
@@ -835,21 +866,32 @@ ${unverifiedBankingQuery
 
     let answer = '';
     let lastError: any = null;
-    for (const modelName of CHAT_MODELS) {
-      try {
-        const model = getGenAI().getGenerativeModel({
-          model: modelName,
-          systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
-        });
-        const chat = model.startChat({ history: chatHistory });
-        const result = await chat.sendMessage(turnPrompt);
-        answer = result.response.text();
-        lastError = null;
-        break;
-      } catch (err: any) {
-        lastError = err;
-        console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
-        await new Promise((r) => setTimeout(r, 400));
+    for (let pass = 0; pass < 2 && !answer; pass++) {
+      const now = Date.now();
+      for (const modelName of CHAT_MODELS) {
+        if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
+        try {
+          const model = getGenAI().getGenerativeModel({
+            model: modelName,
+            systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
+          });
+          const chat = model.startChat({ history: chatHistory });
+          const result = await chat.sendMessage(turnPrompt);
+          answer = result.response.text();
+          lastError = null;
+          break;
+        } catch (err: any) {
+          lastError = err;
+          if (isDailyQuota429(err)) {
+            chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+          }
+          console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
+          await new Promise((r) => setTimeout(r, 300));
+        }
+      }
+      const retryMs = !answer && pass === 0 ? getShortRetryDelayMs(lastError) : null;
+      if (retryMs !== null) {
+        await new Promise((r) => setTimeout(r, retryMs));
       }
     }
 

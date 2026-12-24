@@ -72,14 +72,15 @@ router.get('/health', async (req: Request, res: Response) => {
 /**
  * Public Supabase Auth Config (exposes ONLY public URL & anon key, never service_role)
  */
-router.get('/auth/config', (req: Request, res: Response): void => {
+router.get('/auth/config', sensitiveWriteLimiter, (req: Request, res: Response): void => {
   const cfg = getPublicAuthConfig();
   res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({
     supabaseUrl: cfg.supabaseUrl,
     supabaseAnonKey: cfg.supabaseAnonKey,
     configured: cfg.configured,
-    googleOAuthEnabled: true,
+    googleOAuthEnabled: cfg.googleOAuthEnabled,
+    githubOAuthEnabled: cfg.githubOAuthEnabled,
   });
 });
 

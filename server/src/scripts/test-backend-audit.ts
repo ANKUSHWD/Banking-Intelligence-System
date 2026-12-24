@@ -34,8 +34,11 @@ async function run() {
 
   const authCfgRes = await fetch(`${BASE_API}/auth/config`);
   assert.strictEqual(authCfgRes.status, 200);
+  assert.ok(authCfgRes.headers.get('x-ratelimit-limit'), 'Rate limit header expected on /api/auth/config');
   const authCfgJson: any = await authCfgRes.json();
   assert.ok(authCfgJson.supabaseUrl && authCfgJson.supabaseAnonKey);
+  assert.strictEqual(typeof authCfgJson.googleOAuthEnabled, 'boolean');
+  assert.strictEqual(typeof authCfgJson.githubOAuthEnabled, 'boolean');
   console.log('✅ GET /, /api/health, /api/auth/config');
 
   // 2. CORS verification
@@ -210,6 +213,15 @@ async function run() {
     (await fetch(`${BASE_API}/chat`, { method: 'POST', headers: { Authorization: 'Bearer invalid.jwt.token', 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'hi' }) })).status,
     401
   );
+  // Expired JWT (exp in past) must be rejected immediately with 401
+  const expiredPayload = Buffer.from(JSON.stringify({ sub: RANDOM_UUID, exp: Math.floor(Date.now() / 1000) - 60 })).toString('base64url');
+  const expiredJwt = `eyJhbGciOiJIUzI1NiJ9.${expiredPayload}.sig`;
+  const expiredRes = await fetch(`${BASE_API}/chats`, {
+    headers: { Authorization: `Bearer ${expiredJwt}` },
+  });
+  assert.strictEqual(expiredRes.status, 401);
+  const expiredJson: any = await expiredRes.json();
+  assert.ok(/expired/i.test(expiredJson.error), 'Expired JWT must return expiry error');
   assert.strictEqual(
     (await fetch(`${BASE_API}/documents/${RANDOM_UUID}`, { method: 'DELETE', headers: { Authorization: 'Bearer invalid.jwt.token' } })).status,
     401

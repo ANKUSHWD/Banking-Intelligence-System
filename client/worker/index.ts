@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { Hono, Context } from 'hono';
 import { cors } from 'hono/cors';
 import { setRuntimeEnv, getEnv } from '../../server/src/config/runtime-env.js';
-import { isAdminUser } from '../../server/src/middleware/auth.middleware.js';
+import { isAdminUser, validateJwtClaims } from '../../server/src/middleware/auth.middleware.js';
 import { createUserSupabaseClient, getPublicAuthConfig, supabase } from '../../server/src/config/supabase.js';
 import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
 import { CardIntelligenceService } from '../../server/src/services/card-intelligence.service.js';
@@ -114,11 +114,45 @@ function extractBearerToken(c: Context): string | null {
   return match ? match[1].trim() : null;
 }
 
+const authFailBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkWorkerAuthFailureLimit(ip: string): number | null {
+  const now = Date.now();
+  if (authFailBuckets.size > 500) {
+    for (const [k, v] of authFailBuckets.entries()) {
+      if (now >= v.resetAt) authFailBuckets.delete(k);
+    }
+  }
+  const bucket = authFailBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) return null;
+  return bucket.count >= 30 ? Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)) : null;
+}
+
+function recordWorkerAuthFailure(ip: string): void {
+  const now = Date.now();
+  let bucket = authFailBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + 60_000 };
+    authFailBuckets.set(ip, bucket);
+  }
+  bucket.count += 1;
+}
+
 async function resolveAuth(
   c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
   required: boolean,
   adminRequired = false
 ): Promise<Response | null> {
+  const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
+  const retryAfter = checkWorkerAuthFailureLimit(ip);
+  if (retryAfter !== null) {
+    c.header('Retry-After', String(retryAfter));
+    return c.json(
+      { error: 'Too many authentication attempts. Please wait before trying again.', retryAfterSeconds: retryAfter },
+      429
+    );
+  }
+
   const rawAuth = c.req.header('authorization');
   if (!rawAuth) {
     return required ? c.json({ error: 'Authentication required. Please sign in.' }, 401) : null;
@@ -126,11 +160,19 @@ async function resolveAuth(
 
   const token = extractBearerToken(c);
   if (!token) {
+    recordWorkerAuthFailure(ip);
     return c.json({ error: required ? 'Authentication required. Please sign in.' : 'Malformed Authorization header.' }, 401);
+  }
+
+  const claimCheck = validateJwtClaims(token);
+  if (!claimCheck.ok) {
+    recordWorkerAuthFailure(ip);
+    return c.json({ error: claimCheck.error }, 401);
   }
 
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user) {
+    recordWorkerAuthFailure(ip);
     return c.json({ error: 'Invalid or expired session. Please sign in again.' }, 401);
   }
 
@@ -359,13 +401,16 @@ api.get('/health', (c) => {
 });
 
 api.get('/auth/config', (c) => {
+  const limited = applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
   const cfg = getPublicAuthConfig();
   c.header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   return c.json({
     supabaseUrl: cfg.supabaseUrl,
     supabaseAnonKey: cfg.supabaseAnonKey,
     configured: cfg.configured,
-    googleOAuthEnabled: true,
+    googleOAuthEnabled: cfg.googleOAuthEnabled,
+    githubOAuthEnabled: cfg.githubOAuthEnabled,
   });
 });
 

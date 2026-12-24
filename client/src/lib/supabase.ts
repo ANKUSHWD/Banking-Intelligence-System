@@ -86,8 +86,14 @@ const AUTH_CONFIG_CACHE_KEY = 'bankiq-auth-config';
 let clientPromise: Promise<SupabaseClient> | null = null;
 let cachedClient: SupabaseClient | null = null;
 let cachedGoogleEnabled = true;
+let cachedGithubEnabled = false;
 
-function readCachedAuthConfig(): { supabaseUrl: string; supabaseAnonKey: string; googleOAuthEnabled: boolean } | null {
+function readCachedAuthConfig(): {
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  googleOAuthEnabled: boolean;
+  githubOAuthEnabled: boolean;
+} | null {
   try {
     const raw = sessionStorage.getItem(AUTH_CONFIG_CACHE_KEY);
     if (!raw) return null;
@@ -97,6 +103,7 @@ function readCachedAuthConfig(): { supabaseUrl: string; supabaseAnonKey: string;
         supabaseUrl: parsed.supabaseUrl,
         supabaseAnonKey: parsed.supabaseAnonKey,
         googleOAuthEnabled: parsed.googleOAuthEnabled !== false,
+        githubOAuthEnabled: parsed.githubOAuthEnabled === true,
       };
     }
   } catch {
@@ -107,6 +114,10 @@ function readCachedAuthConfig(): { supabaseUrl: string; supabaseAnonKey: string;
 
 export function isGoogleOAuthEnabled(): boolean {
   return cachedGoogleEnabled;
+}
+
+export function isGithubOAuthEnabled(): boolean {
+  return cachedGithubEnabled;
 }
 
 export async function getSupabaseClient(): Promise<SupabaseClient> {
@@ -123,6 +134,7 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
         supabaseUrl = cachedCfg.supabaseUrl;
         supabaseAnonKey = cachedCfg.supabaseAnonKey;
         cachedGoogleEnabled = cachedCfg.googleOAuthEnabled;
+        cachedGithubEnabled = cachedCfg.githubOAuthEnabled;
         // Silently refresh config in background without blocking auth
         fetch('/api/auth/config')
           .then((r) => (r.ok ? r.json() : null))
@@ -130,6 +142,7 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
             if (cfg?.supabaseUrl && cfg?.supabaseAnonKey) {
               sessionStorage.setItem(AUTH_CONFIG_CACHE_KEY, JSON.stringify(cfg));
               cachedGoogleEnabled = cfg.googleOAuthEnabled !== false;
+              cachedGithubEnabled = cfg.githubOAuthEnabled === true;
             }
           })
           .catch(() => {});
@@ -142,6 +155,7 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
         supabaseUrl = cfg.supabaseUrl || '';
         supabaseAnonKey = cfg.supabaseAnonKey || '';
         cachedGoogleEnabled = cfg.googleOAuthEnabled !== false;
+        cachedGithubEnabled = cfg.githubOAuthEnabled === true;
         try {
           if (supabaseUrl && supabaseAnonKey) {
             sessionStorage.setItem(AUTH_CONFIG_CACHE_KEY, JSON.stringify(cfg));

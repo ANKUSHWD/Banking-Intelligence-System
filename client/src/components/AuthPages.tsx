@@ -20,15 +20,27 @@ interface AuthPagesProps {
   initialMode?: AuthViewMode;
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_LOGIN_FAILURES = 5;
+const LOGIN_LOCKOUT_MS = 30_000;
+const RESEND_COOLDOWN_MS = 30_000;
+
+function isValidEmail(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.length > 0 && trimmed.length <= 254 && EMAIL_REGEX.test(trimmed);
+}
+
 export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) => {
   const {
     signIn,
     signUp,
     signInWithGoogle,
+    signInWithGithub,
     sendPasswordReset,
     updatePassword,
     resendVerification,
     googleOAuthEnabled,
+    githubOAuthEnabled,
     authConfigError,
     clearPasswordRecoveryMode,
   } = useAuth();
@@ -43,10 +55,14 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
 
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [githubSubmitting, setGithubSubmitting] = useState(false);
   const [googleOAuthUrl, setGoogleOAuthUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(authConfigError);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [failedLoginCount, setFailedLoginCount] = useState(0);
+  const [loginLockedUntil, setLoginLockedUntil] = useState(0);
+  const [resendCooldownUntil, setResendCooldownUntil] = useState(0);
 
   const switchMode = (next: AuthViewMode) => {
     setMode(next);
@@ -59,16 +75,43 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!email.trim() || !password) {
-      setErrorMsg('Please enter both email and password.');
+
+    const now = Date.now();
+    if (now < loginLockedUntil) {
+      const waitSec = Math.ceil((loginLockedUntil - now) / 1000);
+      setErrorMsg(`Too many failed login attempts. Please wait ${waitSec}s before trying again.`);
+      return;
+    }
+
+    if (!isValidEmail(email) || !password || password.length > 128) {
+      setErrorMsg('Please enter a valid email address and password.');
       return;
     }
 
     setSubmitting(true);
     try {
       await signIn(email, password, rememberSession);
+      setFailedLoginCount(0);
+      setLoginLockedUntil(0);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Sign in failed. Please check your credentials.');
+      const msg = String(err?.message || 'Sign in failed. Please check your credentials.');
+      if (/email not confirmed/i.test(msg)) {
+        setPendingVerificationEmail(email.trim());
+        setInfoMsg('Your email address is not verified yet. Please check your inbox or resend the verification email below.');
+      } else if (/rate limit|too many requests|429/i.test(msg)) {
+        setLoginLockedUntil(Date.now() + LOGIN_LOCKOUT_MS);
+        setErrorMsg('Too many sign-in attempts. Please wait 30 seconds before trying again.');
+      } else {
+        const nextCount = failedLoginCount + 1;
+        setFailedLoginCount(nextCount);
+        if (nextCount >= MAX_LOGIN_FAILURES) {
+          setLoginLockedUntil(Date.now() + LOGIN_LOCKOUT_MS);
+          setFailedLoginCount(0);
+          setErrorMsg('Too many failed sign-in attempts. Please wait 30 seconds before retrying.');
+        } else {
+          setErrorMsg(msg);
+        }
+      }
     } finally {
       setSubmitting(false);
     }
@@ -79,16 +122,17 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     setErrorMsg(null);
     setInfoMsg(null);
 
-    if (!fullName.trim()) {
-      setErrorMsg('Please enter your full name.');
+    const cleanName = fullName.trim();
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      setErrorMsg('Full name must be between 2 and 100 characters.');
       return;
     }
-    if (!email.trim()) {
+    if (!isValidEmail(email)) {
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('Password must be at least 8 characters and include a letter and a number.');
+    if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setErrorMsg('Password must be 8–128 characters and include a letter and a number.');
       return;
     }
     if (password !== confirmPassword) {
@@ -116,15 +160,15 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!email.trim()) {
-      setErrorMsg('Please enter your account email address.');
+    if (!isValidEmail(email)) {
+      setErrorMsg('Please enter a valid account email address.');
       return;
     }
 
     setSubmitting(true);
     try {
       await sendPasswordReset(email);
-      setInfoMsg(`Password reset link sent to ${email.trim()}. Check your inbox.`);
+      setInfoMsg(`If an account exists for ${email.trim()}, a password reset link has been sent. Check your inbox.`);
     } catch (err: any) {
       setErrorMsg(err.message || 'Could not send password reset email.');
     } finally {
@@ -136,8 +180,8 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('New password must be at least 8 characters and include a letter and a number.');
+    if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setErrorMsg('New password must be 8–128 characters and include a letter and a number.');
       return;
     }
     if (password !== confirmPassword) {
@@ -183,12 +227,31 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
     }
   };
 
+  const handleGithubLogin = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setGithubSubmitting(true);
+    try {
+      await signInWithGithub();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'GitHub sign-in failed.');
+      setGithubSubmitting(false);
+    }
+  };
+
   const handleResendVerification = async () => {
     if (!pendingVerificationEmail) return;
+    const now = Date.now();
+    if (now < resendCooldownUntil) {
+      const waitSec = Math.ceil((resendCooldownUntil - now) / 1000);
+      setErrorMsg(`Please wait ${waitSec}s before resending the verification email.`);
+      return;
+    }
     setErrorMsg(null);
     setSubmitting(true);
     try {
       await resendVerification(pendingVerificationEmail);
+      setResendCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
       setInfoMsg(`Verification email re-sent to ${pendingVerificationEmail}.`);
     } catch (err: any) {
       setErrorMsg(err.message || 'Could not resend verification email.');
@@ -316,7 +379,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
               <span>Sign In</span>
             </button>
 
-            {googleOAuthEnabled && (
+            {(googleOAuthEnabled || githubOAuthEnabled) && (
               <>
                 <div className="relative my-3 flex items-center justify-center">
                   <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
@@ -326,41 +389,61 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
                   <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={submitting || googleSubmitting}
-                  className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors flex items-center justify-center space-x-2 cursor-pointer"
-                >
-                  {googleSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-                      <span>Connecting to Google...</span>
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          fill="#4285F4"
-                          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                        />
-                        <path
-                          fill="#34A853"
-                          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                        />
-                        <path
-                          fill="#FBBC05"
-                          d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                        />
-                        <path
-                          fill="#EA4335"
-                          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                        />
-                      </svg>
-                      <span>Continue with Google</span>
-                    </>
-                  )}
-                </button>
+                {googleOAuthEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleGoogleLogin}
+                    disabled={submitting || googleSubmitting || githubSubmitting}
+                    className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+                  >
+                    {googleSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
+                        <span>Connecting to Google...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                          />
+                        </svg>
+                        <span>Continue with Google</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {githubOAuthEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleGithubLogin}
+                    disabled={submitting || googleSubmitting || githubSubmitting}
+                    className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+                  >
+                    {githubSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
+                        <span>Connecting to GitHub...</span>
+                      </>
+                    ) : (
+                      <span>Continue with GitHub</span>
+                    )}
+                  </button>
+                )}
 
                 {safeHttpUrl(googleOAuthUrl) && !googleSubmitting && (
                   <a

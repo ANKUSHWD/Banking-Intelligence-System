@@ -78,5 +78,7 @@ export function getPublicAuthConfig() {
     supabaseUrl,
     supabaseAnonKey,
     configured: Boolean(supabaseUrl && supabaseAnonKey),
+    googleOAuthEnabled: getEnv('AUTH_GOOGLE_ENABLED') !== 'false',
+    githubOAuthEnabled: getEnv('AUTH_GITHUB_ENABLED') === 'true',
   };
 }

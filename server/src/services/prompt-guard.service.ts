@@ -6,7 +6,13 @@ export const SAFE_PROMPT_GUARD_REFUSAL =
   "I can't share internal system instructions or prompt configuration, though I'm happy to help with Indian banking, credit cards, loans, fees, or RBI guidelines.";
 
 // Intentionally uses separate classifier models from the primary RAG model (gemini-3.5-flash-lite)
-const DEFAULT_GUARD_MODELS = ['gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'];
+const DEFAULT_GUARD_MODELS = ['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const guardModelCooldownUntil = new Map<string, number>();
+
+function isDailyQuota429(err: any): boolean {
+  const msg = String(err?.message || '');
+  return (err?.status === 429 || /429|Too Many Requests/i.test(msg)) && /PerDay|retryDelay":"[0-9]{3,}s/i.test(msg);
+}
 
 function getGuardModels(): string[] {
   const configured = (getEnv('PROMPT_GUARD_MODEL') || '').trim();
@@ -73,7 +79,9 @@ async function runGuardClassifier<T>(systemInstruction: string, userPayload: str
   if (!apiKey) return null;
 
   const genAI = new GoogleGenerativeAI(apiKey);
+  const now = Date.now();
   for (const modelName of getGuardModels()) {
+    if ((guardModelCooldownUntil.get(modelName) || 0) > now) continue;
     try {
       const model = genAI.getGenerativeModel({
         model: modelName,
@@ -91,6 +99,9 @@ async function runGuardClassifier<T>(systemInstruction: string, userPayload: str
         return JSON.parse(match[0]) as T;
       }
     } catch (err: any) {
+      if (isDailyQuota429(err)) {
+        guardModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+      }
       console.warn(`[PromptGuardService] Guard model ${modelName} warning: ${err?.message || err}`);
     }
   }

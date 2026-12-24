@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { clearAllAuthStorage, getSupabaseClient, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
+import { clearAllAuthStorage, getSupabaseClient, isGithubOAuthEnabled, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
 
 interface AuthContextValue {
   user: User | null;
@@ -8,10 +8,12 @@ interface AuthContextValue {
   loading: boolean;
   passwordRecoveryMode: boolean;
   googleOAuthEnabled: boolean;
+  githubOAuthEnabled: boolean;
   authConfigError: string | null;
   signIn: (email: string, password: string, rememberSession: boolean) => Promise<void>;
   signUp: (fullName: string, email: string, password: string) => Promise<{ needsEmailVerification: boolean }>;
   signInWithGoogle: (loginHint?: string) => Promise<string | null>;
+  signInWithGithub: () => Promise<string | null>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
@@ -28,6 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
   const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(true);
+  const [githubOAuthEnabled, setGithubOAuthEnabled] = useState(false);
   const [authConfigError, setAuthConfigError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,20 +39,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     (async () => {
       try {
+        const searchParams =
+          typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+        const hashParams =
+          typeof window !== 'undefined' && window.location.hash.startsWith('#')
+            ? new URLSearchParams(window.location.hash.slice(1))
+            : null;
+        const urlType = searchParams?.get('type') || hashParams?.get('type');
+        const urlError =
+          searchParams?.get('error_description') ||
+          hashParams?.get('error_description') ||
+          searchParams?.get('error') ||
+          hashParams?.get('error');
+
         const client = await getSupabaseClient();
         if (!mounted) return;
         setGoogleOAuthEnabled(isGoogleOAuthEnabled());
+        setGithubOAuthEnabled(isGithubOAuthEnabled());
 
-        const { data } = await client.auth.getSession();
-        if (!mounted) return;
-        setSession(data.session ?? null);
-        setUser(data.session?.user ?? null);
-
-        // Check URL hash/query for recovery link if getSession already processed it
-        if (typeof window !== 'undefined' && window.location.hash.includes('type=recovery')) {
-          setPasswordRecoveryMode(true);
-        }
-
+        // Register listener BEFORE getSession() so PKCE PASSWORD_RECOVERY events are never missed
         const listener = client.auth.onAuthStateChange((event, nextSession) => {
           if (!mounted) return;
           setSession(nextSession ?? null);
@@ -61,6 +69,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         });
         subscription = listener.data.subscription;
+
+        const { data } = await client.auth.getSession();
+        if (!mounted) return;
+        setSession(data.session ?? null);
+        setUser(data.session?.user ?? null);
+
+        if (urlType === 'recovery') {
+          setPasswordRecoveryMode(true);
+        }
+        if (urlError) {
+          setAuthConfigError(urlError.replace(/\+/g, ' '));
+        }
+
+        // Scrub OAuth/recovery params (?code=, #access_token=, ?error=) from browser history after consumption
+        if (
+          typeof window !== 'undefined' &&
+          (searchParams?.has('code') ||
+            searchParams?.has('error') ||
+            searchParams?.has('type') ||
+            window.location.hash.includes('access_token=') ||
+            window.location.hash.includes('error='))
+        ) {
+          window.history.replaceState({}, document.title, window.location.pathname || '/');
+        }
       } catch (err: any) {
         if (mounted) {
           setAuthConfigError(err.message || 'Failed to initialize authentication.');
@@ -75,6 +107,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       subscription?.unsubscribe();
     };
   }, []);
+
+  // Re-validate session expiration when tab regains focus
+  useEffect(() => {
+    if (!session) return;
+    const verifyExpiry = async () => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (session.expires_at && session.expires_at - nowSec <= 60) {
+        try {
+          const client = await getSupabaseClient();
+          const { data, error } = await client.auth.refreshSession();
+          if (error || !data.session) {
+            await client.auth.signOut({ scope: 'local' }).catch(() => {});
+            clearAllAuthStorage();
+            setSession(null);
+            setUser(null);
+          } else {
+            setSession(data.session);
+            setUser(data.session.user ?? null);
+          }
+        } catch {
+          // ignore transient network check failures
+        }
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void verifyExpiry();
+    };
+    window.addEventListener('focus', verifyExpiry);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', verifyExpiry);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [session]);
 
   const signIn = useCallback(async (email: string, password: string, rememberSession: boolean) => {
     clearAllAuthStorage();
@@ -120,6 +186,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       options: {
         redirectTo,
         queryParams,
+        skipBrowserRedirect: true,
+      },
+    });
+    if (error) throw new Error(error.message);
+    if (typeof window !== 'undefined' && data?.url) {
+      window.location.assign(data.url);
+    }
+    return data?.url ?? null;
+  }, []);
+
+  const signInWithGithub = useCallback(async (): Promise<string | null> => {
+    clearAllAuthStorage();
+    setRememberSession(true);
+    const client = await getSupabaseClient();
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'github',
+      options: {
+        redirectTo,
         skipBrowserRedirect: true,
       },
     });
@@ -199,10 +285,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading,
         passwordRecoveryMode,
         googleOAuthEnabled,
+        githubOAuthEnabled,
         authConfigError,
         signIn,
         signUp,
         signInWithGoogle,
+        signInWithGithub,
         sendPasswordReset,
         updatePassword,
         resendVerification,
