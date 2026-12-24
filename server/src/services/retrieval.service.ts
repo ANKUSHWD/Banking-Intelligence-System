@@ -48,10 +48,15 @@ export class RetrievalService {
         throw error;
       }
 
-      return (data || []) as HybridSearchResult[];
+      const rows = (data || []) as HybridSearchResult[];
+      // Filter out very low similarity dense-only noise when stronger matches exist
+      const qualityFiltered = rows.filter(
+        (r) => !(r.sparse_rank === null && typeof r.similarity_score === 'number' && r.similarity_score < 0.25)
+      );
+      return qualityFiltered.length > 0 ? qualityFiltered : rows;
     } catch (err: any) {
-      console.warn('[RetrievalService] Hybrid RPC failed, falling back to pure vector search:', err.message);
-      return this.searchVectorOnly(queryEmbedding, filters);
+      console.warn('[RetrievalService] Hybrid RPC failed, falling back to keyword/KB search:', err.message);
+      return this.searchKeywordFallback(queryText, filters);
     }
   }
 
@@ -125,13 +130,23 @@ export class RetrievalService {
         if (productName) query = query.ilike('product_name', `%${productName.replace(/[%_\\]/g, '\\$&')}%`);
         if (docType) query = query.eq('doc_type', docType);
 
-        const { data, error } = await query.limit(matchCount);
+        const { data, error } = await query.limit(matchCount * 2);
         if (!error && data && data.length > 0) {
-          return data.map((row: any, idx: number) => ({
+          const scored = data
+            .map((row: any) => {
+              const hay = `${row.bank_name} ${row.product_name} ${row.section_title || ''} ${row.content || ''}`.toLowerCase();
+              const hits = keywords.filter((kw) => hay.includes(kw)).length;
+              const sim = Math.min(0.92, 0.45 + (hits / Math.max(1, keywords.length)) * 0.45);
+              return { row, hits, sim };
+            })
+            .sort((a, b) => b.hits - a.hits)
+            .slice(0, matchCount);
+
+          return scored.map(({ row, sim }, idx: number) => ({
             ...row,
             dense_rank: null,
             sparse_rank: idx + 1,
-            similarity_score: 0.75,
+            similarity_score: sim,
             hybrid_score: 1 / (60 + idx + 1),
             metadata: row.metadata || {},
           }));

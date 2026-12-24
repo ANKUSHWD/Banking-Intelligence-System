@@ -1,6 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getEnv } from '../config/runtime-env.js';
 
+let embeddingDailyCooldownUntil = 0;
+
 function getEmbeddingModel() {
   const apiKey = getEnv('GEMINI_API_KEY');
   if (!apiKey || apiKey === 'MISSING_API_KEY') {
@@ -17,6 +19,9 @@ export class EmbeddingService {
    * Generates a 768-dimensional dense vector for a single search query or chunk
    */
   static async embedText(text: string): Promise<number[]> {
+    if (Date.now() < embeddingDailyCooldownUntil) {
+      throw new Error('Gemini Embedding daily quota cooldown active.');
+    }
     const embeddingModel = getEmbeddingModel();
 
     const cleanInput = text.trim();
@@ -45,6 +50,7 @@ export class EmbeddingService {
       } catch (err: any) {
         const msg = String(err?.message || '');
         if (/PerDay|retry in \d+h/i.test(msg)) {
+          embeddingDailyCooldownUntil = Date.now() + 10 * 60_000;
           throw new Error(`Gemini Embedding daily quota exceeded: ${msg}`);
         }
         retries--;
@@ -95,6 +101,7 @@ export class EmbeddingService {
         } catch (err: any) {
           const msg = String(err?.message || '');
           if (/PerDay|retry in \d+h/i.test(msg)) {
+            embeddingDailyCooldownUntil = Date.now() + 10 * 60_000;
             throw new Error(`Gemini Embedding daily quota exceeded: ${msg}`);
           }
           const retryMatch = msg.match(/retry in (\d+(?:\.\d+)?)s/i);

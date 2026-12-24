@@ -17,6 +17,12 @@ function getGenAI(): GoogleGenerativeAI {
 }
 
 const INTEL_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+const intelModelCooldownUntil = new Map<string, number>();
+
+function isDailyQuota429(err: any): boolean {
+  const msg = String(err?.message || '');
+  return (err?.status === 429 || /429|Too Many Requests/i.test(msg)) && /PerDay|retryDelay":"[0-9]{3,}s/i.test(msg);
+}
 const CACHE_FILE = path.resolve(process.cwd(), 'data/card-intel-cache.json');
 let cacheWriteLock = Promise.resolve();
 
@@ -564,7 +570,9 @@ Output ONE valid raw JSON object (no markdown fences) with these exact keys:
 }
 Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')}), "feesAtoZ" has all 11 charges, and "mitcClauses" includes only topics supported by the retrieved chunks/record (minimum 4, up to 12).`;
 
+  const now = Date.now();
   for (const modelName of INTEL_MODELS) {
+    if ((intelModelCooldownUntil.get(modelName) || 0) > now) continue;
     try {
       const model = getGenAI().getGenerativeModel({ model: modelName });
       const res = await model.generateContent(prompt);
@@ -588,6 +596,9 @@ Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')})
           : fallback.rewardCalculatorRules,
       };
     } catch (err: any) {
+      if (isDailyQuota429(err)) {
+        intelModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+      }
       console.warn(`[CardIntelligence] Model ${modelName} structured extraction failed (${err.message})`);
     }
   }
@@ -780,14 +791,18 @@ Structured Exclusions: ${(card.exclusions || []).join(' | ')}
 Retrieved Excerpts:
 ${chunks.map((c, i) => `[Page ${c.page_number} - ${c.product_name}]\n${c.content}`).join('\n\n---\n\n')}`;
 
+      const now = Date.now();
       for (const modelName of INTEL_MODELS) {
+        if ((intelModelCooldownUntil.get(modelName) || 0) > now) continue;
         try {
           const model = getGenAI().getGenerativeModel({ model: modelName });
           const r = await model.generateContent(prompt);
           conditionsSummary = r.response.text().trim();
           break;
-        } catch {
-          // continue fallback
+        } catch (err: any) {
+          if (isDailyQuota429(err)) {
+            intelModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+          }
         }
       }
     }

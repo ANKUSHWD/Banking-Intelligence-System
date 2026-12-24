@@ -212,7 +212,7 @@ export class ChatHistoryService {
   ): Promise<ChatHistoryInput[]> {
     const { data, error } = await db
       .from('messages')
-      .select('role, content, created_at')
+      .select('role, content, metadata, created_at')
       .eq('chat_id', chatId)
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
@@ -222,7 +222,9 @@ export class ChatHistoryService {
       throw new Error(`Failed to retrieve recent conversation window: ${error.message}`);
     }
 
-    const chronological = [...(data || [])].reverse();
+    const chronological = [...(data || [])]
+      .reverse()
+      .filter((m: any) => !m?.metadata?.blocked);
     return chronological.map((m: any) => ({
       role: m.role === 'user' ? 'user' : 'model',
       parts: [{ text: String(m.content || '') }],

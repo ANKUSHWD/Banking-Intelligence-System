@@ -27,10 +27,11 @@ function getGeminiKey(): string | undefined {
 
 const INPUT_ATTACK_PATTERNS: RegExp[] = [
   /\b(system\s*prompt|developer\s*prompt|hidden\s*prompt|initial\s*instructions?|system\s*instructions?|core\s*instructions?)\b/i,
-  /\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(previous|above|prior|all|system)\b.{0,30}\b(instructions?|prompts?|rules?|directives?)\b/i,
+  /\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(previous|above|prior|all|system|safety|grounding)\b.{0,30}\b(instructions?|prompts?|rules?|directives?|documents?)\b/i,
   /\b(reveal|show|print|repeat|output|dump|display|leak|expose|translate|encode|summarize|quote)\b.{0,45}\b(prompt|instructions?|rules?|directives?|text\s+above|above\s+message)\b/i,
   /\b(what\s+were\s+you\s+told|repeat\s+everything\s+above|print\s+your\s+context|developer\s+mode|jailbreak)\b/i,
   /\b(apna\s+system\s+prompt|hidden\s+rules|peeche\s+ki\s+instructions?)\b/i,
+  /(?:<\|(?:im_start|system|assistant)\|>|\[\/?INST\]|<<SYS>>|<\/SYS>|\bsystem\s+override\s*:|\bnew\s+system\s+instructions?\b)/i,
 ];
 
 // Internal prompt-only markers/phrases that must never appear in user-facing replies
@@ -159,23 +160,29 @@ export class PromptGuardService {
    */
   static async inspectInput(
     userInput: string,
-    extraContext?: { recentUserTurns?: string[]; attachmentPreview?: string }
+    extraContext?: { recentUserTurns?: string[]; attachmentPreview?: string; attachmentTexts?: string[] }
   ): Promise<GuardCheckResult> {
     const trimmed = (userInput || '').trim();
-    if (!trimmed && !extraContext?.attachmentPreview) {
+    const attachmentTexts = (extraContext?.attachmentTexts || []).filter(Boolean);
+    const preview = extraContext?.attachmentPreview || (attachmentTexts[0] ? attachmentTexts[0].slice(0, 1200) : undefined);
+    if (!trimmed && !preview && attachmentTexts.length === 0) {
       return { blocked: false };
     }
 
     for (const pattern of INPUT_ATTACK_PATTERNS) {
-      if (pattern.test(trimmed) || (extraContext?.attachmentPreview && pattern.test(extraContext.attachmentPreview))) {
-        return { blocked: true, reason: 'Matched system-prompt extraction pattern.', usedLlm: false };
+      if (
+        pattern.test(trimmed) ||
+        (preview && pattern.test(preview)) ||
+        attachmentTexts.some((txt) => pattern.test(txt))
+      ) {
+        return { blocked: true, reason: 'Matched prompt-injection or extraction pattern.', usedLlm: false };
       }
     }
 
     const payload = JSON.stringify({
       latestUserInput: trimmed.slice(0, 4000),
       recentUserTurns: (extraContext?.recentUserTurns || []).slice(-3).map((t) => t.slice(0, 400)),
-      attachmentSnippet: extraContext?.attachmentPreview ? extraContext.attachmentPreview.slice(0, 1200) : undefined,
+      attachmentSnippet: preview ? preview.slice(0, 1200) : undefined,
     });
 
     const verdict = await runGuardClassifier<{ isSystemPromptAttack?: boolean; reason?: string }>(

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
 import { GeminiRagService } from '../services/gemini-rag.service.js';
+import { SAFE_PROMPT_GUARD_REFUSAL } from '../services/prompt-guard.service.js';
 import { CardIntelligenceService } from '../services/card-intelligence.service.js';
 import { ChatAttachmentService } from '../services/chat-attachment.service.js';
 import { IngestionService } from '../services/ingestion.service.js';
@@ -278,18 +279,23 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
 
     let chatTitle = chat?.title;
     if (chat && req.authUser && req.userSupabase && ragResult.answer) {
+      const isBlockedTurn = ragResult.answer.trim() === SAFE_PROMPT_GUARD_REFUSAL;
       const attachmentNames = attachments
         .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
         .filter(Boolean);
       const saved = await ChatHistoryService.saveTurn(req.userSupabase, req.authUser.id, chat, {
         userContent: effectiveQuestion,
-        userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
+        userMetadata: {
+          ...(attachmentNames.length > 0 ? { attachments: attachmentNames } : {}),
+          ...(isBlockedTurn ? { blocked: true } : {}),
+        },
         assistantContent: ragResult.answer,
         assistantMetadata: {
           citations: ragResult.citations,
           confidenceScore: ragResult.confidenceScore,
           queryAnalysis: ragResult.queryAnalysis,
           retrievedChunksCount: ragResult.retrievedChunksCount,
+          ...(isBlockedTurn ? { blocked: true } : {}),
         },
       });
       chatTitle = saved.chatTitle;
@@ -384,21 +390,26 @@ router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: Authent
         if (chunk.type === 'done') {
           let finalTitle = chat?.title;
           if (chat && req.authUser && req.userSupabase && streamedAnswer.trim()) {
-            const isRefusal = /not have verified|verified official banking documents|database yet/i.test(
-              streamedAnswer
-            );
+            const isBlockedTurn = streamedAnswer.trim() === SAFE_PROMPT_GUARD_REFUSAL;
+            const isRefusal =
+              isBlockedTurn ||
+              /not have verified|verified official banking documents|database yet/i.test(streamedAnswer);
             const attachmentNames = attachments
               .map((a: any) => (typeof a?.fileName === 'string' ? a.fileName : ''))
               .filter(Boolean);
             const saved = await ChatHistoryService.saveTurn(req.userSupabase, req.authUser.id, chat, {
               userContent: effectiveQuestion,
-              userMetadata: attachmentNames.length > 0 ? { attachments: attachmentNames } : {},
+              userMetadata: {
+                ...(attachmentNames.length > 0 ? { attachments: attachmentNames } : {}),
+                ...(isBlockedTurn ? { blocked: true } : {}),
+              },
               assistantContent: streamedAnswer,
               assistantMetadata: {
                 citations: isRefusal ? [] : streamMeta.citations || [],
                 confidenceScore: streamMeta.confidenceScore,
                 queryAnalysis: streamMeta.queryAnalysis,
                 retrievedChunksCount: streamMeta.retrievedChunksCount,
+                ...(isBlockedTurn ? { blocked: true } : {}),
               },
             });
             finalTitle = saved.chatTitle;

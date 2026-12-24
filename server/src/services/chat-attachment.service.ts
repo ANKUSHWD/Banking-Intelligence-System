@@ -6,6 +6,7 @@ import { getEnv } from '../config/runtime-env.js';
 import { PdfParserService } from './pdf-parser.service.js';
 
 const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+const attachmentModelCooldownUntil = new Map<string, number>();
 const MAX_EXTRACTED_CHARS = 400000;
 
 export interface ChatAttachment {
@@ -92,7 +93,9 @@ async function runGeminiInline(
   };
 
   let lastErr: any = null;
+  const now = Date.now();
   for (const modelName of CHAT_MODELS) {
+    if ((attachmentModelCooldownUntil.get(modelName) || 0) > now) continue;
     try {
       const model = genAI.getGenerativeModel({ model: modelName });
       const result = await model.generateContent([prompt, inlinePart]);
@@ -100,6 +103,10 @@ async function runGeminiInline(
       if (text || allowEmpty) return text;
     } catch (err: any) {
       lastErr = err;
+      const msg = String(err?.message || '');
+      if ((err?.status === 429 || /429|Too Many Requests/i.test(msg)) && /PerDay|retryDelay":"[0-9]{3,}s/i.test(msg)) {
+        attachmentModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+      }
       console.warn(`[ChatAttachmentService] Model ${modelName} multimodal call failed: ${err.message}`);
     }
   }
