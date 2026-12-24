@@ -19,7 +19,7 @@
     "ingest:kb": "tsx src/scripts/crawl-and-ingest-kb.ts --ingest-from-disk"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.0",
+    "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
