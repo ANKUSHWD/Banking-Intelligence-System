@@ -29,21 +29,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: client/package-lock.json
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
 
+      # Install backend dependencies
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      # Install frontend dependencies
       - name: Install frontend dependencies
         working-directory: client
         run: npm ci
 
+      # Build application
       - name: Build React application
         working-directory: client
         run: npm run build
 
+      # Verify build output
       - name: Verify build output
         run: |
           test -f client/dist/index.html
           echo "BankIQ frontend build verified!"
 
+      # Upload artifact
       - name: Upload frontend artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -61,4 +72,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
