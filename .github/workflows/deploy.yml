@@ -49,10 +49,11 @@ jobs:
         run: npm run build
 
       # Verify build output
-      - name: Verify build output
+      - name: Verify Cloudflare build output
         run: |
-          test -f client/dist/index.html
-          echo "BankIQ frontend build verified!"
+          test -f client/.cloudflare/output/v1/workers/default/assets/index.html
+          test -f client/.cloudflare/output/v1/workers/default/bundle/index.js
+          echo "BankIQ Cloudflare build verified!"
 
       # Upload artifact
       - name: Upload frontend artifact
