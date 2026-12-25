@@ -304,17 +304,36 @@ async function runTests() {
 
     // 10. Permanent account deletion removes avatar storage, DB rows, and auth user
     await uploadPng();
+    const delAcctOtherEmail = await fetch(`${baseUrl}/account`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({
+        confirmation: 'DELETE',
+        confirmationEmail: emailB,
+        currentPassword: passA,
+      }),
+    });
+    assert.strictEqual(delAcctOtherEmail.status, 400, 'Deleting with another user email must be rejected');
+
     const delAcctBadPw = await fetch(`${baseUrl}/account`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
-      body: JSON.stringify({ confirmation: 'DELETE', currentPassword: 'WrongPassword1!' }),
+      body: JSON.stringify({
+        confirmation: 'DELETE',
+        confirmationEmail: emailA,
+        currentPassword: 'WrongPassword1!',
+      }),
     });
     assert.strictEqual(delAcctBadPw.status, 401);
 
     const delAcctOk = await fetch(`${baseUrl}/account`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
-      body: JSON.stringify({ confirmation: 'DELETE', currentPassword: passA }),
+      body: JSON.stringify({
+        confirmation: 'DELETE',
+        confirmationEmail: emailA,
+        currentPassword: passA,
+      }),
     });
     assert.strictEqual(delAcctOk.status, 200);
 

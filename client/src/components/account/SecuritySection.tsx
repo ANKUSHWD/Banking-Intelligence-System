@@ -118,12 +118,7 @@ export const SecuritySection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Account Security Overview</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Authentication identity and verification status managed by Supabase Auth.
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Account Security Overview</h2>
           </div>
 
           <span
@@ -319,7 +314,7 @@ export const SecuritySection: React.FC = () => {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Active Sessions</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Sessions</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Revoke refresh tokens across all browsers and devices signed into your BankIQ account. Your saved chat history stays intact.
             </p>

@@ -45,8 +45,8 @@ export const DataPrivacySection: React.FC = () => {
 
   const [legalTab, setLegalTab] = useState<'privacy' | 'terms'>('privacy');
 
-  const [confirmText, setConfirmText] = useState('');
-  const [reauthSecret, setReauthSecret] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
+  const [reauthPassword, setReauthPassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -127,16 +127,17 @@ export const DataPrivacySection: React.FC = () => {
   const handleDeleteAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setDeleteError(null);
-    if (confirmText.trim() !== 'DELETE') {
-      setDeleteError('Type DELETE in all caps to confirm permanent account deletion.');
+    const enteredEmail = confirmEmail.trim();
+    if (!enteredEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(enteredEmail)) {
+      setDeleteError('Please enter a valid registered email ID.');
       return;
     }
-    if (!reauthSecret.trim()) {
-      setDeleteError(
-        hasPasswordIdentity
-          ? 'Enter your current password to confirm account deletion.'
-          : 'Enter your registered email address to confirm account deletion.'
-      );
+    if (!currentEmail || enteredEmail.toLowerCase() !== currentEmail.toLowerCase()) {
+      setDeleteError('Unregistered email ID. Please enter the email address registered to this account.');
+      return;
+    }
+    if (hasPasswordIdentity && !reauthPassword.trim()) {
+      setDeleteError('Enter your current password to confirm account deletion.');
       return;
     }
 
@@ -144,9 +145,8 @@ export const DataPrivacySection: React.FC = () => {
     try {
       await deleteAccount({
         confirmation: 'DELETE',
-        ...(hasPasswordIdentity
-          ? { currentPassword: reauthSecret }
-          : { confirmationEmail: reauthSecret.trim() }),
+        confirmationEmail: enteredEmail,
+        ...(hasPasswordIdentity ? { currentPassword: reauthPassword } : {}),
       });
     } catch (err: any) {
       setDeleteError(err?.message || 'Failed to delete account.');
@@ -176,15 +176,10 @@ export const DataPrivacySection: React.FC = () => {
 
       {/* View Personal Data & Exports */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <Database className="w-5 h-5 text-sky-600 dark:text-sky-400 mt-0.5" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Your Personal Data</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Inspect and export the account information and chat history stored for your user ID.
-              </p>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Database className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Personal Data</h2>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -247,12 +242,6 @@ export const DataPrivacySection: React.FC = () => {
               {loadingChats ? 'Loading...' : `${chats.length} conversation${chats.length === 1 ? '' : 's'}`}
             </span>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Profile Avatar</span>
-            <span className="font-semibold text-slate-900 dark:text-white">
-              {profile?.avatar_url ? 'Stored in Supabase Storage' : 'None'}
-            </span>
-          </div>
         </div>
       </section>
 
@@ -260,7 +249,7 @@ export const DataPrivacySection: React.FC = () => {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Manage Saved Conversations</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Saved Conversations</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Delete individual conversations or remove all saved chats without closing your account.
             </p>
@@ -383,42 +372,46 @@ export const DataPrivacySection: React.FC = () => {
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Permanent Account Deletion</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Permanently deletes your authentication identity, profile details, stored profile picture in Supabase Storage, user preferences, and all saved chats and messages. This action is immediate and irreversible.
+              Permanently deletes your authentication identity, profile details, user preferences, and all saved chats and messages. This action is immediate and irreversible.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleDeleteAccount} className="space-y-3 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={`grid grid-cols-1 ${hasPasswordIdentity ? 'sm:grid-cols-2' : ''} gap-3`}>
             <div>
-              <label htmlFor="dp-delete-reauth" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                {hasPasswordIdentity ? 'Current Password (Reauthentication)' : 'Confirm Registered Email'}
+              <label htmlFor="dp-delete-confirm-email" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Confirm Registered Email
               </label>
               <input
-                id="dp-delete-reauth"
-                type={hasPasswordIdentity ? 'password' : 'email'}
-                value={reauthSecret}
-                onChange={(e) => setReauthSecret(e.target.value)}
-                placeholder={hasPasswordIdentity ? 'Enter current password' : currentEmail}
+                id="dp-delete-confirm-email"
+                type="email"
+                required
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                placeholder="Enter your registered email"
                 autoComplete="off"
                 className="w-full bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500"
               />
             </div>
 
-            <div>
-              <label htmlFor="dp-delete-confirm" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Type <strong>DELETE</strong> to confirm
-              </label>
-              <input
-                id="dp-delete-confirm"
-                type="text"
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                placeholder="DELETE"
-                autoComplete="off"
-                className="w-full bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500"
-              />
-            </div>
+            {hasPasswordIdentity && (
+              <div>
+                <label htmlFor="dp-delete-reauth" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Current Password (Reauthentication)
+                </label>
+                <input
+                  id="dp-delete-reauth"
+                  type="password"
+                  required
+                  value={reauthPassword}
+                  onChange={(e) => setReauthPassword(e.target.value)}
+                  placeholder="Enter current password"
+                  autoComplete="off"
+                  className="w-full bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500"
+                />
+              </div>
+            )}
           </div>
 
           {deleteError && (

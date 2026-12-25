@@ -555,8 +555,19 @@ export class AccountService {
     params: { confirmation?: string; currentPassword?: string; confirmationEmail?: string }
   ): Promise<void> {
     const confirmation = typeof params.confirmation === 'string' ? params.confirmation.trim() : '';
-    if (confirmation !== 'DELETE') {
-      throw new AccountError('Explicit confirmation ("DELETE") is required.', 400);
+    const enteredEmail =
+      typeof params.confirmationEmail === 'string' ? params.confirmationEmail.trim().toLowerCase() : '';
+    const actualEmail = (authUser.email || '').trim().toLowerCase();
+
+    if (enteredEmail) {
+      if (!actualEmail || enteredEmail !== actualEmail) {
+        throw new AccountError(
+          'Unregistered email ID. This email does not match your registered account.',
+          400
+        );
+      }
+    } else if (confirmation !== 'DELETE') {
+      throw new AccountError('Registered email confirmation is required.', 400);
     }
 
     await this.verifyReauthentication(authUser, {
