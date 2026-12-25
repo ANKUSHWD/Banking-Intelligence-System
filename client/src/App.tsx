@@ -52,30 +52,49 @@ function normalizePathname(raw: string): string {
   return trimmed || '/';
 }
 
+const UUID_PATH_REGEX = /^\/cards\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+function resolveRouteState(rawPath: string): {
+  pathname: string;
+  tab: ActiveTab;
+  cardId: string | null;
+  isNotFound: boolean;
+} {
+  const pathname = normalizePathname(rawPath);
+  const cardMatch = pathname.match(UUID_PATH_REGEX);
+  if (cardMatch) {
+    return { pathname, tab: 'cards', cardId: cardMatch[1], isNotFound: false };
+  }
+  if (pathname in PATH_TO_TAB) {
+    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, isNotFound: false };
+  }
+  return { pathname, tab: 'chat', cardId: null, isNotFound: true };
+}
+
 function AuthenticatedApp() {
   const { user, loading, passwordRecoveryMode } = useAuth();
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
+  const initialRoute = resolveRouteState(
+    typeof window !== 'undefined' ? window.location.pathname : '/'
   );
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
-    const initialPath =
-      typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/';
-    return PATH_TO_TAB[initialPath] || 'chat';
-  });
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [pathname, setPathname] = useState<string>(initialRoute.pathname);
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(initialRoute.cardId);
   const [cardPageContext, setCardPageContext] = useState<PageContextInfo | null>(null);
   const [popupSignal, setPopupSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
   const [queuedPrompt, setQueuedPrompt] = useState<QueuedPrompt | null>(null);
   const [newChatOnReturnNonce, setNewChatOnReturnNonce] = useState(0);
 
-  const isNotFound = !(pathname in PATH_TO_TAB);
+  const isNotFound = resolveRouteState(pathname).isNotFound;
 
   useEffect(() => {
     const onPopState = () => {
-      const nextPath = normalizePathname(window.location.pathname);
-      setPathname(nextPath);
-      if (nextPath in PATH_TO_TAB) {
-        setActiveTab(PATH_TO_TAB[nextPath]);
+      const next = resolveRouteState(window.location.pathname);
+      setPathname(next.pathname);
+      setActiveTab(next.tab);
+      setSelectedCardId(next.cardId);
+      if (!next.cardId) {
+        setCardPageContext(null);
+        setPopupSignal(null);
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -152,6 +171,26 @@ function AuthenticatedApp() {
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const handleOpenCard = (cardId: string) => {
+    const nextPath = `/cards/${encodeURIComponent(cardId)}`;
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
+      window.history.pushState({ cardId }, '', nextPath);
+      setPathname(nextPath);
+    }
+    setPopupSignal(null);
+    setSelectedCardId(cardId);
+  };
+
+  const handleCloseCard = () => {
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== '/cards') {
+      window.history.pushState({}, '', '/cards');
+      setPathname('/cards');
+    }
+    setSelectedCardId(null);
+    setCardPageContext(null);
+    setPopupSignal(null);
   };
 
   // Returning directly to Banking Assistant from another tab starts a fresh chat,
@@ -270,25 +309,15 @@ function AuthenticatedApp() {
                 {selectedCardId ? (
                   <CardDetailPage
                     cardId={selectedCardId}
-                    onSelectCardId={(id) => {
-                      setPopupSignal(null);
-                      setSelectedCardId(id);
-                    }}
-                    onBack={() => {
-                      setSelectedCardId(null);
-                      setCardPageContext(null);
-                      setPopupSignal(null);
-                    }}
+                    onSelectCardId={handleOpenCard}
+                    onBack={handleCloseCard}
                     onAskCardAi={handleOpenFloatingAiForCard}
                     onContextUpdate={(ctx) => setCardPageContext(ctx)}
                   />
                 ) : (
                   <CardExplorer
                     onAskAboutCard={enqueuePromptToChat}
-                    onSelectCard={(cardId) => {
-                      setPopupSignal(null);
-                      setSelectedCardId(cardId);
-                    }}
+                    onSelectCard={handleOpenCard}
                   />
                 )}
               </div>

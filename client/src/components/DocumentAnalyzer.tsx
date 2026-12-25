@@ -29,6 +29,7 @@ export const DocumentAnalyzer: React.FC = () => {
 
   const [documents, setDocuments] = useState<IndexedDoc[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [docsError, setDocsError] = useState<string | null>(null);
   const [docPage, setDocPage] = useState(1);
   const DOCS_PER_PAGE = 12;
 
@@ -36,25 +37,30 @@ export const DocumentAnalyzer: React.FC = () => {
   const [selectedDocForChunks, setSelectedDocForChunks] = useState<IndexedDoc | null>(null);
   const [chunks, setChunks] = useState<any[]>([]);
   const [loadingChunks, setLoadingChunks] = useState(false);
+  const [chunksError, setChunksError] = useState<string | null>(null);
 
   // Hybrid Search Inspector State
   const [searchQuery, setSearchQuery] = useState('foreclosure charges floating rate loan');
   const [inspectingSearch, setInspectingSearch] = useState(false);
   const [searchInspectionResult, setSearchInspectionResult] = useState<any | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const fetchDocuments = async () => {
     setLoadingDocs(true);
+    setDocsError(null);
     try {
       const token = await getAccessToken();
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch('/api/documents', { headers });
-      if (res.ok) {
-        const data = await res.json();
-        setDocuments(data.documents || []);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || 'Could not load indexed banking documents.');
       }
-    } catch (err) {
-      console.warn('Could not load documents:', err);
+      const data = await res.json();
+      setDocuments(data.documents || []);
+    } catch (err: any) {
+      setDocsError(err?.message || 'Could not load indexed banking documents.');
     } finally {
       setLoadingDocs(false);
     }
@@ -76,18 +82,21 @@ export const DocumentAnalyzer: React.FC = () => {
   const handleInspectChunks = async (doc: IndexedDoc) => {
     setSelectedDocForChunks(doc);
     setLoadingChunks(true);
+    setChunksError(null);
     setChunks([]);
     try {
       const token = await getAccessToken();
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch(`/api/documents/${doc.id}/chunks?limit=50`, { headers });
-      if (res.ok) {
-        const data = await res.json();
-        setChunks(data.chunks || []);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || 'Failed to load chunk passages.');
       }
-    } catch (err) {
-      console.warn('Failed to load chunks:', err);
+      const data = await res.json();
+      setChunks(data.chunks || []);
+    } catch (err: any) {
+      setChunksError(err?.message || 'Failed to load chunk passages.');
     } finally {
       setLoadingChunks(false);
     }
@@ -97,6 +106,7 @@ export const DocumentAnalyzer: React.FC = () => {
     if (!confirm(`Are you sure you want to delete "${name}" and all its vector embeddings from pgvector?`)) {
       return;
     }
+    setDocsError(null);
     try {
       const token = await getAccessToken();
       const headers: Record<string, string> = {};
@@ -110,16 +120,21 @@ export const DocumentAnalyzer: React.FC = () => {
         fetchDocuments();
       } else {
         const data = await res.json().catch(() => ({}));
-        alert(data?.error || 'Failed to delete document.');
+        setDocsError(data?.error || 'Failed to delete document.');
       }
-    } catch (err) {
-      alert('Failed to delete document.');
+    } catch {
+      setDocsError('Failed to delete document. Please retry.');
     }
   };
 
   const handleRunSearchInspection = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchError('Please enter a banking query to inspect hybrid search.');
+      return;
+    }
+    setSearchError(null);
     setInspectingSearch(true);
     try {
       const token = await getAccessToken();
@@ -128,14 +143,15 @@ export const DocumentAnalyzer: React.FC = () => {
       const res = await fetch('/api/search/inspect', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ query: searchQuery.trim(), matchCount: 4 }),
+        body: JSON.stringify({ query: trimmed, matchCount: 4 }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSearchInspectionResult(data);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to inspect hybrid search.');
       }
-    } catch (err) {
-      console.warn('Search inspect failed:', err);
+      setSearchInspectionResult(data);
+    } catch (err: any) {
+      setSearchError(err?.message || 'Search inspection failed.');
     } finally {
       setInspectingSearch(false);
     }
@@ -143,14 +159,32 @@ export const DocumentAnalyzer: React.FC = () => {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
+    setIngestStatus(null);
+
     if (!file) {
-      alert('Please select a PDF file to upload.');
+      setErrorMsg('Please select a PDF file to upload.');
+      return;
+    }
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setErrorMsg('Only PDF files (.pdf) are supported for document ingestion.');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setErrorMsg('Selected PDF exceeds the 25MB maximum upload limit.');
+      return;
+    }
+    if (!bankName.trim() || !productName.trim()) {
+      setErrorMsg('Both Bank Name and Product / Circular Name are required.');
+      return;
+    }
+    if (effectiveDate && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+      setErrorMsg('Effective Date must be a valid YYYY-MM-DD date.');
       return;
     }
 
     setUploading(true);
-    setErrorMsg(null);
-    setIngestStatus(null);
 
     const formData = new FormData();
     formData.append('document', file);
@@ -288,8 +322,8 @@ export const DocumentAnalyzer: React.FC = () => {
             {/* Ingestion Submit Button */}
             <button
               type="submit"
-              disabled={uploading || !file}
-              className="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 text-white font-medium transition-all shadow-lg shadow-sky-500/20 flex items-center justify-center space-x-2 text-sm"
+              disabled={uploading}
+              className="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 text-white font-medium transition-all shadow-lg shadow-sky-500/20 flex items-center justify-center space-x-2 text-sm cursor-pointer"
             >
               {uploading ? (
                 <>
@@ -387,6 +421,22 @@ export const DocumentAnalyzer: React.FC = () => {
             <span>Refresh</span>
           </button>
         </div>
+
+        {docsError && (
+          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              {docsError}
+            </span>
+            <button
+              type="button"
+              onClick={fetchDocuments}
+              className="px-2.5 py-1 rounded-lg bg-red-100 dark:bg-red-500/20 font-semibold hover:bg-red-200 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {loadingDocs && documents.length === 0 ? (
           <div
@@ -511,20 +561,31 @@ export const DocumentAnalyzer: React.FC = () => {
         <form onSubmit={handleRunSearchInspection} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
+            maxLength={1000}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (searchError) setSearchError(null);
+            }}
             placeholder="Type query to test hybrid retrieval (e.g., 'annual fee waiver for Regalia Gold')..."
             className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500"
           />
           <button
             type="submit"
             disabled={inspectingSearch}
-            className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-amber-500/20"
+            className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all shadow-md shadow-amber-500/20"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>{inspectingSearch ? 'Searching...' : 'Inspect RRF'}</span>
           </button>
         </form>
+
+        {searchError && (
+          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{searchError}</span>
+          </div>
+        )}
 
         {searchInspectionResult && (
           <div className="space-y-3 pt-2">
@@ -534,7 +595,12 @@ export const DocumentAnalyzer: React.FC = () => {
               <span className="text-slate-600 dark:text-slate-400">Chunks Retrieved: <strong className="text-emerald-600 dark:text-emerald-400">{searchInspectionResult.resultsCount}</strong></span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {searchInspectionResult.results.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
+                No matching chunks found for this query. Try broader banking keywords or verify indexed documents above.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {searchInspectionResult.results.map((r: any, idx: number) => (
                 <div key={r.id || idx} className="p-3.5 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
@@ -555,7 +621,8 @@ export const DocumentAnalyzer: React.FC = () => {
                   </p>
                 </div>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -586,6 +653,11 @@ export const DocumentAnalyzer: React.FC = () => {
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
               {loadingChunks ? (
                 <div className="text-center py-12 text-slate-500 dark:text-slate-400">Loading chunk passages from Supabase pgvector...</div>
+              ) : chunksError ? (
+                <div className="p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{chunksError}</span>
+                </div>
               ) : chunks.length === 0 ? (
                 <div className="text-center py-12 text-slate-500 dark:text-slate-400">No chunks found for this document.</div>
               ) : (

@@ -226,12 +226,12 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
 
   return (
     <div
-      className={`fixed right-5 z-40 flex flex-col items-end ${
+      className={`fixed right-4 sm:right-5 z-40 flex flex-col items-end ${
         pageContext.view === 'chat' ? 'bottom-24' : 'bottom-5'
       }`}
     >
       {isOpen && (
-        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[78vh] bg-white border border-slate-200 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[78vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
           {/* Popup Header */}
           <div className="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
@@ -264,11 +264,11 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50">
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-slate-950">
             {messages.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600">
-                <div className="flex items-center gap-2 font-bold text-slate-900">
-                  <Bot className="w-4 h-4 text-blue-600" />
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                  <Bot className="w-4 h-4 text-blue-600 dark:text-sky-400" />
                   Context-Aware Banking Assistant
                 </div>
                 <p className="leading-relaxed">
@@ -298,8 +298,9 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                   ).map((q) => (
                     <button
                       key={q}
+                      type="button"
                       onClick={() => void sendQuestion(q)}
-                      className="text-left text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+                      className="text-left text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-sky-500/15 hover:bg-blue-100 dark:hover:bg-sky-500/25 text-blue-700 dark:text-sky-300 transition-colors cursor-pointer"
                     >
                       {q}
                     </button>
@@ -318,7 +319,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                     className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                       m.role === 'user'
                         ? 'bg-blue-600 text-white rounded-br-sm'
-                        : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-xs'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-sm shadow-xs'
                     }`}
                   >
                     {m.content ? (
@@ -388,7 +389,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
           </div>
 
           {/* Input + Required Disclaimer Footer */}
-          <div className="bg-white border-t border-slate-200 p-3 shrink-0 space-y-2">
+          <div className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-3 shrink-0 space-y-2">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -399,10 +400,11 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
               <input
                 ref={inputRef}
                 type="text"
+                maxLength={4000}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a follow-up about this page..."
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900"
               />
               <button
                 type="submit"

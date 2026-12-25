@@ -730,10 +730,16 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                 <label className="text-slate-700 dark:text-slate-300 font-medium">Total Reward Points Accumulated</label>
                 <input
                   type="number"
-                  min="100"
-                  step="500"
+                  min={100}
+                  max={10000000}
+                  step={500}
                   value={rewardPointsInput}
-                  onChange={(e) => setRewardPointsInput(Math.max(0, Number(e.target.value)))}
+                  onChange={(e) => {
+                    const parsed = Number(e.target.value);
+                    setRewardPointsInput(
+                      Number.isFinite(parsed) ? Math.min(10_000_000, Math.max(0, Math.trunc(parsed))) : 0
+                    );
+                  }}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-sky-500"
                 />
               </div>

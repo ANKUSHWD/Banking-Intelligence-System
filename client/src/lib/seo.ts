@@ -59,7 +59,7 @@ export function getRouteSeoMeta(params: {
       title: `${cardTitle} — Fees, Rewards & MITC | BankIQ`,
       description,
       robots: 'index, follow',
-      canonicalPath: '/cards',
+      canonicalPath: `/cards/${encodeURIComponent(selectedCardId)}`,
       jsonLd: cardPageContext?.productName
         ? {
             '@context': 'https://schema.org',
@@ -67,7 +67,7 @@ export function getRouteSeoMeta(params: {
             name: cardTitle,
             category: cardPageContext.cardType || 'PaymentCard',
             description,
-            url: `${origin}/cards`,
+            url: `${origin}/cards/${encodeURIComponent(selectedCardId)}`,
             provider: cardPageContext.bankName
               ? { '@type': 'BankOrCreditUnion', name: cardPageContext.bankName }
               : undefined,

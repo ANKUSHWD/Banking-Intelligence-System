@@ -509,8 +509,8 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-full pb-24 transition-colors duration-150">
-      {/* Top sticky breadcrumb & section jump strip */}
-      <div className="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5">
+      {/* Top sticky breadcrumb & section jump strip docked cleanly below Navbar */}
+      <div className="sticky top-[106px] lg:top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={onBack}
@@ -1155,9 +1155,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm">
                 {profile.documentLibrary.map((doc, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">{doc.category}</td>
+                    <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">{doc.category.replace(/&amp;/gi, '&')}</td>
                     <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
-                      {doc.title}
+                      {doc.title.replace(/&amp;/gi, '&')}
                       {doc.totalPages ? (
                         <span className="ml-2 text-[11px] text-slate-400 dark:text-slate-500">({doc.totalPages} pages)</span>
                       ) : null}
