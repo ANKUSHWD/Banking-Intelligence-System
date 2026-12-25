@@ -12,7 +12,7 @@ export const VALID_RESPONSE_LANGUAGES = new Set<ResponseLanguagePreference>([
   'Hinglish',
 ]);
 
-export const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
+export const MAX_AVATAR_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const AVATAR_MIME_TO_EXT: Record<string, string> = {
   'image/png': 'png',
@@ -287,7 +287,7 @@ export class AccountService {
       throw new AccountError('Please select a valid image file.');
     }
     if (file.buffer.length > MAX_AVATAR_BYTES) {
-      throw new AccountError('Avatar image must be 2 MB or smaller.');
+      throw new AccountError('Avatar image must be 1 MB or smaller.');
     }
 
     let securityCheck: { safeFileName: string; verifiedImageMime?: string };

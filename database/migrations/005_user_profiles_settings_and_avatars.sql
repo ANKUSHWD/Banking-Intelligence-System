@@ -148,13 +148,13 @@ SELECT u.id, NOW(), NOW()
 FROM auth.users u
 ON CONFLICT (user_id) DO NOTHING;
 
--- 6. Supabase Storage bucket & RLS policies for user avatar images (2 MB max, PNG/JPEG/WEBP)
+-- 6. Supabase Storage bucket & RLS policies for user avatar images (1 MB max, PNG/JPEG/WEBP)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
     'avatars',
     'avatars',
     TRUE,
-    2097152,
+    1048576,
     ARRAY['image/png', 'image/jpeg', 'image/webp']
 )
 ON CONFLICT (id) DO UPDATE SET

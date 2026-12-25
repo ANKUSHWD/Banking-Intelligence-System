@@ -99,7 +99,7 @@ const upload = multer({
 });
 const avatarUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_AVATAR_BYTES }, // 2MB limit for profile pictures
+  limits: { fileSize: MAX_AVATAR_BYTES }, // 1MB limit for profile pictures
 });
 
 // Prevent browser/proxy/CDN caching on authenticated user & document endpoints
@@ -1424,7 +1424,7 @@ router.post('/account/avatar', requireAuth, sensitiveWriteLimiter, (req: Authent
   avatarUpload.single('avatar')(req, res, async (uploadErr: any) => {
     if (uploadErr) {
       const msg = uploadErr?.code === 'LIMIT_FILE_SIZE'
-        ? 'Avatar image must be 2 MB or smaller.'
+        ? 'Avatar image must be 1 MB or smaller.'
         : uploadErr?.message || 'Avatar upload failed.';
       res.status(400).json({ error: msg });
       return;

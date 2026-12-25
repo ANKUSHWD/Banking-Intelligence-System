@@ -154,6 +154,16 @@ async function runTests() {
     });
     assert.strictEqual(spoofAvatarRes.status, 400, 'Polyglot/spoofed PNG must be rejected');
 
+    const oversizedBuffer = Buffer.concat([VALID_PNG_BYTES, Buffer.alloc(1024 * 1024 + 64)]);
+    const bigForm = new FormData();
+    bigForm.append('avatar', new Blob([oversizedBuffer], { type: 'image/png' }), 'too-big.png');
+    const bigAvatarRes = await fetch(`${baseUrl}/account/avatar`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
+      body: bigForm,
+    });
+    assert.strictEqual(bigAvatarRes.status, 400, 'Avatars larger than 1 MB must be rejected');
+
     const uploadPng = async () => {
       const form = new FormData();
       form.append('avatar', new Blob([VALID_PNG_BYTES], { type: 'image/png' }), 'avatar.png');

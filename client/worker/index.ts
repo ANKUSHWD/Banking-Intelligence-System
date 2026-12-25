@@ -1618,7 +1618,7 @@ api.post('/account/avatar', async (c) => {
       return c.json({ error: 'Please choose an image file (PNG, JPEG, or WebP).' }, 400);
     }
     if (uploaded.size > MAX_AVATAR_BYTES) {
-      return c.json({ error: 'Avatar image must be 2 MB or smaller.' }, 400);
+      return c.json({ error: 'Avatar image must be 1 MB or smaller.' }, 400);
     }
     const buffer = Buffer.from(await uploaded.arrayBuffer());
     const profile = await AccountService.uploadAvatar(c.get('userSupabase')!, c.get('authUser')!, {
