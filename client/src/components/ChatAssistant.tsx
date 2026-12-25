@@ -1439,7 +1439,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
           /* Active Conversation Architecture */
           <>
             <div className="relative flex-1 min-h-0 flex flex-col">
-              <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 pb-16 sm:pb-4">
+              <div aria-live="polite" aria-label="Conversation messages" className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 pb-16 sm:pb-4">
                 <div className="max-w-3xl mx-auto space-y-5">
                   {loadingChatId === activeSession?.id && (
                     <div className="py-12 flex items-center justify-center space-x-2 text-xs text-slate-500 dark:text-slate-400">

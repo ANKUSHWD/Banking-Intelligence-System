@@ -6,6 +6,16 @@
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+/* Consistent keyboard focus indicator for WCAG AA navigation without mouse clutter */
+:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #38bdf8;
+}
+
 code, pre {
   font-family: 'JetBrains Mono', monospace;
 }

@@ -1211,11 +1211,16 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
       {/* Modal: Benefit Conditions (Section 2) */}
       {conditionModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="condition-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 id="condition-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
                   {conditionModal.benefitTitle} — Verified Conditions
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1287,11 +1292,16 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
       {/* Modal: In-App PDF / Document Passages Reader (Section 10) */}
       {docModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="doc-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 id="doc-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
                   {docModal.data?.title || 'Ingested Official Document'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">

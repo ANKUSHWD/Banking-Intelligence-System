@@ -276,6 +276,12 @@ function AuthenticatedApp() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white transition-colors duration-150">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-sky-600 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <Navbar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -294,7 +300,7 @@ function AuthenticatedApp() {
         </div>
       )}
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <ErrorBoundary>
         {isNotFound ? (
           <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center">

@@ -278,11 +278,12 @@ export const DocumentAnalyzer: React.FC = () => {
             {/* Metadata Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-slate-700 dark:text-slate-400 font-medium block mb-1">Bank Name</label>
+                <label htmlFor="doc-bank-name" className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Bank Name</label>
                 <select
+                  id="doc-bank-name"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:border-sky-500"
                 >
                   <option value="HDFC Bank">HDFC Bank</option>
                   <option value="State Bank of India">State Bank of India (SBI)</option>
@@ -293,23 +294,25 @@ export const DocumentAnalyzer: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-slate-700 dark:text-slate-400 font-medium block mb-1">Product / Circular Name</label>
+                <label htmlFor="doc-product-name" className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Product / Circular Name</label>
                 <input
+                  id="doc-product-name"
                   type="text"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="e.g. Regalia Gold Credit Card"
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:border-sky-500"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-slate-700 dark:text-slate-400 font-medium block mb-1">Document Type</label>
+                <label htmlFor="doc-type" className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Document Type</label>
                 <select
+                  id="doc-type"
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:border-sky-500"
                 >
                   <option value="mitc">Most Important Terms & Conditions (MITC)</option>
                   <option value="fee_schedule">Schedule of Charges & Tariff</option>
@@ -320,12 +323,13 @@ export const DocumentAnalyzer: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-slate-700 dark:text-slate-400 font-medium block mb-1">Effective Date</label>
+                <label htmlFor="doc-effective-date" className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Effective Date</label>
                 <input
+                  id="doc-effective-date"
                   type="date"
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 focus:border-sky-500"
                 />
               </div>
             </div>
@@ -352,7 +356,7 @@ export const DocumentAnalyzer: React.FC = () => {
 
           {/* Success Banner */}
           {ingestStatus && (
-            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs space-y-2">
+            <div role="status" aria-live="polite" className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs space-y-2">
               <div className="flex items-center space-x-1.5 font-semibold">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{ingestStatus.message}</span>
@@ -367,7 +371,7 @@ export const DocumentAnalyzer: React.FC = () => {
 
           {/* Error Banner */}
           {errorMsg && (
-            <div className="p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center space-x-2">
+            <div role="alert" className="p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -578,8 +582,9 @@ export const DocumentAnalyzer: React.FC = () => {
               setSearchQuery(e.target.value);
               if (searchError) setSearchError(null);
             }}
+            aria-label="Search query for hybrid retrieval inspection"
             placeholder="Type query to test hybrid retrieval (e.g., 'annual fee waiver for Regalia Gold')..."
-            className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500"
+            className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:border-sky-500"
           />
           <button
             type="submit"
@@ -640,11 +645,16 @@ export const DocumentAnalyzer: React.FC = () => {
 
       {/* Chunk Passages Inspection Modal */}
       {selectedDocForChunks && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="chunks-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                <h2 id="chunks-modal-title" className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                   <Database className="w-5 h-5 text-sky-500 dark:text-sky-400" />
                   <span>Document Chunks & Embeddings Inspection</span>
                 </h2>

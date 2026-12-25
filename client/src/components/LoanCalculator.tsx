@@ -220,10 +220,11 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {/* Loan Amount */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 dark:text-slate-400">Loan Principal</span>
+              <label htmlFor="loan-amount-slider" className="text-slate-600 dark:text-slate-400">Loan Principal</label>
               <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">₹{loanAmount.toLocaleString('en-IN')}</span>
             </div>
             <input
+              id="loan-amount-slider"
               type="range"
               min="50000"
               max="20000000"
@@ -243,10 +244,11 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {/* Interest Rate */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 dark:text-slate-400">Annual Interest Rate</span>
+              <label htmlFor="interest-rate-slider" className="text-slate-600 dark:text-slate-400">Annual Interest Rate</label>
               <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">{interestRate}% p.a.</span>
             </div>
             <input
+              id="interest-rate-slider"
               type="range"
               min="6.5"
               max="24.0"
@@ -266,10 +268,11 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {/* Tenure */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 dark:text-slate-400">Loan Tenure</span>
+              <label htmlFor="tenure-years-slider" className="text-slate-600 dark:text-slate-400">Loan Tenure</label>
               <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">{tenureYears} Years ({tenureYears * 12} Months)</span>
             </div>
             <input
+              id="tenure-years-slider"
               type="range"
               min="1"
               max="30"
@@ -326,10 +329,11 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {structureType === 'step_up' && (
             <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-indigo-400 dark:text-indigo-300 font-medium">Annual Step-Up Escalation Rate</span>
-                <span className="font-bold text-indigo-600 dark:text-indigo-400">{stepUpPercentage}% / year</span>
+                <label htmlFor="stepup-rate-slider" className="text-indigo-700 dark:text-indigo-300 font-medium">Annual Step-Up Escalation Rate</label>
+                <span className="font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">{stepUpPercentage}% / year</span>
               </div>
               <input
+                id="stepup-rate-slider"
                 type="range"
                 min="3"
                 max="15"
@@ -347,10 +351,11 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {structureType === 'balloon' && (
             <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-amber-500 dark:text-amber-300 font-medium">Final Month Balloon Payment</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">{balloonPercentage}% of Principal (₹{balloonAmount.toLocaleString('en-IN')})</span>
+                <label htmlFor="balloon-pct-slider" className="text-amber-800 dark:text-amber-300 font-medium">Final Month Balloon Payment</label>
+                <span className="font-bold text-amber-800 dark:text-amber-400 tabular-nums">{balloonPercentage}% of Principal (₹{balloonAmount.toLocaleString('en-IN')})</span>
               </div>
               <input
+                id="balloon-pct-slider"
                 type="range"
                 min="10"
                 max="35"

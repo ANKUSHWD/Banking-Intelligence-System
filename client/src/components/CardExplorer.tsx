@@ -360,13 +360,14 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-3 shadow-sm">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-[240px] relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search credit or debit cards by name, bank, or benefit"
               placeholder="Search credit or debit card name, bank, or benefits..."
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:border-sky-500"
             />
           </div>
 
@@ -427,7 +428,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-slate-400 mr-1">Categories:</span>
+            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mr-1">Categories:</span>
             {CATEGORY_SECTIONS.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -584,8 +585,18 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                         {isDebit ? 'Debit Card' : 'Credit Card'}
                       </span>
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                      {card.name}
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+                      {onSelectCard && hasProfileId ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectCard(card.id)}
+                          className="text-left hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer rounded-md"
+                        >
+                          {card.name}
+                        </button>
+                      ) : (
+                        card.name
+                      )}
                     </h3>
                   </div>
                   <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex-shrink-0">
@@ -712,17 +723,23 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
 
       {/* Reward Points Valuation Calculator Modal */}
       {showRewardModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reward-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                <Coins className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+              <h2 id="reward-modal-title" className="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                <Coins className="w-5 h-5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
                 <span>Reward Point Value Calculator</span>
               </h2>
               <button
+                type="button"
                 onClick={() => setShowRewardModal(false)}
                 aria-label="Close modal"
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 ✕
               </button>
@@ -730,8 +747,11 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
 
             <div className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <label className="text-slate-700 dark:text-slate-300 font-medium">Total Reward Points Accumulated</label>
+                <label htmlFor="reward-points-input" className="text-slate-700 dark:text-slate-300 font-medium block">
+                  Total Reward Points Accumulated
+                </label>
                 <input
+                  id="reward-points-input"
                   type="number"
                   min={100}
                   max={10000000}
@@ -743,7 +763,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                       Number.isFinite(parsed) ? Math.min(10_000_000, Math.max(0, Math.trunc(parsed))) : 0
                     );
                   }}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-900 dark:text-white font-mono text-sm focus:border-sky-500"
                 />
               </div>
 
