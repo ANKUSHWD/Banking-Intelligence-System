@@ -1,0 +1,3957 @@
+{
+ "version": 3,
+ "root": "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ",
+ "files": {
+  "client/.cloudflare/output/v1/workers/default/bundle/index.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225681457504300,
+    1168208
+   ],
+   "content_sha256": null,
+   "line_count": null,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/types/index.d.ts": {
+   "symbols": [
+    "CompileError",
+    "RuntimeError",
+    "Global",
+    "Instance",
+    "Memory",
+    "Table",
+    "__Config",
+    "__WorkerConfig",
+    "__Env",
+    "GlobalProps",
+    "Env",
+    "WorkerGlobalScopeEventMap",
+    "Console",
+    "BufferSource",
+    "TypedArray",
+    "ValueType",
+    "GlobalDescriptor",
+    "ImportValue",
+    "ModuleImports",
+    "Imports",
+    "ExportValue",
+    "Exports",
+    "MemoryDescriptor",
+    "ImportExportKind",
+    "ModuleExportDescriptor",
+    "ModuleImportDescriptor",
+    "TableKind",
+    "TableDescriptor",
+    "instantiate",
+    "validate",
+    "ServiceWorkerGlobalScope",
+    "TestController",
+    "ExecutionContext",
+    "ExportedHandlerFetchHandler",
+    "ExportedHandlerConnectHandler",
+    "ExportedHandlerTailHandler",
+    "ExportedHandlerTraceHandler",
+    "ExportedHandlerTailStreamHandler",
+    "ExportedHandlerScheduledHandler",
+    "ExportedHandlerQueueHandler",
+    "ExportedHandlerTestHandler",
+    "ExportedHandler",
+    "AlarmInvocationInfo",
+    "Cloudflare",
+    "CachePurgeError",
+    "CachePurgeResult",
+    "CachePurgeOptions",
+    "CacheContext",
+    "CloudflareAccessContext",
+    "DurableObject",
+    "DurableObjectStub",
+    "DurableObjectId",
+    "DurableObjectJurisdiction",
+    "DurableObjectNamespaceNewUniqueIdOptions",
+    "DurableObjectLocationHint",
+    "DurableObjectRoutingMode",
+    "DurableObjectNamespaceGetDurableObjectOptions",
+    "DurableObjectClass",
+    "DurableObjectRetryOptions",
+    "DurableObjectState",
+    "DurableObjectTransaction",
+    "DurableObjectStorage",
+    "DurableObjectAbortOptions",
+    "DurableObjectListOptions",
+    "DurableObjectGetOptions",
+    "DurableObjectGetAlarmOptions",
+    "DurableObjectPutOptions",
+    "DurableObjectSetAlarmOptions",
+    "DurableObjectFacets",
+    "FacetStartupOptions",
+    "EventInit",
+    "EventListener",
+    "EventListenerObject",
+    "EventListenerOrEventListenerObject",
+    "EventTargetEventListenerOptions",
+    "EventTargetAddEventListenerOptions",
+    "EventTargetHandlerObject",
+    "Scheduler",
+    "SchedulerWaitOptions",
+    "BlobOptions",
+    "FileOptions",
+    "CacheQueryOptions",
+    "CryptoKeyPair",
+    "JsonWebKey",
+    "RsaOtherPrimesInfo",
+    "SubtleCryptoDeriveKeyAlgorithm",
+    "SubtleCryptoEncryptAlgorithm",
+    "SubtleCryptoGenerateKeyAlgorithm",
+    "SubtleCryptoHashAlgorithm",
+    "SubtleCryptoImportKeyAlgorithm",
+    "SubtleCryptoSignAlgorithm",
+    "CryptoKeyKeyAlgorithm",
+    "CryptoKeyAesKeyAlgorithm",
+    "CryptoKeyHmacKeyAlgorithm",
+    "CryptoKeyRsaKeyAlgorithm",
+    "CryptoKeyEllipticKeyAlgorithm",
+    "CryptoKeyArbitraryKeyAlgorithm",
+    "DigestStreamOptions",
+    "TextDecoderConstructorOptions",
+    "TextDecoderDecodeOptions",
+    "CustomEventCustomEventInit",
+    "ErrorEventErrorEventInit",
+    "MessageEventInit",
+    "CloseEventInit",
+    "ContentOptions",
+    "HTMLRewriterElementContentHandlers",
+    "HTMLRewriterDocumentContentHandlers",
+    "Doctype",
+    "Element",
+    "EndTag",
+    "Comment",
+    "Text",
+    "DocumentEnd",
+    "HeadersInit",
+    "BodyInit",
+    "Response",
+    "ResponseInit",
+    "RequestInfo",
+    "Request",
+    "RequestInit",
+    "Service",
+    "Fetcher",
+    "KVNamespaceListKey",
+    "KVNamespaceListResult",
+    "KVNamespace",
+    "KVNamespaceListOptions",
+    "KVNamespaceGetOptions",
+    "KVNamespacePutOptions",
+    "KVNamespaceGetWithMetadataResult",
+    "QueueContentType",
+    "Queue",
+    "QueueSendMetrics",
+    "QueueSendMetadata",
+    "QueueSendResponse",
+    "QueueSendBatchMetrics",
+    "QueueSendBatchMetadata",
+    "QueueSendBatchResponse",
+    "QueueSendOptions",
+    "QueueSendBatchOptions",
+    "MessageSendRequest",
+    "QueueMetrics",
+    "MessageBatchMetrics",
+    "MessageBatchMetadata",
+    "QueueRetryOptions",
+    "Message",
+    "QueueEvent",
+    "MessageBatch",
+    "R2Error",
+    "R2ListOptions",
+    "R2Bucket",
+    "R2MultipartUpload",
+    "R2UploadedPart",
+    "R2ObjectBody",
+    "R2Range",
+    "R2Conditional",
+    "R2GetOptions",
+    "R2PutOptions",
+    "R2MultipartOptions",
+    "R2Checksums",
+    "R2StringChecksums",
+    "R2HTTPMetadata",
+    "R2Objects",
+    "R2UploadPartOptions",
+    "ScheduledController",
+    "QueuingStrategy",
+    "UnderlyingSink",
+    "UnderlyingByteSource",
+    "UnderlyingSource",
+    "Transformer",
+    "StreamPipeOptions",
+    "ReadableStreamReadResult",
+    "ReadableStream",
+    "ReadableStreamBYOBReaderReadableStreamBYOBReaderReadOptions",
+    "ReadableStreamGetReaderOptions",
+    "ReadableWritablePair",
+    "IdentityTransformStreamQueuingStrategy",
+    "ReadableStreamValuesOptions",
+    "TextDecoderStreamTextDecoderStreamInit",
+    "QueuingStrategyInit",
+    "TracePreviewInfo",
+    "ScriptVersion",
+    "TraceItem",
+    "TraceItemAlarmEventInfo",
+    "TraceItemConnectEventInfo",
+    "TraceItemCustomEventInfo",
+    "TraceItemScheduledEventInfo",
+    "TraceItemQueueEventInfo",
+    "TraceItemEmailEventInfo",
+    "TraceItemTailEventInfo",
+    "TraceItemTailEventInfoTailItem",
+    "TraceItemFetchEventInfo",
+    "TraceItemFetchEventInfoRequest",
+    "TraceItemFetchEventInfoResponse",
+    "TraceItemJsRpcEventInfo",
+    "TraceItemOnHibernateEventInfo",
+    "TraceItemHibernatableWebSocketEventInfo",
+    "TraceItemHibernatableWebSocketEventInfoMessage",
+    "TraceItemHibernatableWebSocketEventInfoClose",
+    "TraceItemHibernatableWebSocketEventInfoError",
+    "TraceLog"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798060020125774800,
+    679452
+   ],
+   "content_sha256": "e61e883169631bb834e95afdb60073808e2ad963fb5ff9ee17f46c3254f3c3a0",
+   "line_count": 17641,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-BPqTBwGs.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-CE3vzmfu.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-BrKZMpvh.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js",
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/LegalPage.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/http.ts",
+    "client/src/lib/seo.ts",
+    "client/tests/lib.test.ts",
+    "client/worker/index.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "server/scripts/ingest_pymupdf.py",
+    "server/src/config/runtime-env.ts",
+    "server/src/config/supabase.ts",
+    "server/src/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/middleware/rate-limit.middleware.ts",
+    "server/src/middleware/security-waf.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/ingest-full-pdf-verbatims.ts",
+    "server/src/scripts/ingest-private-debit-docs.ts",
+    "server/src/scripts/ingest-public-debit-docs.ts",
+    "server/src/scripts/test-auth-multitenant.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/scripts/test-database-audit.ts",
+    "server/src/scripts/test-db-connection.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/services/cache.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/ingestion.service.ts",
+    "server/src/services/password-reset.service.ts"
+   ],
+   "tested_by": [
+    "client/tests/lib.test.ts"
+   ],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/cloudflare.config.ts": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798202354945115900,
+    847
+   ],
+   "content_sha256": "406ebb79028d89752ecd466feee0e0de985cf61bc16933429f7c9810221cc1c3",
+   "line_count": 28,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "package.json",
+    "server/src/config/runtime-env.ts",
+    "server/src/index.ts",
+    ".gitignore",
+    "client/index.html",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/public/_headers",
+    "client/public/og-image.png"
+   ]
+  },
+  "client/postcss.config.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795888581894269100,
+    80
+   ],
+   "content_sha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
+   "line_count": 6,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "client/public/theme-init.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798064048271658800,
+    298
+   ],
+   "content_sha256": "5a42dd072fd53b832d3f83b26ba047f1610fc16e38d8bfa746da327bb8b3d7fd",
+   "line_count": 11,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/public/_headers",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "client/worker/index.ts"
+   ]
+  },
+  "client/src/App.tsx": {
+   "symbols": [
+    "normalizePathname",
+    "resolveRouteState",
+    "AuthenticatedApp",
+    "App"
+   ],
+   "imports": [
+    "type"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798203096363498100,
+    19569
+   ],
+   "content_sha256": "40b1cd645739bb160f3150d9cc910b75042a946808e24f985b4f17491af6d213",
+   "line_count": 483,
+   "imported_by": [
+    "client/src/main.tsx"
+   ],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/main.tsx",
+    "server/src/scripts/sync-credit-cards.ts",
+    "server/src/services/card-intelligence.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/index.css",
+    "client/src/lib/seo.ts"
+   ]
+  },
+  "client/src/components/AuthPages.tsx": {
+   "symbols": [
+    "AuthViewMode",
+    "AuthPagesProps",
+    "isValidEmail"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798203062751475400,
+    31228
+   ],
+   "content_sha256": "347324c67b9bd649e18fe316941ebb52ceaf2ce278d826b872139e1c89f09a37",
+   "line_count": 722,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/routes/api.routes.ts",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/lib/supabase.ts",
+    "client/worker/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/scripts/test-backend-audit.ts"
+   ]
+  },
+  "client/src/components/CardDetailPage.tsx": {
+   "symbols": [
+    "PageContextInfo",
+    "CardRecord",
+    "BenefitItem360",
+    "FeeItem360",
+    "MitcClause360",
+    "DocumentLibraryEntry360",
+    "CardProfile360Payload",
+    "BenefitConditionResult",
+    "DocumentReaderState",
+    "CardDetailPageProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201580165505200,
+    65758
+   ],
+   "content_sha256": "e2027b091d660a60a2376a2d40c5138e2d1566e16a78a4ec0faad6c6de5083e5",
+   "line_count": 1370,
+   "imported_by": [],
+   "callers": [
+    "client/src/App.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/lib/seo.ts",
+    "server/src/services/card-intelligence.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/App.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/index.ts",
+    "client/index.html",
+    "client/public/_headers"
+   ]
+  },
+  "client/src/components/CardExplorer.tsx": {
+   "symbols": [
+    "CardCategory",
+    "BankSector",
+    "CardTypeFilter",
+    "CardData",
+    "detectBankSector",
+    "mapCardCategory",
+    "CardExplorerProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201579734572900,
+    38267
+   ],
+   "content_sha256": "a781d3809234503c28736393a2dcf551b4f4712daaed842fff027f99b2e349c9",
+   "line_count": 833,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/index.css",
+    "server/src/index.ts",
+    "client/index.html"
+   ]
+  },
+  "client/src/components/ChatAssistant.tsx": {
+   "symbols": [
+    "Citation",
+    "QueryAnalysis",
+    "getHostname",
+    "getOfficialSources",
+    "UploadedAttachment",
+    "Message",
+    "ChatSession",
+    "QueuedPrompt",
+    "ChatAssistantProps",
+    "nowTimeLabel",
+    "formatDbTimestamp",
+    "createEmptySession",
+    "deriveChatTitle",
+    "DateGroupLabel",
+    "getDateGroupLabel"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225427133001900,
+    74917
+   ],
+   "content_sha256": "4e3f34a0b9a64c828058fd1f3f1a641302a0c0a72b0aea2b40f5ab2bc229d255",
+   "line_count": 1756,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/types/index.d.ts",
+    "client/src/App.tsx",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/services/chat-history.service.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/worker/index.ts",
+    "server/src/index.ts"
+   ]
+  },
+  "client/src/components/DocumentAnalyzer.tsx": {
+   "symbols": [
+    "IndexedDoc"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201580485838900,
+    36778
+   ],
+   "content_sha256": "ff25f2037e77ccf368b36b2c0b36a05c016c9f76cfcb889c716e160328d2d73b",
+   "line_count": 722,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/App.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/index.ts",
+    "client/index.html",
+    "client/public/_headers"
+   ]
+  },
+  "client/src/components/ErrorBoundary.tsx": {
+   "symbols": [
+    "ErrorBoundaryState",
+    "ErrorBoundary"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798200778812206100,
+    2391
+   ],
+   "content_sha256": "7af9653f464f1a8201f55953c8d1a15dcd5dedbbc79c4df52f90b2e822b828d7",
+   "line_count": 61,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/src/App.tsx"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/cloudflare.config.ts",
+    "client/index.html",
+    "client/public/_headers",
+    "client/public/og-image.png",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx"
+   ]
+  },
+  "client/src/components/FloatingAskBankIQ.tsx": {
+   "symbols": [
+    "PopupCitation",
+    "PopupMessage",
+    "FloatingAskBankIQProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201580850266200,
+    18542
+   ],
+   "content_sha256": "9cce370fe8ced3bb489ff155db0a2fdf357e512450ccc94686222e96c7a0a911",
+   "line_count": 478,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/index.css",
+    "server/src/index.ts",
+    "client/index.html"
+   ]
+  },
+  "client/src/components/LegalPage.tsx": {
+   "symbols": [
+    "LegalSection",
+    "LegalPageProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798203461972991800,
+    16208
+   ],
+   "content_sha256": "08cb4b473f3e940b79a0706e21c8264470a2576c9b00426a50902a501f2b2cb2",
+   "line_count": 272,
+   "imported_by": [],
+   "callers": [
+    "client/src/App.tsx"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/public/sitemap.xml",
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/seo.ts",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/utils/sitemap.ts"
+   ]
+  },
+  "client/src/components/LoanCalculator.tsx": {
+   "symbols": [
+    "AmortizationRow",
+    "YearlySchedule",
+    "RepaymentFrequency",
+    "LoanCalculatorProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201591695538600,
+    30836
+   ],
+   "content_sha256": "2171daa5242487dbd755aa7ecc4d8f109f1a08dd58dc0493db05f3de3acb7ddd",
+   "line_count": 572,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/utils/financial-math.ts",
+    "server/src/utils/indian-number-parser.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/index.css",
+    "server/src/index.ts",
+    "client/index.html"
+   ]
+  },
+  "client/src/components/Navbar.tsx": {
+   "symbols": [
+    "ActiveTab",
+    "NavbarProps"
+   ],
+   "imports": [
+    "React"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798201552231573600,
+    7953
+   ],
+   "content_sha256": "e31805531f8264b0b37f55d36c047482b2b18619ce82be9171dcaac6284d0da2",
+   "line_count": 166,
+   "imported_by": [],
+   "callers": [
+    "client/src/App.tsx",
+    "client/src/lib/seo.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/index.css",
+    ".gitignore"
+   ]
+  },
+  "client/src/contexts/AuthContext.tsx": {
+   "symbols": [
+    "AuthContextValue",
+    "useAuth"
+   ],
+   "imports": [
+    "React",
+    "type"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225426260321800,
+    14734
+   ],
+   "content_sha256": "1eb3eb6785e231d6831d1d7d17fc6e4bcf0ea7512cc5f76487412c37996cc97c",
+   "line_count": 402,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LegalPage.tsx"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "server/src/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ]
+  },
+  "client/src/lib/http.ts": {
+   "symbols": [
+    "getDeviceId",
+    "installApiDeviceHeader",
+    "dispatchSessionExpired",
+    "isNetworkError",
+    "formatApiError"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225456741058700,
+    3190
+   ],
+   "content_sha256": "d202b8780402f1cadc03afc58382ab8bd79c3ac32f620b4f51b4c5b2f5376303",
+   "line_count": 87,
+   "imported_by": [
+    "server/src/scripts/test-auth-multitenant.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/scripts/test-phase4-api.ts",
+    "server/src/scripts/test-phase6-e2e.ts"
+   ],
+   "callers": [
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LegalPage.tsx",
+    "client/src/main.tsx",
+    "client/tests/lib.test.ts",
+    "server/src/scripts/test-auth-multitenant.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/scripts/test-phase4-api.ts",
+    "server/src/scripts/test-phase6-e2e.ts"
+   ],
+   "tested_by": [
+    "client/tests/lib.test.ts"
+   ],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/cloudflare.config.ts",
+    "client/index.html",
+    "client/public/_headers",
+    "client/public/og-image.png",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/ErrorBoundary.tsx"
+   ]
+  },
+  "client/src/lib/seo.ts": {
+   "symbols": [
+    "RouteSeoMeta",
+    "getRouteSeoMeta"
+   ],
+   "imports": [
+    "type"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798203062105647300,
+    4669
+   ],
+   "content_sha256": "7ea42642ecabfe4ea617c05582753d45664c60d9d1e044bc8e332e1916364509",
+   "line_count": 144,
+   "imported_by": [],
+   "callers": [
+    "client/src/App.tsx",
+    "client/tests/lib.test.ts"
+   ],
+   "tested_by": [
+    "client/tests/lib.test.ts"
+   ],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/public/sitemap.xml",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/routes/api.routes.ts"
+   ]
+  },
+  "client/src/lib/supabase.ts": {
+   "symbols": [
+    "getRememberSession",
+    "clearAllAuthStorage",
+    "setRememberSession",
+    "readCachedAuthConfig",
+    "isGoogleOAuthEnabled",
+    "isGithubOAuthEnabled"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798110649468650000,
+    5876
+   ],
+   "content_sha256": "d309014340619b337e72bedd69ac0a822a398bbffcb144348ed3e188094a6592",
+   "line_count": 191,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/LegalPage.tsx",
+    "client/src/contexts/AuthContext.tsx"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "client/src/components/AuthPages.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/index.html",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx"
+   ]
+  },
+  "client/src/lib/url.ts": {
+   "symbols": [
+    "safeHttpUrl"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1796575903346722600,
+    419
+   ],
+   "content_sha256": "5cd8e6eab3cec1a30196cc9667b20786b4583d2164831a8ebf29382cd1090561",
+   "line_count": 12,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/tests/lib.test.ts"
+   ],
+   "tested_by": [
+    "client/tests/lib.test.ts"
+   ],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "client/src/main.tsx": {
+   "symbols": [],
+   "imports": [
+    "React",
+    "ReactDOM",
+    "App"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225425438008500,
+    322
+   ],
+   "content_sha256": "810cd886966baa42c732a42e6d80cfd9b488908620731927530e7bd1ff0d91a6",
+   "line_count": 13,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "client/tailwind.config.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795954686798248800,
+    470
+   ],
+   "content_sha256": "ff666a946ef2019e5be6106a67c3630f3a49b425b2c8d071f6b9ebe9b4bbd5ce",
+   "line_count": 25,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "client/tests/lib.test.ts": {
+   "symbols": [],
+   "imports": [
+    "assert"
+   ],
+   "test": true,
+   "fingerprint": [
+    1798224019973456400,
+    3529
+   ],
+   "content_sha256": "9f678b70aaf8127030a4cf0126d0ef7c3a1dea5bb2870840c6f60caccbba75a8",
+   "line_count": 91,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/vite.config.ts": {
+   "symbols": [
+    "seoConfigPlugin",
+    "workerStubsPlugin"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "react"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798065345382519400,
+    4336
+   ],
+   "content_sha256": "eccefd0d7a2cb22eb52b7ee17a677a249ad044311795a4076497fee6b25f503d",
+   "line_count": 110,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    ".gitignore",
+    "client/index.html",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx"
+   ]
+  },
+  "client/worker/conceptnet.stub.ts": {
+   "symbols": [
+    "ConceptNetService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798051387989814300,
+    420
+   ],
+   "content_sha256": "24c2528407af050d6790549ad8435d06ff83c231117db65291cb5a6b16541df1",
+   "line_count": 19,
+   "imported_by": [],
+   "callers": [
+    "server/src/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-conceptnet.ts",
+    "server/src/scripts/test-database-audit.ts",
+    "server/src/services/conceptnet.service.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "client/worker/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "client/cloudflare.config.ts",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/vite.config.ts",
+    "client/worker/index.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "client/worker/tsconfig.json",
+    "package.json",
+    "server/src/config/runtime-env.ts"
+   ]
+  },
+  "client/worker/index.ts": {
+   "symbols": [
+    "WorkerUserSupabase",
+    "WorkerAuthUser",
+    "WorkerEnv",
+    "AppVariables",
+    "isValidUuid",
+    "isSafeHttpUrl",
+    "escapeLikePattern",
+    "parsePaginationParams",
+    "paginateItems",
+    "extractBearerToken",
+    "checkWorkerAuthFailureLimit",
+    "recordWorkerAuthFailure",
+    "parseChatBody"
+   ],
+   "imports": [
+    "type"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225424369011400,
+    62390
+   ],
+   "content_sha256": "432b4b991b0bd9f4dc0a62ae3be6deef5d28293c067e356132a9a080cf292dc6",
+   "line_count": 1599,
+   "imported_by": [],
+   "callers": [
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/chat-history.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "client/worker/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    "server/src/routes/api.routes.ts",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/services/gemini-rag.service.ts",
+    "client/src/components/ChatAssistant.tsx",
+    "server/src/index.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "client/cloudflare.config.ts",
+    "client/public/_headers",
+    "client/src/App.tsx",
+    "client/src/components/AuthPages.tsx"
+   ]
+  },
+  "client/worker/pdf-parser.stub.ts": {
+   "symbols": [
+    "PdfParserService"
+   ],
+   "imports": [
+    "crypto",
+    "type"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798051387991812300,
+    3288
+   ],
+   "content_sha256": "72fb8c9ac32b39637e154534a92ebfc73f93f917d729aeee517c53099fa17d23",
+   "line_count": 90,
+   "imported_by": [],
+   "callers": [
+    "server/src/services/chat-attachment.service.ts",
+    "server/src/services/ingestion.service.ts",
+    "server/src/services/pdf-parser.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "client/worker/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "client/cloudflare.config.ts",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/vite.config.ts",
+    "client/worker/conceptnet.stub.ts",
+    "client/worker/index.ts",
+    "client/worker/tsconfig.json",
+    "package.json",
+    "server/src/config/runtime-env.ts"
+   ]
+  },
+  "data/create_scanned_image_pdf.py": {
+   "symbols": [],
+   "imports": [
+    "pymupdf"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795894542406756800,
+    1472
+   ],
+   "content_sha256": "a70b98b4b2573b86d5fa1381f08939675509bcc57390fc93a0d2b5751dcdad17",
+   "line_count": 40,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "data/generate_verified_banking_pdfs.py": {
+   "symbols": [
+    "create_hdfc_regalia_pdf",
+    "create_sbi_simplyclick_pdf",
+    "create_icici_amazon_pay_pdf",
+    "create_rbi_circular_pdf"
+   ],
+   "imports": [
+    "os",
+    "pymupdf"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795888860059066400,
+    12174
+   ],
+   "content_sha256": "7a2c2ca327cc05cdb4a10379ea6bbd03863f346e7c5f74e4b015243e8fec1e6c",
+   "line_count": 247,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/scripts/ingest_pymupdf.py": {
+   "symbols": [
+    "compute_file_hash",
+    "extract_pdf_with_pymupdf",
+    "main"
+   ],
+   "imports": [
+    "sys",
+    "os",
+    "json",
+    "hashlib",
+    "argparse",
+    "pymupdf"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795888393442017200,
+    3813
+   ],
+   "content_sha256": "819aac0cca018d9276699b92e8b7e1240e88a34a0bb54b0dd28ed448b0ff6f34",
+   "line_count": 115,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/.cloudflare/types/index.d.ts",
+    "client/src/App.tsx",
+    "server/scripts/setup_conceptnet.py",
+    "server/src/scripts/crawl-and-ingest-kb.ts",
+    "server/src/scripts/ingest-public-debit-docs.ts",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/services/prompt-guard.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/scripts/render_pdf_pages.py": {
+   "symbols": [
+    "render_pdf"
+   ],
+   "imports": [
+    "sys",
+    "os",
+    "json",
+    "base64",
+    "pymupdf"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795894468887791100,
+    1307
+   ],
+   "content_sha256": "a155dd14abc38cea51ba371b878fce8d36e6e43c922559f5185535a1923db52e",
+   "line_count": 48,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/scripts/setup_conceptnet.py": {
+   "symbols": [
+    "parse_node",
+    "build_db",
+    "main"
+   ],
+   "imports": [
+    "argparse",
+    "gzip",
+    "json",
+    "os",
+    "sqlite3",
+    "sys",
+    "time",
+    "urllib.request"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796403939369288000,
+    5957
+   ],
+   "content_sha256": "73085b713aacc9b2a33faa4dae725a0dc60ba8e4c8f8ca407be6f691db639a21",
+   "line_count": 193,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/.cloudflare/types/index.d.ts",
+    "client/src/App.tsx",
+    "server/scripts/ingest_pymupdf.py",
+    "server/src/scripts/crawl-and-ingest-kb.ts",
+    "server/src/scripts/ingest-public-debit-docs.ts",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/services/prompt-guard.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/config/postgres.ts": {
+   "symbols": [
+    "isLocalDbUrl",
+    "readCaPem",
+    "isSupabaseDbUrl",
+    "resolveSslConfig",
+    "getPgPool"
+   ],
+   "imports": [
+    "fs",
+    "pg",
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798107366767222700,
+    2885
+   ],
+   "content_sha256": "ff348685b49e836b976c75cb7abf423cd21edb2f44b50f95d2b62447693abc4e",
+   "line_count": 110,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/run-migrations.ts",
+    "server/src/scripts/test-db-connection.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/index.ts"
+   ]
+  },
+  "server/src/config/runtime-env.ts": {
+   "symbols": [
+    "setRuntimeEnv",
+    "getEnv",
+    "StartupEnvAudit",
+    "validateStartupEnv"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798202354141936000,
+    2148
+   ],
+   "content_sha256": "c9585d369e76ee31b12c910c4d8173a3ffa31edac1b84fae25b8d06e0653bd42",
+   "line_count": 61,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "server/src/config/supabase.ts",
+    "server/src/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/services/cache.service.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/chat-attachment.service.ts",
+    "server/src/services/embedding.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/prompt-guard.service.ts",
+    "server/src/utils/telemetry.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/cloudflare.config.ts",
+    "client/worker/index.ts",
+    "package.json",
+    ".gitignore",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/vite.config.ts",
+    "client/worker/conceptnet.stub.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "client/worker/tsconfig.json"
+   ]
+  },
+  "server/src/config/supabase.ts": {
+   "symbols": [
+    "resolveSupabaseConfig",
+    "getSupabaseClient",
+    "createUserSupabaseClient",
+    "getPublicAuthConfig"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798110614010406700,
+    2795
+   ],
+   "content_sha256": "aaaec9bf4ed6f91e7974c7b3d4d0f7d1ddcb1f0eadd149456417a1df8e3b2351",
+   "line_count": 84,
+   "imported_by": [],
+   "callers": [
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/worker/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/routes/api.routes.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/services/gemini-rag.service.ts",
+    ".gitignore",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/src/components/AuthPages.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "client/worker/index.ts",
+    "package.json"
+   ]
+  },
+  "server/src/index.ts": {
+   "symbols": [],
+   "imports": [
+    "express",
+    "cors",
+    "dotenv",
+    "path",
+    "zlib",
+    "apiRoutes"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225398075002500,
+    13579
+   ],
+   "content_sha256": "1d91688869b455e469dafe1a5ef3955629aa857700d7af0b4326450c4f3d20e3",
+   "line_count": 385,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "client/index.html",
+    "client/public/_headers",
+    "client/src/App.tsx",
+    "client/src/components/CardExplorer.tsx"
+   ]
+  },
+  "server/src/middleware/auth.middleware.ts": {
+   "symbols": [
+    "UserRole",
+    "AuthenticatedRequest",
+    "resolveUserRole",
+    "isAdminUser",
+    "hasRequiredRole",
+    "validateJwtClaims",
+    "checkAuthFailureRateLimit",
+    "recordAuthFailure",
+    "extractBearerToken",
+    "requireRole"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798196751242638600,
+    8199
+   ],
+   "content_sha256": "d14bee70dbf374cd9aff372826251d96ef8130a3990e723490208073f12e85a8",
+   "line_count": 262,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/middleware/rate-limit.middleware.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-integration-features.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/lib/supabase.ts",
+    "client/worker/index.ts",
+    "server/src/index.ts"
+   ]
+  },
+  "server/src/middleware/rate-limit.middleware.ts": {
+   "symbols": [
+    "RateLimiterOptions",
+    "createRateLimiter"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225396461641000,
+    2362
+   ],
+   "content_sha256": "86af90a3e69ed085e4427a34dc9d5b011682803e4890462cb2cb7ca99bd36f61",
+   "line_count": 71,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/test-backend-audit.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/index.css",
+    "package.json"
+   ]
+  },
+  "server/src/middleware/security-waf.ts": {
+   "symbols": [
+    "HeaderGetter",
+    "RateLimitFactors",
+    "MultiFactorRateLimitResult",
+    "WafDecision",
+    "shortHash",
+    "normalizeClientIp",
+    "isLoopbackIp",
+    "decodeSafe",
+    "extractSessionFactor",
+    "extractDeviceFactor",
+    "extractRateLimitFactors",
+    "getBlockedIpSet"
+   ],
+   "imports": [
+    "crypto"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225658179631200,
+    14915
+   ],
+   "content_sha256": "2e4c88d27e08db3a42098546db5c1b0cf3bdebf810fe89babb864960a4b182e9",
+   "line_count": 421,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/middleware/rate-limit.middleware.ts",
+    "server/src/scripts/test-unit.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": []
+  },
+  "server/src/routes/api.routes.ts": {
+   "symbols": [
+    "parsePaginationParams",
+    "paginateItems",
+    "isValidUuid",
+    "isSafeHttpUrl",
+    "escapeLikePattern",
+    "parseChatBody",
+    "handleSingleFileUpload"
+   ],
+   "imports": [
+    "multer"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225398938571400,
+    51370
+   ],
+   "content_sha256": "ca71fcf38a7306797c472176888f31f62b8f46180276270820d70ae616404bdd",
+   "line_count": 1408,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/services/chat-history.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/services/gemini-rag.service.ts",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "server/src/index.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/retrieval.service.ts",
+    "client/src/App.tsx"
+   ]
+  },
+  "server/src/scripts/backup-db.ts": {
+   "symbols": [
+    "parseArgs",
+    "pruneOldBackups"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "zlib",
+    "dotenv"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798197146908362400,
+    3668
+   ],
+   "content_sha256": "d2287342e3bf2332ec1bfc7a950c0e10a1ee466a47927b07274735adde6cdabd",
+   "line_count": 115,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/index.css",
+    "package.json"
+   ]
+  },
+  "server/src/scripts/crawl-and-ingest-kb.ts": {
+   "symbols": [
+    "BankTarget",
+    "RbiDocSource",
+    "CollectionRule",
+    "parseHumanDateToIso",
+    "extractDatesFromText",
+    "htmlToCleanText",
+    "slugify",
+    "writeKbMarkdown",
+    "getBrandRoot",
+    "extractInternalLinks",
+    "ExtractedDocRecord",
+    "extractVerifiedNumbersFromBankText",
+    "loadDocsFromDisk",
+    "walk",
+    "interleaveByBank"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "dotenv"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796229296626215700,
+    38381
+   ],
+   "content_sha256": "7af93041e09f2d8ab37656555df7c4f8ebb58103c75377c91fc703964ee4b290",
+   "line_count": 941,
+   "imported_by": [],
+   "callers": [
+    "server/src/services/retrieval.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/ingest-full-pdf-verbatims.ts": {
+   "symbols": [
+    "ExtractedPdfMap",
+    "cleanPdfPageText"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "crypto",
+    "dotenv"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796578677143371300,
+    53376
+   ],
+   "content_sha256": "78edc8773db516f90180ef3a64543a0606783c63ea71e1597199e53e5e41a2fe",
+   "line_count": 858,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/ingest-private-debit-docs.ts": {
+   "symbols": [
+    "PrivateDocSpec",
+    "cleanHtmlBody"
+   ],
+   "imports": [
+    "dotenv",
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796578685051558700,
+    57545
+   ],
+   "content_sha256": "5c3b5b8d030e5195fd4b90824df2ff19fc0a0493dcae146fff1c449a2392bf8a",
+   "line_count": 1125,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/ingest-public-debit-docs.ts": {
+   "symbols": [
+    "DocSeed",
+    "cleanHtmlLines"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "crypto",
+    "dotenv"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796578676899135900,
+    65847
+   ],
+   "content_sha256": "57f1941f164bab21d5e545627b25cee63ef0eaee6c1aa5f75c6d6de66b1d8db7",
+   "line_count": 1289,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/list-models.ts": {
+   "symbols": [],
+   "imports": [
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795891192646296000,
+    1089
+   ],
+   "content_sha256": "bb4b9bc50ad80b5534878fbc040cceb4b151d5c9616f4c3538563031a1fccda5",
+   "line_count": 31,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/run-migrations.ts": {
+   "symbols": [
+    "resolveMigrationsDir"
+   ],
+   "imports": [
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796566781582846100,
+    3043
+   ],
+   "content_sha256": "5c51c95e582ce9b7189828b52339b226ae65fcf87a60f1ece0af7098de3876a3",
+   "line_count": 93,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/run-regression.ts": {
+   "symbols": [
+    "runScript"
+   ],
+   "imports": [
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798224277905368300,
+    2903
+   ],
+   "content_sha256": "b15786f0b1fc065bfbd096ef2cfb0740e3c32fa6d3f7ce468c05314b26c3b6c5",
+   "line_count": 90,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": []
+  },
+  "server/src/scripts/seed-documents.ts": {
+   "symbols": [
+    "SeedDocConfig"
+   ],
+   "imports": [
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795888882305300100,
+    6413
+   ],
+   "content_sha256": "c8dcaf09f44c10c2b25ce1f86d91af2dfc5d668610432e2fc1bc73b7074e511f",
+   "line_count": 186,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/sync-credit-cards.ts": {
+   "symbols": [
+    "CardSeed"
+   ],
+   "imports": [
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796578685156197800,
+    41719
+   ],
+   "content_sha256": "25cf3fcfa569def774c2ca871713c4f116eb7b3b63910e493ebaa9eb4984e4df",
+   "line_count": 1113,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-auth-multitenant.ts": {
+   "symbols": [],
+   "imports": [
+    "assert",
+    "express",
+    "http",
+    "dotenv",
+    "path",
+    "apiRoutes"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796410261176736900,
+    19640
+   ],
+   "content_sha256": "f443ecc09a9256dbf12bde062825191d7cd8b3d8284a107de2e9c64cfbacb45e",
+   "line_count": 402,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-backend-audit.ts": {
+   "symbols": [],
+   "imports": [
+    "assert",
+    "express",
+    "http",
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798110658417949700,
+    21828
+   ],
+   "content_sha256": "d377727ea2e620cc230f2949900a036ac0c0cd737ad399433c607bdb708a3a0d",
+   "line_count": 447,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/components/AuthPages.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/index.html",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx"
+   ]
+  },
+  "server/src/scripts/test-chunker.ts": {
+   "symbols": [
+    "runChunkerTests"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795888355452076900,
+    2684
+   ],
+   "content_sha256": "28174ebeb15ef2b714c5029299576531abc2f52f505b6a6bf44dfe8448aa46c4",
+   "line_count": 77,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-conceptnet.ts": {
+   "symbols": [],
+   "imports": [
+    "assert"
+   ],
+   "test": false,
+   "fingerprint": [
+    1796404022344883000,
+    1136
+   ],
+   "content_sha256": "471f2a1a7696319e726adfff1d541c2c28b9b3f74d98be7695c870f7b1d09b06",
+   "line_count": 22,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-database-audit.ts": {
+   "symbols": [],
+   "imports": [
+    "assert",
+    "crypto",
+    "fs",
+    "path",
+    "dotenv"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798105758061767100,
+    14000
+   ],
+   "content_sha256": "a60422c7daf44b8af83586ccfeb88de37247c48503f7a0895eb64a81cca52242",
+   "line_count": 331,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/config/postgres.ts"
+   ]
+  },
+  "server/src/scripts/test-db-connection.ts": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1796566714142320200,
+    2537
+   ],
+   "content_sha256": "74bcadebc04856eac82c336f7835256e3e88bcf3f2157363d0223f9b75aced75",
+   "line_count": 70,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-integration-features.ts": {
+   "symbols": [
+    "rawHttpGet"
+   ],
+   "imports": [
+    "assert",
+    "http",
+    "zlib",
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225482399077500,
+    25213
+   ],
+   "content_sha256": "2ecb193032b6ab9ad500fb453ae9197cd4c91e810af1dcbf880228d001337ba4",
+   "line_count": 541,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    ".github/workflows/backup-db.yml",
+    ".github/workflows/deploy-cloudflare.yml",
+    "client/public/_headers",
+    "client/public/sitemap.xml",
+    "client/src/components/AuthPages.tsx"
+   ]
+  },
+  "server/src/scripts/test-phase4-api.ts": {
+   "symbols": [],
+   "imports": [
+    "express",
+    "dotenv",
+    "path",
+    "http",
+    "apiRoutes"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795948952989689200,
+    8154
+   ],
+   "content_sha256": "760d1bf8eec10a686f0f598470be6369cbf5085235f9d8d4bcc1882fb4611ab0",
+   "line_count": 167,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-phase6-e2e.ts": {
+   "symbols": [],
+   "imports": [
+    "express",
+    "dotenv",
+    "path",
+    "http",
+    "fs",
+    "apiRoutes"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798107359514778300,
+    22718
+   ],
+   "content_sha256": "7117ea08de9b4e6cee515050412c90b4025e7c9a4bb0d6935730775154453149",
+   "line_count": 453,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/config/postgres.ts"
+   ]
+  },
+  "server/src/scripts/test-prompt-guard.ts": {
+   "symbols": [],
+   "imports": [
+    "assert",
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798113190230377100,
+    5351
+   ],
+   "content_sha256": "b74dea56262fea6b8375bc8e96db4a65cda38becb5a785e09023c40ae4d5e79a",
+   "line_count": 109,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/chat-history.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/prompt-guard.service.ts",
+    "server/src/services/retrieval.service.ts",
+    "client/index.html",
+    "client/public/_headers",
+    "client/public/theme-init.js"
+   ]
+  },
+  "server/src/scripts/test-repayment-and-guardrails.ts": {
+   "symbols": [],
+   "imports": [
+    "dotenv",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798223891317884100,
+    4374
+   ],
+   "content_sha256": "dcbeb403d08fbd4ee9ad1bff3b2b9649a39fcb6f1dee4414234f1f8d35b352a1",
+   "line_count": 78,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/scripts/test-unit.ts": {
+   "symbols": [],
+   "imports": [
+    "assert"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225481479789800,
+    9100
+   ],
+   "content_sha256": "05b5b8a9f4ab7030abddbf8edc0c1215446b1417a780a9d72a2d8a8a5e7a6d08",
+   "line_count": 206,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": []
+  },
+  "server/src/services/cache.service.ts": {
+   "symbols": [
+    "MemoryEntry",
+    "CacheService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798198071706284000,
+    8939
+   ],
+   "content_sha256": "28c38b1b129b4ea6af9bbdc93a6adc209ed987f17fea13f42086d58a867083eb",
+   "line_count": 259,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/middleware/rate-limit.middleware.ts",
+    "server/src/middleware/security-waf.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/services/password-reset.service.ts",
+    "server/src/utils/sitemap.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".github/workflows/backup-db.yml",
+    ".github/workflows/deploy-cloudflare.yml",
+    "client/public/_headers",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx"
+   ]
+  },
+  "server/src/services/card-intelligence.service.ts": {
+   "symbols": [
+    "getGeminiKey",
+    "getGenAI",
+    "isDailyQuota429",
+    "BenefitItem360",
+    "FeeItem360",
+    "MitcClause360",
+    "DocumentLibraryEntry360",
+    "CardProfile360Payload",
+    "readCache",
+    "writeCacheEntry",
+    "detectNetwork",
+    "detectClassification",
+    "formatAnnualFeeText",
+    "buildDocumentLibrary",
+    "buildDeterministicFallbackProfile",
+    "CardIntelligenceService"
+   ],
+   "imports": [
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798195531571246100,
+    38330
+   ],
+   "content_sha256": "12e304ed5a571950e823c5c007daf57b7037494e6ce8178703141383e6ea381c",
+   "line_count": 842,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/CardDetailPage.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/prompt-guard.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/services/gemini-rag.service.ts",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/embedding.service.ts",
+    "server/src/services/retrieval.service.ts",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/vite.config.ts"
+   ]
+  },
+  "server/src/services/chat-attachment.service.ts": {
+   "symbols": [
+    "ChatAttachment",
+    "clampText",
+    "isLikelyTextBuffer",
+    "decodeXmlText",
+    "isTargetOfficeXmlEntry",
+    "extractOfficeXmlText",
+    "ChatAttachmentService"
+   ],
+   "imports": [
+    "crypto",
+    "path",
+    "zlib"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225397242351100,
+    14808
+   ],
+   "content_sha256": "45248b6d8571bd5d4e75c82c90da12b36713048cd2f34cc9e3d78d7ef30b943e",
+   "line_count": 357,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/embedding.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    ".gitignore",
+    "client/package-lock.json",
+    "client/package.json",
+    "client/vite.config.ts",
+    "client/worker/index.ts",
+    "package.json",
+    "server/src/config/supabase.ts"
+   ]
+  },
+  "server/src/services/chat-history.service.ts": {
+   "symbols": [
+    "ChatRecord",
+    "MessageRecord",
+    "isValidUuid",
+    "deriveChatTitle",
+    "ChatHistoryService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798113140912791200,
+    7942
+   ],
+   "content_sha256": "cbf938acc4a57c3d1805e91abfb42095b77dc328ca24827ee20df8be66367abb",
+   "line_count": 291,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/routes/api.routes.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/retrieval.service.ts",
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx"
+   ]
+  },
+  "server/src/services/chunker.service.ts": {
+   "symbols": [
+    "ChunkOptions",
+    "GeneratedChunk",
+    "RecursiveTextChunker"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1796405597969919400,
+    5699
+   ],
+   "content_sha256": "a8c4ae32a9f6da2bff2e172176de3fa3e2697061932b22ede011dbd06d493186",
+   "line_count": 168,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/test-chunker.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/ingestion.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/services/conceptnet.service.ts": {
+   "symbols": [
+    "ConceptNetEdge",
+    "ConceptNetKnowledgeResult",
+    "loadNodeSqlite",
+    "ConceptNetService"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "node:sqlite"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798105745454992000,
+    10215
+   ],
+   "content_sha256": "80528322d05c419e2bdb792a612bc499c5f3517f8c3deb11d3df4e20e2ab7bd6",
+   "line_count": 344,
+   "imported_by": [],
+   "callers": [
+    "client/worker/conceptnet.stub.ts",
+    "server/src/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-conceptnet.ts",
+    "server/src/scripts/test-database-audit.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/config/postgres.ts"
+   ]
+  },
+  "server/src/services/embedding.service.ts": {
+   "symbols": [
+    "getEmbeddingModel",
+    "EmbeddingService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798196751617046700,
+    5297
+   ],
+   "content_sha256": "16870d02beda2dcc16e404c34b2e7c46979a283de49423c5a4c5536c89ff267d",
+   "line_count": 139,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/ingestion.service.ts",
+    "server/src/services/retrieval.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/worker/index.ts",
+    "package.json",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/chat-attachment.service.ts",
+    "server/src/services/retrieval.service.ts",
+    ".gitignore",
+    "client/package-lock.json",
+    "client/package.json"
+   ]
+  },
+  "server/src/services/gemini-rag.service.ts": {
+   "symbols": [
+    "getGeminiKey",
+    "getGenAI",
+    "isDailyQuota429",
+    "getShortRetryDelayMs",
+    "ChatHistoryInput",
+    "ChatAttachmentInput",
+    "PageContextInput",
+    "cleanSourceTitle",
+    "selectRelevantAttachmentText",
+    "sanitizeAttachments",
+    "extractHistoryText",
+    "normalizeChatHistory",
+    "CalculationParams",
+    "QueryAnalysis",
+    "RagResponse",
+    "GeminiRagService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798196801820079000,
+    49562
+   ],
+   "content_sha256": "2512401b4c106dc475e83fe24994368d1697bb8c95be3f022eab1a2f1de33083",
+   "line_count": 1101,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/ChatAssistant.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/scripts/test-prompt-guard.ts",
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/chat-history.service.ts",
+    "server/src/services/prompt-guard.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "client/src/contexts/AuthContext.tsx",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/services/embedding.service.ts",
+    "server/src/services/retrieval.service.ts",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx"
+   ]
+  },
+  "server/src/services/ingestion.service.ts": {
+   "symbols": [
+    "IngestDocumentPayload",
+    "IngestTextDocumentPayload",
+    "IngestionResponse",
+    "sanitizeForPostgres",
+    "IngestionService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798105745756255600,
+    13974
+   ],
+   "content_sha256": "e39f41ddc065580871a3bcb9727f52679a94941105c70c9cc5cf58482ca1939c",
+   "line_count": 451,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/crawl-and-ingest-kb.ts",
+    "server/src/scripts/ingest-full-pdf-verbatims.ts",
+    "server/src/scripts/ingest-private-debit-docs.ts",
+    "server/src/scripts/ingest-public-debit-docs.ts",
+    "server/src/scripts/seed-documents.ts",
+    "server/src/scripts/test-phase6-e2e.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/config/postgres.ts"
+   ]
+  },
+  "server/src/services/ocr.service.ts": {
+   "symbols": [
+    "RenderedPageImage",
+    "OcrService"
+   ],
+   "imports": [
+    "fs",
+    "path",
+    "os"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795894503446754400,
+    5803
+   ],
+   "content_sha256": "ca8844365deebb377e9af8855b98a12a50a2c0fa6653693ff4982284e484fd5e",
+   "line_count": 167,
+   "imported_by": [],
+   "callers": [
+    "server/src/services/pdf-parser.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/services/password-reset.service.ts": {
+   "symbols": [
+    "StoredResetRecord",
+    "sha256Hex",
+    "generateStrongResetToken",
+    "enforceHttpsResetUrl"
+   ],
+   "imports": [
+    "crypto"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225550982673900,
+    8148
+   ],
+   "content_sha256": "e1dd331e7c1d442b768a29289864d03fca3488080f90e6f0ebc25282b775208d",
+   "line_count": 225,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-unit.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": []
+  },
+  "server/src/services/pdf-parser.service.ts": {
+   "symbols": [
+    "PdfParserService"
+   ],
+   "imports": [
+    "crypto",
+    "pdfParse"
+   ],
+   "test": false,
+   "fingerprint": [
+    1795894525415195700,
+    3459
+   ],
+   "content_sha256": "395ef7123c7b9d0a7ea694ef56bffdad764b767b104ad255d248551336dd5e50",
+   "line_count": 115,
+   "imported_by": [],
+   "callers": [
+    "client/worker/pdf-parser.stub.ts",
+    "server/src/services/chat-attachment.service.ts",
+    "server/src/services/ingestion.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/services/prompt-guard.service.ts": {
+   "symbols": [
+    "isDailyQuota429",
+    "getGuardModels",
+    "getGeminiKey",
+    "normalizeForFingerprint",
+    "containsPromptFingerprint",
+    "GuardCheckResult",
+    "PromptGuardService"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798113140726912400,
+    11124
+   ],
+   "content_sha256": "0e5198c2d7d09c61722889031ac259cea30a049330db1c8632878cc04744ea86",
+   "line_count": 245,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/test-prompt-guard.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/src/components/AuthPages.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "server/src/middleware/auth.middleware.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/scripts/test-prompt-guard.ts",
+    "server/src/services/card-intelligence.service.ts"
+   ]
+  },
+  "server/src/services/retrieval.service.ts": {
+   "symbols": [
+    "RetrievalFilters",
+    "LocalKbEntry",
+    "loadLocalKbEntries",
+    "RetrievalService"
+   ],
+   "imports": [
+    "fs",
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798195559468264000,
+    11330
+   ],
+   "content_sha256": "39534f5acc6c21b0d544be0d1f5de6a3a1d5bce60b70b1c5b0ce7e8102a7edaa",
+   "line_count": 336,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "server/src/routes/api.routes.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/worker/index.ts",
+    "server/src/index.ts",
+    "server/src/middleware/auth.middleware.ts"
+   ]
+  },
+  "server/src/types/index.ts": {
+   "symbols": [
+    "BankingDocType",
+    "ProductCategory",
+    "DocumentRecord",
+    "DocumentChunkRecord",
+    "HybridSearchResult",
+    "ParsedPage",
+    "ParsedPdfDocument"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795888296412797100,
+    1648
+   ],
+   "content_sha256": "fbb482fa5e78d98d64a56cac9f378bf21c9a89694044c0e0e8149e4a65bf7504",
+   "line_count": 78,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/crawl-and-ingest-kb.ts",
+    "server/src/scripts/ingest-full-pdf-verbatims.ts",
+    "server/src/scripts/ingest-private-debit-docs.ts",
+    "server/src/scripts/seed-documents.ts",
+    "server/src/scripts/test-chunker.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/chunker.service.ts",
+    "server/src/services/ingestion.service.ts",
+    "server/src/services/ocr.service.ts",
+    "server/src/services/pdf-parser.service.ts",
+    "server/src/services/retrieval.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/types/pg.d.ts": {
+   "symbols": [
+    "PoolConfig",
+    "QueryResult",
+    "PoolClient",
+    "Pool"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798105790885278200,
+    815
+   ],
+   "content_sha256": "c61e50483103cbfbf78ddc884ad5e59f542ddd2a0993a6f708a9b610df4c49a3",
+   "line_count": 29,
+   "imported_by": [],
+   "callers": [
+    "server/src/config/postgres.ts",
+    "server/src/scripts/test-db-connection.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/index.html",
+    "client/src/components/AuthPages.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/src/lib/supabase.ts",
+    "client/vite.config.ts",
+    "database/schema.sql",
+    "server/src/config/postgres.ts"
+   ]
+  },
+  "server/src/utils/circuit-breaker.ts": {
+   "symbols": [
+    "CircuitState",
+    "CircuitBreakerOptions",
+    "CircuitBreakerSnapshot",
+    "CircuitOpenError",
+    "CircuitBreaker",
+    "isUpstreamTransientOrQuotaError",
+    "getAllCircuitBreakers"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798196699603386000,
+    4649
+   ],
+   "content_sha256": "3ca5ce2b2b2f1af793057cdee4b1b1bb7e6553c780845619e42e0ded0a5c3c64",
+   "line_count": 162,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".github/workflows/backup-db.yml",
+    ".github/workflows/deploy-cloudflare.yml",
+    "client/public/_headers",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx",
+    "client/src/components/CardExplorer.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/FloatingAskBankIQ.tsx",
+    "client/src/components/LoanCalculator.tsx"
+   ]
+  },
+  "server/src/utils/financial-math.ts": {
+   "symbols": [
+    "RepaymentFrequency",
+    "AmortizationRow",
+    "EmiCalculationResult",
+    "StepUpEmiResult",
+    "BalloonEmiResult",
+    "RewardValuationResult",
+    "FinancialCalculator"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795896194673334100,
+    17556
+   ],
+   "content_sha256": "8e3d055ac88058f6411afe2b3cc724e0e0551d33397ac00e2123c247bdbc1a92",
+   "line_count": 475,
+   "imported_by": [],
+   "callers": [
+    "client/src/components/LoanCalculator.tsx",
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-phase6-e2e.ts",
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/scripts/test-unit.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/utils/indian-number-parser.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/utils/indian-number-parser.ts": {
+   "symbols": [
+    "ParsedFinancialParams",
+    "IndianNumberParser"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1795895921995892500,
+    10242
+   ],
+   "content_sha256": "7dff595f500acb7d1553ce11db2d7c26a8463bfb1121e478f13faf42aa5dee29",
+   "line_count": 316,
+   "imported_by": [],
+   "callers": [
+    "server/src/scripts/test-repayment-and-guardrails.ts",
+    "server/src/scripts/test-unit.ts",
+    "server/src/services/gemini-rag.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    ".gitignore",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis-Bank/axis-bank-debit-card-fees-and-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/fd-linked-credit-cards.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Credit-Cards/indianoil-easy-axis-bank-credit-card.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Fees-Charges/fees-amp-charges.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/digital-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Interest-Rates/savings-account-interest-rates.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/24x7-od-against-fd.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Loans/loan-against-fixed-deposit.md",
+    "BankIQ-Knowledge-Base/Private-Banks/Axis/Offers-Perks/axis-bank-rewards-credit-card.md"
+   ]
+  },
+  "server/src/utils/sitemap.ts": {
+   "symbols": [
+    "escapeXml",
+    "toW3cDate"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798203134682775500,
+    2715
+   ],
+   "content_sha256": "6355bbec5d6e4a8b2afc9ebc5fad5ab2b16267f6c64767d1f7bb0f139b05934a",
+   "line_count": 74,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/src/App.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/contexts/AuthContext.tsx",
+    "client/worker/index.ts",
+    "client/cloudflare.config.ts",
+    "client/index.html",
+    "client/public/_headers",
+    "client/public/og-image.png",
+    "client/public/sitemap.xml",
+    "client/src/components/AuthPages.tsx"
+   ]
+  },
+  "server/src/utils/telemetry.ts": {
+   "symbols": [
+    "LogLevel",
+    "getMinLogPriority",
+    "TraceContext",
+    "LatencySummary",
+    "randomHex",
+    "parseOrCreateTraceContext",
+    "logStructured",
+    "LatencyTracker"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798202354338519700,
+    6283
+   ],
+   "content_sha256": "4707c10adcd085723334349139d219a90b2cff73d29b5471173228345e5787fc",
+   "line_count": 217,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/index.ts",
+    "server/src/middleware/security-waf.ts",
+    "server/src/scripts/test-integration-features.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": [
+    "client/worker/index.ts",
+    "package.json",
+    "server/src/index.ts",
+    "server/src/routes/api.routes.ts",
+    ".github/workflows/backup-db.yml",
+    ".github/workflows/deploy-cloudflare.yml",
+    "client/cloudflare.config.ts",
+    "client/public/_headers",
+    "client/src/App.tsx",
+    "client/src/components/CardDetailPage.tsx"
+   ]
+  },
+  "server/src/utils/upload-security.ts": {
+   "symbols": [
+    "UploadedFileLike",
+    "sanitizeUploadFileName",
+    "assertNoDangerousExtensions",
+    "detectImageMagicMime",
+    "hasExecutableBinaryHeader",
+    "containsInjectedScriptPayload",
+    "validateUploadSecurity"
+   ],
+   "imports": [
+    "path"
+   ],
+   "test": false,
+   "fingerprint": [
+    1798225346264785100,
+    6931
+   ],
+   "content_sha256": "7d1b6d4a903a21e81be3821dcadbc71c68c780690a3fdc6081c9f58856595683",
+   "line_count": 205,
+   "imported_by": [],
+   "callers": [
+    "client/worker/index.ts",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-unit.ts",
+    "server/src/services/chat-attachment.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-BPqTBwGs.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    38073
+   ],
+   "content_sha256": "04f079263d0071fe1f3c0611e251d679dab2ba7ff7a7289fc7d19f99ede12a9d",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    229371
+   ],
+   "content_sha256": "56f945950895c43a4a1d0a9ee3efdd5dbb9d780f1465d936e5b8a3396fd2edb1",
+   "line_count": 29,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/url-DAO8-bIe.js": {
+   "symbols": [
+    "r"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685073442000,
+    174
+   ],
+   "content_sha256": "ac177678f1ab614aac5bf4cc64e8da1611d2d0b5534b895208e30aadaaa57f14",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-BPqTBwGs.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-CE3vzmfu.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/CardExplorer-chYG80rR.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/ChatAssistant-BXPOtUct.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/DocumentAnalyzer-iRUV631D.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/FloatingAskBankIQ-DYB9Q5oa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-BrKZMpvh.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/LoanCalculator-CxQU8Zp8.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-icons-9XHGj3bf.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js",
+    "client/.cloudflare/types/index.d.ts",
+    "client/src/components/ChatAssistant.tsx",
+    "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/LoanCalculator.tsx",
+    "client/src/lib/supabase.ts",
+    "client/worker/index.ts",
+    "client/worker/pdf-parser.stub.ts",
+    "server/scripts/ingest_pymupdf.py",
+    "server/scripts/setup_conceptnet.py",
+    "server/src/index.ts",
+    "server/src/scripts/crawl-and-ingest-kb.ts",
+    "server/src/scripts/ingest-full-pdf-verbatims.ts",
+    "server/src/scripts/ingest-private-debit-docs.ts",
+    "server/src/scripts/run-regression.ts",
+    "server/src/scripts/test-auth-multitenant.ts",
+    "server/src/scripts/test-backend-audit.ts",
+    "server/src/scripts/test-db-connection.ts",
+    "server/src/scripts/test-integration-features.ts",
+    "server/src/scripts/test-phase4-api.ts",
+    "server/src/services/card-intelligence.service.ts",
+    "server/src/services/conceptnet.service.ts",
+    "server/src/services/gemini-rag.service.ts",
+    "server/src/services/pdf-parser.service.ts",
+    "server/src/services/retrieval.service.ts"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-icons-9XHGj3bf.js": {
+   "symbols": [
+    "jr"
+   ],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685070546800,
+    41376
+   ],
+   "content_sha256": "4b0fdb0b0a43e11193303423ab46464318018ebc5498e3e0d4615d75922fd4c1",
+   "line_count": 23,
+   "imported_by": [],
+   "callers": [
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js"
+   ],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/CardExplorer-chYG80rR.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    42108
+   ],
+   "content_sha256": "27b906f05b0ee12c84677b42e9d6d3152079ec6a6f1a6a121f0f23894c12edf5",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/index-DDy2EBIa.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    63647
+   ],
+   "content_sha256": "fd2fcccbafb87478ba327feee7bab4400592d433b8cdbd76f26b4970da015d6c",
+   "line_count": 17,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/LoanCalculator-CxQU8Zp8.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    46066
+   ],
+   "content_sha256": "03e0799e022975cd84a3115c8229fe4a25bbc14ff97fb32aeb6dc2042b25292d",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/ChatAssistant-BXPOtUct.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    64533
+   ],
+   "content_sha256": "100ec740cbf105c2fce0ddf580c91884eae0708e635d54beb0228e00cf9416ca",
+   "line_count": 2,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-CE3vzmfu.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    87326
+   ],
+   "content_sha256": "0b7dcf252f7f3cdd01fbc1896ad1d730eb811b27f37c2a0baea0367d80be26ca",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/DocumentAnalyzer-iRUV631D.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    55714
+   ],
+   "content_sha256": "a92f00b6b5860ccdd76ee2f4d8b49ec4550591bf002866acbc18a4d83ef72e74",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/FloatingAskBankIQ-DYB9Q5oa.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685072040100,
+    16801
+   ],
+   "content_sha256": "18fdff91673e21ac9c8532da4e17d6e693eae9014469ab2dea31c38e82c6d3fa",
+   "line_count": 3,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-BpwhWjnt.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685070546800,
+    285062
+   ],
+   "content_sha256": "65f9a9d539427e22b7b969b060ab2b45a3938fb7965ab88bb2d3c065a8e8fd69",
+   "line_count": 123,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-BrKZMpvh.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798225685074481500,
+    23414
+   ],
+   "content_sha256": "472c3c5e663ac3323e9cb12fc9a297c5f8ac3649bf548460ed6b93c966d0c037",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/theme-init.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798064048271658800,
+    298
+   ],
+   "content_sha256": "5a42dd072fd53b832d3f83b26ba047f1610fc16e38d8bfa746da327bb8b3d7fd",
+   "line_count": 11,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  }
+ },
+ "limitations": [
+  {
+   "path": "client/.cloudflare/output/v1/workers/default/bundle/index.js",
+   "reason": "source-too-large"
+  }
+ ]
+}

@@ -18,6 +18,18 @@ import {
   logStructured,
   parseOrCreateTraceContext,
 } from '../../server/src/utils/telemetry.js';
+import {
+  checkMultiFactorRateLimit,
+  evaluateSuspiciousTrafficAndWaf,
+  extractRateLimitFactors,
+} from '../../server/src/middleware/security-waf.js';
+import {
+  consumeRecoverySessionJwt,
+  enforceHttpsResetUrl,
+  issueResetTokenRecord,
+  PASSWORD_RESET_EXPIRY_SECONDS,
+} from '../../server/src/services/password-reset.service.js';
+import { validateUploadSecurity } from '../../server/src/utils/upload-security.js';
 import { buildSitemapXml } from '../../server/src/utils/sitemap.js';
 import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
 import { SAFE_PROMPT_GUARD_REFUSAL } from '../../server/src/services/prompt-guard.service.js';
@@ -130,60 +142,41 @@ function paginateItems<T>(items: T[], page: number, limit: number) {
   };
 }
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
 async function applyRateLimit(
   c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
   name: string,
-  defaultMax: number
+  defaultMax: number,
+  options?: { windowMs?: number; extraKey?: string }
 ): Promise<Response | null> {
-  const envKey = name === 'ai' ? 'RATE_LIMIT_AI_MAX' : 'RATE_LIMIT_WRITE_MAX';
+  const envKey = name === 'ai' ? 'RATE_LIMIT_AI_MAX' : name === 'pw-reset' ? 'RATE_LIMIT_RESET_MAX' : 'RATE_LIMIT_WRITE_MAX';
   const max = Number(getEnv(envKey)) || defaultMax;
-  const windowMs = 60_000;
-  const now = Date.now();
+  const windowMs = options?.windowMs || 60_000;
+  const factors = extractRateLimitFactors({
+    getHeader: (h) => c.req.header(h),
+    clientIp: c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for'),
+    userId: c.get('authUser')?.id,
+    accessToken: c.get('accessToken'),
+  });
 
-  const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
-  const identity = c.get('authUser')?.id || ip;
-  let count: number;
-  let resetAt: number;
+  const result = await checkMultiFactorRateLimit({
+    name,
+    windowMs,
+    max,
+    factors,
+    extraKey: options?.extraKey,
+  });
 
-  if (CacheService.isSharedBackendAvailable()) {
-    const windowBucket = Math.floor(now / windowMs);
-    const distributed = await CacheService.incrementWindow(`rl:${name}:${identity}:${windowBucket}`, windowMs);
-    count = distributed.count;
-    resetAt = CacheService.isRedisConfigured() ? (windowBucket + 1) * windowMs : distributed.resetAt;
-  } else {
-    if (rateBuckets.size > 500) {
-      for (const [k, v] of rateBuckets.entries()) {
-        if (now >= v.resetAt) rateBuckets.delete(k);
-      }
-    }
+  c.header('X-RateLimit-Limit', String(result.limit));
+  c.header('X-RateLimit-Remaining', String(result.remaining));
+  c.header('X-RateLimit-Reset', String(Math.ceil(result.resetAt / 1000)));
+  c.header('X-RateLimit-Factors', result.factorsUsed.join(','));
 
-    const key = `${name}:${identity}`;
-    let bucket = rateBuckets.get(key);
-    if (!bucket || now >= bucket.resetAt) {
-      bucket = { count: 0, resetAt: now + windowMs };
-      rateBuckets.set(key, bucket);
-    }
-
-    bucket.count += 1;
-    count = bucket.count;
-    resetAt = bucket.resetAt;
-  }
-
-  const remaining = Math.max(0, max - count);
-  const resetSeconds = Math.max(1, Math.ceil((resetAt - now) / 1000));
-
-  c.header('X-RateLimit-Limit', String(max));
-  c.header('X-RateLimit-Remaining', String(remaining));
-  c.header('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
-
-  if (count > max) {
-    c.header('Retry-After', String(resetSeconds));
+  if (!result.allowed) {
+    c.header('Retry-After', String(result.resetSeconds));
     return c.json(
       {
         error: 'Too many requests. Please wait a moment and try again.',
-        retryAfterSeconds: resetSeconds,
+        retryAfterSeconds: result.resetSeconds,
       },
       429
     );
@@ -462,10 +455,38 @@ app.use(
       return allowed.has(origin) ? origin : undefined;
     },
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id'],
-    exposeHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache'],
+    allowHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id', 'X-Device-Id'],
+    exposeHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache', 'X-Firewall-Rule', 'X-Firewall-Action', 'X-RateLimit-Factors'],
   })
 );
+
+app.use('/api/*', async (c, next) => {
+  const ct = (c.req.header('content-type') || '').toLowerCase();
+  let bodyText: string | undefined;
+  if (ct.includes('application/json') && c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    bodyText = await c.req.raw.clone().text().catch(() => undefined);
+  }
+  const reqUrl = new URL(c.req.url);
+  const decision = await evaluateSuspiciousTrafficAndWaf({
+    method: c.req.method,
+    rawUrl: `${reqUrl.pathname}${reqUrl.search}`,
+    getHeader: (h) => c.req.header(h),
+    clientIp: c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for'),
+    bodyText,
+  });
+  if (decision.blocked) {
+    if (decision.rule) c.header('X-Firewall-Rule', decision.rule);
+    if (decision.distract) c.header('X-Firewall-Action', 'distract-block');
+    if (decision.delayMs && decision.delayMs > 0) {
+      await new Promise((r) => setTimeout(r, Math.min(decision.delayMs!, 400)));
+    }
+    if (decision.decoyPayload) {
+      return c.json(decision.decoyPayload, decision.status as any);
+    }
+    return c.json({ error: decision.message || 'Blocked by Web Application Firewall.' }, decision.status as any);
+  }
+  await next();
+});
 
 const api = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
 
@@ -572,6 +593,76 @@ api.get('/auth/config', async (c) => {
   });
 });
 
+api.post('/auth/password-reset/request', async (c) => {
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+  const email = typeof body?.email === 'string' ? body.email.trim() : '';
+  const limited = await applyRateLimit(c, 'pw-reset', 5, {
+    windowMs: 15 * 60_000,
+    extraKey: email.toLowerCase() || undefined,
+  });
+  if (limited) return limited;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return c.json({ error: 'Please enter a valid account email address.' }, 400);
+  }
+
+  const isProd = (getEnv('NODE_ENV') || 'production') === 'production' || getEnv('ENFORCE_HTTPS') === 'true';
+  const rawOrigin = typeof body?.redirectTo === 'string' ? body.redirectTo.trim() : c.req.header('origin');
+  const urlCheck = enforceHttpsResetUrl(rawOrigin, getEnv('SITE_URL'), isProd);
+  if (!urlCheck.ok) {
+    return c.json({ error: urlCheck.error }, 400);
+  }
+
+  const issued = await issueResetTokenRecord(email);
+  c.header('Cache-Control', 'private, no-store');
+  return c.json({
+    allowed: true,
+    redirectTo: urlCheck.redirectTo,
+    resetToken: issued.token,
+    expiresInSeconds: PASSWORD_RESET_EXPIRY_SECONDS,
+  });
+});
+
+api.post('/auth/password-reset/confirm', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  const reqUrl = new URL(c.req.url);
+  const isProd = (getEnv('NODE_ENV') || 'production') === 'production' || getEnv('ENFORCE_HTTPS') === 'true';
+  const isHttps = reqUrl.protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+  const isLocalHost = reqUrl.hostname === 'localhost' || reqUrl.hostname === '127.0.0.1';
+  if (isProd && !isHttps && !isLocalHost) {
+    return c.json({ error: 'Password reset confirmation requires HTTPS.' }, 400);
+  }
+
+  const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
+  if (newPassword.length < 8 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    return c.json({
+      error: 'New password must be 8–128 characters and include at least one letter and one number.',
+    }, 400);
+  }
+
+  const recoveryCheck = await consumeRecoverySessionJwt(c.get('accessToken')!, c.get('authUser')?.email);
+  if (!recoveryCheck.ok) {
+    return c.json({ error: recoveryCheck.error }, 400);
+  }
+
+  const { error: updateErr } = await supabase.auth.admin.updateUserById(c.get('authUser')!.id, {
+    password: newPassword,
+  });
+  if (updateErr) {
+    return c.json({ error: updateErr.message || 'Could not update password.' }, 400);
+  }
+
+  c.header('Cache-Control', 'private, no-store');
+  return c.json({ updated: true });
+});
+
 api.post('/chat/upload', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
@@ -614,10 +705,11 @@ api.post('/chat/transcribe', async (c) => {
     if (uploaded.size > MAX_UPLOAD_BYTES) {
       return c.json({ error: 'File too large' }, 400);
     }
-    if (!uploaded.type.startsWith('audio/')) {
-      return c.json({ error: 'Uploaded file must be an audio recording.' }, 400);
-    }
     const buffer = Buffer.from(await uploaded.arrayBuffer());
+    validateUploadSecurity(
+      { buffer, originalname: uploaded.name || 'audio.webm', mimetype: uploaded.type || 'audio/webm' },
+      { mode: 'audio' }
+    );
     const transcript = await ChatAttachmentService.transcribeSpeechAudio(buffer, uploaded.type);
     return c.json({ success: true, transcript });
   } catch (error: any) {
@@ -826,6 +918,15 @@ api.post('/ingest', async (c) => {
     if (!isPdf) {
       return c.json({ error: 'Only PDF documents are supported for ingestion.' }, 400);
     }
+    const pdfBuffer = Buffer.from(await uploaded.arrayBuffer());
+    try {
+      validateUploadSecurity(
+        { buffer: pdfBuffer, originalname: uploaded.name || 'document.pdf', mimetype: uploaded.type || 'application/pdf' },
+        { mode: 'pdf' }
+      );
+    } catch (secErr: any) {
+      return c.json({ error: secErr?.message || 'Invalid PDF document.' }, 400);
+    }
 
     const cleanBank = typeof body.bankName === 'string' ? body.bankName.trim() : '';
     const cleanProduct = typeof body.productName === 'string' ? body.productName.trim() : '';
@@ -852,7 +953,7 @@ api.post('/ingest', async (c) => {
     }
 
     const result = await IngestionService.ingestDocument({
-      fileBuffer: Buffer.from(await uploaded.arrayBuffer()),
+      fileBuffer: pdfBuffer,
       fileName: uploaded.name || 'document.pdf',
       bankName: cleanBank,
       productName: cleanProduct,

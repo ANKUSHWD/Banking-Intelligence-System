@@ -50,3 +50,27 @@ __pycache__/
 # Python environments
 venv/
 .venv/
+
+
+# Runtime-generated application data
+server/data/card-intel-cache.json
+server/data/chat-sessions.json
+
+# OCR language model (if downloaded during setup)
+server/*.traineddata
+
+# Local database and runtime files
+database/backups/
+*.sqlite
+*.sqlite3
+
+# Local credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local debugging and temporary files
+*.log
+.DS_Store
+Thumbs.db

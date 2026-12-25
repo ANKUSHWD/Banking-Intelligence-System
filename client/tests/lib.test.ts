@@ -1,0 +1,91 @@
+import assert from 'assert';
+import { safeHttpUrl } from '../src/lib/url.js';
+import { getRouteSeoMeta } from '../src/lib/seo.js';
+import { safeReadJson, formatApiError, isNetworkError } from '../src/lib/http.js';
+
+async function runClientUnitTests() {
+  console.log('=== BankIQ Client Deterministic Unit Test Suite ===\n');
+
+  // 1. Client URL Sanitization (XSS Guard)
+  assert.strictEqual(safeHttpUrl('https://bankiq.example/cards?id=1'), 'https://bankiq.example/cards?id=1');
+  assert.strictEqual(safeHttpUrl('  http://localhost:3000/privacy  '), 'http://localhost:3000/privacy');
+  assert.strictEqual(safeHttpUrl('javascript:alert(1)'), undefined);
+  assert.strictEqual(safeHttpUrl('data:text/html,<script>alert(1)</script>'), undefined);
+  assert.strictEqual(safeHttpUrl('vbscript:msgbox(1)'), undefined);
+  assert.strictEqual(safeHttpUrl('not a url'), undefined);
+  assert.strictEqual(safeHttpUrl(null), undefined);
+  console.log('✅ Client safeHttpUrl XSS tests passed');
+
+  // 2. Client SEO Metadata & Robots Directiveness
+  const cardMeta = getRouteSeoMeta({
+    activeTab: 'cards',
+    selectedCardId: 'hdfc-regalia-gold',
+    cardPageContext: { productName: 'Regalia Gold', bankName: 'HDFC Bank', view: 'cards' },
+    legalPage: null,
+    isNotFound: false,
+    isAuthGate: false,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.ok(cardMeta.title.includes('HDFC Bank Regalia Gold'));
+  assert.strictEqual(cardMeta.canonicalPath, '/cards/hdfc-regalia-gold');
+  assert.strictEqual(cardMeta.robots, 'index, follow');
+
+  const authMeta = getRouteSeoMeta({
+    activeTab: 'chat',
+    selectedCardId: null,
+    cardPageContext: null,
+    legalPage: null,
+    isNotFound: false,
+    isAuthGate: true,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.strictEqual(authMeta.robots, 'noindex, nofollow');
+
+  const privacyMeta = getRouteSeoMeta({
+    activeTab: 'cards',
+    selectedCardId: null,
+    cardPageContext: null,
+    legalPage: 'privacy',
+    isNotFound: false,
+    isAuthGate: true,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.strictEqual(privacyMeta.canonicalPath, '/privacy');
+  assert.strictEqual(privacyMeta.robots, 'index, follow');
+  console.log('✅ Client SEO metadata unit tests passed');
+
+  // 3. Client HTTP Error & Network Helpers
+  const fakeJsonRes = new Response(JSON.stringify({ error: 'Invalid input' }), {
+    status: 400,
+    headers: { 'Content-Type': 'application/json' },
+  });
+  assert.deepStrictEqual(await safeReadJson<{ error: string }>(fakeJsonRes), { error: 'Invalid input' });
+
+  const htmlRes = new Response('<html>Bad Gateway</html>', {
+    status: 502,
+    headers: { 'Content-Type': 'text/html' },
+  });
+  assert.strictEqual(await safeReadJson(htmlRes), null);
+
+  assert.strictEqual(
+    formatApiError(new Response(null, { status: 500 }), null, 'Fallback msg'),
+    'Server encountered a temporary error (HTTP 500). Please try again.'
+  );
+  assert.strictEqual(
+    formatApiError(new Response(null, { status: 400 }), { error: 'Custom error' }, 'Fallback msg'),
+    'Custom error'
+  );
+  assert.strictEqual(isNetworkError(new TypeError('Failed to fetch')), true);
+  assert.strictEqual(isNetworkError(new Error('Validation failed')), false);
+  console.log('✅ Client HTTP helper unit tests passed');
+
+  console.log('\n🎉 All client unit tests passed!');
+}
+
+runClientUnitTests().catch((err) => {
+  console.error('❌ Client unit tests failed:', err);
+  process.exit(1);
+});

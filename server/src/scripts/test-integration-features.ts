@@ -371,6 +371,164 @@ async function run() {
     await supabase.auth.admin.deleteUser(created.user.id).catch(() => {});
   }
 
+  // 7. Deterministic Concurrent Rate-Limit Atomicity & Concurrent Multi-User Isolation
+  const rateKey = `test:concurrent:rl:${Date.now()}`;
+  try {
+    const concurrentIncrements = await Promise.all(
+      Array.from({ length: 10 }, () => CacheService.incrementWindow(rateKey, 60_000))
+    );
+    const counts = concurrentIncrements.map((r) => r.count).sort((a, b) => a - b);
+    assert.deepStrictEqual(
+      counts,
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      `Concurrent rate-limit increments must be atomic without lost updates (got ${counts.join(',')})`
+    );
+  } finally {
+    await CacheService.del(rateKey);
+  }
+
+  const ts = Date.now();
+  const userAEmail = `bankiq-conc-a-${ts}@example.com`;
+  const userBEmail = `bankiq-conc-b-${ts}@example.com`;
+  const concPassword = `ConcPass!${ts}`;
+  const [{ data: uA }, { data: uB }] = await Promise.all([
+    supabase.auth.admin.createUser({ email: userAEmail, password: concPassword, email_confirm: true }),
+    supabase.auth.admin.createUser({ email: userBEmail, password: concPassword, email_confirm: true }),
+  ]);
+  assert.ok(uA.user && uB.user, 'Failed creating concurrent test users');
+
+  try {
+    const [{ data: logA }, { data: logB }] = await Promise.all([
+      anonOnly.auth.signInWithPassword({ email: userAEmail, password: concPassword }),
+      anonOnly.auth.signInWithPassword({ email: userBEmail, password: concPassword }),
+    ]);
+    const tokenA = logA.session?.access_token;
+    const tokenB = logB.session?.access_token;
+    assert.ok(tokenA && tokenB, 'Concurrent test logins failed');
+
+    const [chatARes, chatBRes] = await Promise.all([
+      fetch(`${BASE_API}/chats`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+        body: JSON.stringify({ title: 'Concurrent Chat A' }),
+      }),
+      fetch(`${BASE_API}/chats`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({ title: 'Concurrent Chat B' }),
+      }),
+    ]);
+    assert.strictEqual(chatARes.status, 201);
+    assert.strictEqual(chatBRes.status, 201);
+    const chatA: any = await chatARes.json();
+    const chatB: any = await chatBRes.json();
+
+    const isolationChecks = await Promise.all([
+      fetch(`${BASE_API}/chats/${chatA.chat.id}`, { headers: { Authorization: `Bearer ${tokenA}` } }),
+      fetch(`${BASE_API}/chats/${chatB.chat.id}`, { headers: { Authorization: `Bearer ${tokenB}` } }),
+      fetch(`${BASE_API}/chats/${chatB.chat.id}`, { headers: { Authorization: `Bearer ${tokenA}` } }),
+      fetch(`${BASE_API}/chats/${chatA.chat.id}`, { headers: { Authorization: `Bearer ${tokenB}` } }),
+      fetch(`${BASE_API}/chats`, { headers: { Authorization: `Bearer ${tokenA}` } }),
+      fetch(`${BASE_API}/chats`, { headers: { Authorization: `Bearer ${tokenB}` } }),
+    ]);
+
+    assert.strictEqual(isolationChecks[0].status, 200);
+    assert.strictEqual(isolationChecks[1].status, 200);
+    assert.strictEqual(isolationChecks[2].status, 404, 'User A must not read User B chat under concurrency');
+    assert.strictEqual(isolationChecks[3].status, 404, 'User B must not read User A chat under concurrency');
+
+    const listA: any = await isolationChecks[4].json();
+    const listB: any = await isolationChecks[5].json();
+    assert.ok(!listA.chats.some((c: any) => c.id === chatB.chat.id), 'User A list leaked User B chat');
+    assert.ok(!listB.chats.some((c: any) => c.id === chatA.chat.id), 'User B list leaked User A chat');
+  } finally {
+    await Promise.all([
+      supabase.auth.admin.deleteUser(uA.user.id).catch(() => {}),
+      supabase.auth.admin.deleteUser(uB.user.id).catch(() => {}),
+    ]);
+  }
+  console.log('✅ Concurrent rate-limit atomicity & multi-user API isolation verified');
+
+  // 8. Live WAF, Suspicious IP Distract/Block, Multi-Factor Headers, Image Upload Guard & Password Reset Gate
+  const wafBlockedRes = await fetch(`${BASE_API}/cards?q=test%20UNION%20ALL%20SELECT%201`);
+  assert.strictEqual(wafBlockedRes.status, 403);
+  assert.strictEqual(wafBlockedRes.headers.get('x-firewall-rule'), 'sqli_probe');
+
+  const honeypotProbe = await fetch('http://localhost:5000/wp-login.php', {
+    headers: { 'X-Forwarded-For': '198.51.100.88' },
+  });
+  assert.strictEqual(honeypotProbe.status, 403);
+  assert.strictEqual(honeypotProbe.headers.get('x-firewall-action'), 'distract-block');
+
+  const scannerProbe = await fetch(`${BASE_API}/health`, {
+    headers: { 'User-Agent': 'sqlmap/1.7', 'X-Forwarded-For': '198.51.100.89' },
+  });
+  assert.strictEqual(scannerProbe.status, 403);
+  assert.strictEqual(scannerProbe.headers.get('x-firewall-action'), 'distract-block');
+
+  const resetBadOrigin = await fetch(`${BASE_API}/auth/password-reset/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Device-Id': 'device-int-test-01' },
+    body: JSON.stringify({ email: `reset-${Date.now()}@example.com`, redirectTo: 'javascript:alert(1)' }),
+  });
+  assert.strictEqual(resetBadOrigin.status, 400);
+
+  const resetOkRes = await fetch(`${BASE_API}/auth/password-reset/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Device-Id': 'device-int-test-01' },
+    body: JSON.stringify({ email: `reset-${Date.now()}@example.com`, redirectTo: 'http://example.com' }),
+  });
+  assert.strictEqual(resetOkRes.status, 200);
+  assert.ok((resetOkRes.headers.get('x-ratelimit-factors') || '').includes('device'));
+  const resetOkJson: any = await resetOkRes.json();
+  assert.strictEqual(resetOkJson.expiresInSeconds, 900);
+  assert.strictEqual(resetOkJson.redirectTo, 'https://example.com');
+  assert.ok(typeof resetOkJson.resetToken === 'string' && resetOkJson.resetToken.length >= 43);
+
+  const upEmail = `bankiq-sec-up-${Date.now()}@example.com`;
+  const upPass = `SecUp!${Date.now()}`;
+  const { data: upUser } = await supabase.auth.admin.createUser({ email: upEmail, password: upPass, email_confirm: true });
+  assert.ok(upUser.user);
+  try {
+    const { data: upLogin } = await anonOnly.auth.signInWithPassword({ email: upEmail, password: upPass });
+    const upTok = upLogin.session?.access_token;
+    assert.ok(upTok);
+
+    const mfMeRes = await fetch(`${BASE_API}/chats`, {
+      headers: { Authorization: `Bearer ${upTok}`, 'X-Device-Id': 'device-int-test-02' },
+    });
+    assert.strictEqual(mfMeRes.status, 200);
+    const mfFactors = mfMeRes.headers.get('x-ratelimit-factors') || '';
+    assert.ok(mfFactors.includes('ip') && mfFactors.includes('user') && mfFactors.includes('device') && mfFactors.includes('session'));
+
+    const doubleExtForm = new FormData();
+    doubleExtForm.append('file', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: 'image/png' }), 'shell.php.png');
+    const doubleExtRes = await fetch(`${BASE_API}/chat/upload`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${upTok}` },
+      body: doubleExtForm,
+    });
+    assert.strictEqual(doubleExtRes.status, 400);
+
+    const polyglotForm = new FormData();
+    polyglotForm.append(
+      'file',
+      new Blob([Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('<?php system($_GET["x"]); ?>')])], {
+        type: 'image/png',
+      }),
+      'avatar.png'
+    );
+    const polyglotRes = await fetch(`${BASE_API}/chat/upload`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${upTok}` },
+      body: polyglotForm,
+    });
+    assert.strictEqual(polyglotRes.status, 400);
+  } finally {
+    await supabase.auth.admin.deleteUser(upUser.user.id).catch(() => {});
+  }
+  console.log('✅ Live WAF, suspicious IP distract/block, multi-factor headers, upload PHP/polyglot guard & HTTPS reset gate verified');
+
   console.log('✅ Live HTTP Brotli, W3C tracing, P95 health/metrics, pagination, RBAC & /api/account deletion verified');
   console.log('\n🎉 All integration & resilience checks passed!');
 }

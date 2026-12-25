@@ -16,8 +16,12 @@
     "setup:conceptnet": "cd server && npm run setup:conceptnet",
     "test:phase6": "cd server && npm run test:phase6",
     "test:chunker": "cd server && npx tsx src/scripts/test-chunker.ts",
+    "test:unit": "cd server && npx tsx src/scripts/test-chunker.ts && npx tsx src/scripts/test-unit.ts && npx tsx ../client/tests/lib.test.ts",
     "test:db": "cd server && npm run test:db",
+    "test:api": "cd server && npx tsx src/scripts/test-backend-audit.ts",
+    "test:auth": "cd server && npx tsx src/scripts/test-auth-multitenant.ts",
     "test:integration": "cd server && npx tsx src/scripts/test-integration-features.ts",
+    "test:regression": "cd server && npx tsx src/scripts/run-regression.ts",
     "db:migrate": "cd server && npm run db:migrate",
     "db:backup": "cd server && npm run db:backup"
   },

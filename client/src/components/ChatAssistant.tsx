@@ -713,6 +713,10 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       if (token) headers.Authorization = `Bearer ${token}`;
 
       for (const file of files) {
+        const lowerName = file.name.toLowerCase();
+        if (/\.(?:php[3-8]?|phtml|phar|pht|cgi|asp|aspx|jsp|exe|dll|bat|cmd|sh|ps1|svg|html|htm)(?:\.|$)/i.test(lowerName)) {
+          throw new Error(`Upload blocked: "${file.name}" uses a restricted script or executable extension.`);
+        }
         const formData = new FormData();
         formData.append('file', file);
 
@@ -1049,6 +1053,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       <input
         ref={fileInputRef}
         type="file"
+        accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.csv,.tsv,.json,.docx,.xlsx,.pptx,.mp3,.wav,.ogg,.m4a,.mp4,.webm"
         multiple
         onChange={handleFileSelect}
         className="hidden"

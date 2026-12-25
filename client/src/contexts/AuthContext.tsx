@@ -256,16 +256,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const sendPasswordReset = useCallback(async (email: string) => {
+    const rawOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const isLocal =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const candidateRedirect =
+      rawOrigin && rawOrigin.startsWith('http://') && !isLocal
+        ? rawOrigin.replace(/^http:/i, 'https:')
+        : rawOrigin;
+
+    const gateRes = await fetch('/api/auth/password-reset/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim(), redirectTo: candidateRedirect }),
+    });
+    const gateData = await gateRes.json().catch(() => null);
+    if (!gateRes.ok) {
+      throw new Error(gateData?.error || 'Could not send password reset email.');
+    }
+
     const client = await getSupabaseClient();
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
-    const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: gateData?.redirectTo || candidateRedirect,
+    });
     if (error) throw new Error(error.message);
   }, []);
 
   const updatePassword = useCallback(async (newPassword: string) => {
     const client = await getSupabaseClient();
-    const { error } = await client.auth.updateUser({ password: newPassword });
-    if (error) throw new Error(error.message);
+    const { data } = await client.auth.getSession();
+    const accessToken = data.session?.access_token;
+    if (!accessToken) {
+      throw new Error('Password recovery session is missing or expired. Please request a new reset link.');
+    }
+
+    const res = await fetch('/api/auth/password-reset/confirm', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ newPassword }),
+    });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(payload?.error || 'Could not update password.');
+    }
+
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    clearAllAuthStorage();
+    setSession(null);
+    setUser(null);
     setPasswordRecoveryMode(false);
   }, []);
 

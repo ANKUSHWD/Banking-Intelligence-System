@@ -10,7 +10,15 @@ import { ConceptNetService } from '../services/conceptnet.service.js';
 import { ChatHistoryService, ChatRecord } from '../services/chat-history.service.js';
 import { CacheService } from '../services/cache.service.js';
 import { AuthenticatedRequest, requireAdmin, requireAuth, requireRole, resolveUserRole } from '../middleware/auth.middleware.js';
-import { sensitiveAiLimiter, sensitiveWriteLimiter } from '../middleware/rate-limit.middleware.js';
+import { sensitiveAiLimiter, sensitiveResetLimiter, sensitiveWriteLimiter } from '../middleware/rate-limit.middleware.js';
+import {
+  consumeRecoverySessionJwt,
+  enforceHttpsResetUrl,
+  issueResetTokenRecord,
+  PASSWORD_RESET_EXPIRY_SECONDS,
+  verifyAndConsumeResetToken,
+} from '../services/password-reset.service.js';
+import { validateUploadSecurity } from '../utils/upload-security.js';
 import { FinancialCalculator, RepaymentFrequency } from '../utils/financial-math.js';
 import { getPublicAuthConfig, supabase } from '../config/supabase.js';
 import { getAllCircuitBreakers } from '../utils/circuit-breaker.js';
@@ -167,6 +175,98 @@ router.get('/auth/config', sensitiveWriteLimiter, (req: Request, res: Response):
   });
 });
 
+/**
+ * Password Reset Request Policy Gate:
+ * Issues cryptographically strong random single-use 15-min token + enforces HTTPS redirect URLs.
+ */
+router.post('/auth/password-reset/request', sensitiveResetLimiter, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      res.status(400).json({ error: 'Please enter a valid account email address.' });
+      return;
+    }
+
+    const isProd = process.env.NODE_ENV === 'production' || process.env.ENFORCE_HTTPS === 'true';
+    const rawOrigin = typeof req.body?.redirectTo === 'string' ? req.body.redirectTo.trim() : req.header('origin');
+    const urlCheck = enforceHttpsResetUrl(rawOrigin, process.env.SITE_URL, isProd);
+    if (!urlCheck.ok) {
+      res.status(400).json({ error: urlCheck.error });
+      return;
+    }
+
+    const issued = await issueResetTokenRecord(email);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({
+      allowed: true,
+      redirectTo: urlCheck.redirectTo,
+      resetToken: issued.token,
+      expiresInSeconds: PASSWORD_RESET_EXPIRY_SECONDS,
+    });
+  } catch (error: any) {
+    console.error('Password reset request error:', error);
+    res.status(500).json({ error: 'Could not initialize password reset.' });
+  }
+});
+
+/**
+ * Password Reset Completion Endpoint:
+ * Enforces HTTPS, validates single-use 15-20m recovery window/token consumption, and rotates password.
+ */
+router.post('/auth/password-reset/confirm', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const isProd = process.env.NODE_ENV === 'production' || process.env.ENFORCE_HTTPS === 'true';
+    const isHttps = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https';
+    const isLocalHost = req.hostname === 'localhost' || req.hostname === '127.0.0.1';
+    if (isProd && !isHttps && !isLocalHost) {
+      res.status(400).json({ error: 'Password reset confirmation requires HTTPS.' });
+      return;
+    }
+
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (
+      newPassword.length < 8 ||
+      newPassword.length > 128 ||
+      !/[A-Za-z]/.test(newPassword) ||
+      !/\d/.test(newPassword)
+    ) {
+      res.status(400).json({
+        error: 'New password must be 8–128 characters and include at least one letter and one number.',
+      });
+      return;
+    }
+
+    const optionalChallenge = typeof req.body?.resetToken === 'string' ? req.body.resetToken.trim() : '';
+    if (optionalChallenge) {
+      const tokRes = await verifyAndConsumeResetToken(optionalChallenge);
+      if (!tokRes.ok) {
+        res.status(400).json({ error: tokRes.error });
+        return;
+      }
+    }
+
+    const recoveryCheck = await consumeRecoverySessionJwt(req.accessToken!, req.authUser?.email);
+    if (!recoveryCheck.ok) {
+      res.status(400).json({ error: recoveryCheck.error });
+      return;
+    }
+
+    const { error: updateErr } = await supabase.auth.admin.updateUserById(req.authUser!.id, {
+      password: newPassword,
+    });
+    if (updateErr) {
+      res.status(400).json({ error: updateErr.message || 'Could not update password.' });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ updated: true });
+  } catch (error: any) {
+    console.error('Password reset confirm error:', error);
+    res.status(500).json({ error: 'Failed to update password.' });
+  }
+});
+
 function parseChatBody(body: any): {
   question: string;
   history: any[];
@@ -316,10 +416,7 @@ router.post(
   requireAuth,
   sensitiveAiLimiter,
   handleSingleFileUpload('audio', async (file, res) => {
-    if (!file.mimetype.startsWith('audio/')) {
-      res.status(400).json({ error: 'Uploaded file must be an audio recording.' });
-      return;
-    }
+    validateUploadSecurity(file, { mode: 'audio' });
     const transcript = await ChatAttachmentService.transcribeSpeechAudio(file.buffer, file.mimetype);
     res.json({ success: true, transcript });
   })
@@ -544,6 +641,12 @@ router.post('/ingest', requireAdmin, sensitiveAiLimiter, (req: Request, res: Res
         req.file.originalname.toLowerCase().endsWith('.pdf');
       if (!isPdf) {
         res.status(400).json({ error: 'Only PDF documents are supported for ingestion.' });
+        return;
+      }
+      try {
+        validateUploadSecurity(req.file, { mode: 'pdf' });
+      } catch (secErr: any) {
+        res.status(400).json({ error: secErr?.message || 'Invalid PDF document.' });
         return;
       }
 

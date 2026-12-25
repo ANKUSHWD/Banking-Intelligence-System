@@ -13,6 +13,7 @@ import {
   logStructured,
   parseOrCreateTraceContext,
 } from './utils/telemetry.js';
+import { evaluateSuspiciousTrafficAndWaf } from './middleware/security-waf.js';
 import { buildSitemapXml } from './utils/sitemap.js';
 
 // Load environment variables
@@ -219,12 +220,48 @@ app.use(
       }
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id'],
-    exposedHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id', 'X-Device-Id'],
+    exposedHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache', 'X-Firewall-Rule', 'X-Firewall-Action', 'X-RateLimit-Factors'],
   })
 );
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Web Application Firewall & suspicious VPN/proxy/scanner distract-and-block layer
+app.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const bodyText =
+      req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0
+        ? JSON.stringify(req.body)
+        : undefined;
+    const decision = await evaluateSuspiciousTrafficAndWaf({
+      method: req.method,
+      rawUrl: req.originalUrl,
+      getHeader: (h) => req.header(h),
+      clientIp: req.ip || req.socket.remoteAddress,
+      bodyText,
+    });
+
+    if (decision.blocked) {
+      if (decision.rule) res.setHeader('X-Firewall-Rule', decision.rule);
+      if (decision.distract) res.setHeader('X-Firewall-Action', 'distract-block');
+      if (decision.delayMs && decision.delayMs > 0) {
+        await new Promise((r) => setTimeout(r, Math.min(decision.delayMs!, 400)));
+      }
+      if (decision.decoyPayload) {
+        res.status(decision.status).json(decision.decoyPayload);
+        return;
+      }
+      res.status(decision.status).json({
+        error: decision.message || 'Blocked by Web Application Firewall.',
+      });
+      return;
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Prevent search engines from indexing JSON API endpoints
 app.use('/api', (_req: Request, res: Response, next: NextFunction) => {

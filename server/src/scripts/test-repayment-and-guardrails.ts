@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 import { FinancialCalculator } from '../utils/financial-math.js';
 import { IndianNumberParser } from '../utils/indian-number-parser.js';

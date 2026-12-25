@@ -3,6 +3,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getEnv } from '../config/runtime-env.js';
+import { validateUploadSecurity } from '../utils/upload-security.js';
 import { PdfParserService } from './pdf-parser.service.js';
 
 const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
@@ -21,10 +22,9 @@ export interface ChatAttachment {
 
 const TEXT_EXTENSIONS = new Set([
   '.txt', '.md', '.markdown', '.csv', '.tsv', '.json', '.jsonl', '.xml',
-  '.yaml', '.yml', '.log', '.html', '.htm', '.css', '.scss', '.js', '.jsx',
+  '.yaml', '.yml', '.log', '.css', '.scss', '.js', '.jsx',
   '.mjs', '.cjs', '.ts', '.tsx', '.py', '.java', '.c', '.cpp', '.h', '.cs',
-  '.go', '.rs', '.rb', '.php', '.sql', '.sh', '.bash', '.ps1', '.env', '.ini',
-  '.toml', '.conf', '.svg',
+  '.go', '.rs', '.rb', '.sql', '.env', '.ini', '.toml', '.conf',
 ]);
 
 const OFFICE_EXTENSIONS = new Set(['.docx', '.xlsx', '.pptx', '.odt', '.ods', '.odp']);
@@ -254,9 +254,10 @@ Return ONLY the spoken words with no commentary, quotes, or timestamps. If no cl
     originalname: string;
     mimetype: string;
   }): Promise<ChatAttachment> {
-    const fileName = file.originalname || 'uploaded-file';
+    const validated = validateUploadSecurity(file, { mode: 'attachment' });
+    const fileName = validated.safeFileName;
     const ext = path.extname(fileName).toLowerCase();
-    let mimeType = (file.mimetype || 'application/octet-stream').toLowerCase();
+    let mimeType = validated.verifiedImageMime || (file.mimetype || 'application/octet-stream').toLowerCase();
     if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
     if (mimeType === 'application/octet-stream' && IMAGE_EXTENSIONS[ext]) {
       mimeType = IMAGE_EXTENSIONS[ext];
