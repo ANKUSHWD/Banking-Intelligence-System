@@ -18,6 +18,7 @@ import {
   logStructured,
   parseOrCreateTraceContext,
 } from '../../server/src/utils/telemetry.js';
+import { buildSitemapXml } from '../../server/src/utils/sitemap.js';
 import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
 import { SAFE_PROMPT_GUARD_REFUSAL } from '../../server/src/services/prompt-guard.service.js';
 import { CardIntelligenceService } from '../../server/src/services/card-intelligence.service.js';
@@ -1424,9 +1425,22 @@ api.delete('/chats/:id', async (c) => {
 
 api.all('*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
 
+api.use('*', async (c, next) => {
+  await next();
+  c.header('X-Robots-Tag', 'noindex, nofollow');
+});
+
 app.onError((err, c) => {
   console.error('Unhandled worker error:', err);
   return c.json({ error: 'Internal server error.' }, 500);
+});
+
+app.get('/sitemap.xml', async (c) => {
+  setRuntimeEnv(c.env);
+  const origin = (getEnv('SITE_URL') || getEnv('VITE_SITE_URL') || new URL(c.req.url).origin).replace(/\/+$/, '');
+  const xml = await buildSitemapXml(origin);
+  c.header('Cache-Control', 'public, max-age=3600');
+  return c.body(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8' });
 });
 
 app.route('/api', api);

@@ -12,6 +12,7 @@ import {
 import { PageContextInfo } from './CardDetailPage';
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
+import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
 interface PopupCitation {
   bankName: string;
@@ -146,12 +147,14 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
       });
 
       if (!response.ok || !response.body) {
-        throw new Error('Stream unavailable');
+        const errJson = await safeReadJson(response);
+        throw new Error(formatApiError(response, errJson, 'Stream unavailable'));
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let didReceiveText = false;
 
       while (true) {
         const { value, done } = await reader.read();
@@ -177,7 +180,8 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, citations: cits } : m))
             );
-          } else if (data.type === 'token' && typeof data.text === 'string') {
+          } else if (data.type === 'token' && typeof data.text === 'string' && data.text.length > 0) {
+            didReceiveText = true;
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId ? { ...m, content: m.content + data.text } : m
@@ -186,8 +190,22 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
           }
         }
       }
+
+      if (!didReceiveText) {
+        throw new Error('Server returned an empty response stream.');
+      }
     } catch (streamErr: any) {
       if (streamErr?.name === 'AbortError' || controller.signal.aborted) return;
+      if (isNetworkError(streamErr)) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: 'You appear to be offline. Check your internet connection and try again.' }
+              : m
+          )
+        );
+        return;
+      }
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
@@ -195,14 +213,17 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
           signal: controller.signal,
           body: JSON.stringify(payload),
         });
-        const json = await res.json();
+        const json = await safeReadJson(res);
+        const replyText = res.ok
+          ? json?.answer || 'The server returned an empty response. Please try asking again.'
+          : formatApiError(res, json, 'Could not retrieve answer.');
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
               ? {
                   ...m,
-                  content: json.answer || json.error || 'Could not retrieve answer.',
-                  citations: Array.isArray(json.citations) ? json.citations : [],
+                  content: replyText,
+                  citations: Array.isArray(json?.citations) ? json.citations : [],
                 }
               : m
           )
@@ -213,7 +234,9 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
             m.id === assistantId
               ? {
                   ...m,
-                  content: err?.message || 'Unable to connect to BankIQ AI right now.',
+                  content: isNetworkError(err)
+                    ? 'You appear to be offline. Check your internet connection and try again.'
+                    : err?.message || 'Unable to connect to BankIQ AI right now.',
                 }
               : m
           )

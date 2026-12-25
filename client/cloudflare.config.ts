@@ -9,7 +9,7 @@ export default defineConfig({
     compatibilityFlags: ['nodejs_compat'],
     assets: {
       notFoundHandling: 'single-page-application',
-      runWorkerFirst: ['/api/*'],
+      runWorkerFirst: ['/api/*', '/sitemap.xml'],
     },
     observability: {
       enabled: true,

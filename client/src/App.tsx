@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { Loader2, ArrowLeft, Compass } from 'lucide-react';
+import { Loader2, ArrowLeft, Compass, WifiOff } from 'lucide-react';
 import { Navbar, ActiveTab } from './components/Navbar.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
 import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
 import { AuthProvider, useAuth } from './contexts/AuthContext.js';
@@ -83,6 +84,20 @@ function AuthenticatedApp() {
   const [popupSignal, setPopupSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
   const [queuedPrompt, setQueuedPrompt] = useState<QueuedPrompt | null>(null);
   const [newChatOnReturnNonce, setNewChatOnReturnNonce] = useState(0);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const isNotFound = resolveRouteState(pathname).isNotFound;
 
@@ -150,7 +165,7 @@ function AuthenticatedApp() {
     setMeta('meta[name="twitter:description"]', meta.description);
 
     const canonicalUrl = `${window.location.origin}${meta.canonicalPath}`;
-    const imageUrl = `${window.location.origin}/logo.svg`;
+    const imageUrl = `${window.location.origin}/og-image.png`;
     setMeta('meta[property="og:url"]', canonicalUrl);
     setMeta('meta[property="og:image"]', imageUrl);
     setMeta('meta[name="twitter:image"]', imageUrl);
@@ -268,7 +283,19 @@ function AuthenticatedApp() {
         onToggleTheme={toggleTheme}
       />
 
+      {!isOnline && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 px-4 py-2 text-xs font-medium flex items-center justify-center gap-2"
+        >
+          <WifiOff className="w-4 h-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>You are offline. Cached views and local Loan EMI calculations remain available; AI chat and sync will resume once connected.</span>
+        </div>
+      )}
+
       <main className="flex-1">
+        <ErrorBoundary>
         {isNotFound ? (
           <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center">
             <div className="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-4">
@@ -334,6 +361,7 @@ function AuthenticatedApp() {
             )}
           </Suspense>
         )}
+        </ErrorBoundary>
       </main>
 
       {!isNotFound && activeTab === 'cards' && selectedCardId && (

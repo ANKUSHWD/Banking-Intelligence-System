@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
+import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
 export interface PageContextInfo {
   view: 'chat' | 'cards' | 'card_detail' | 'loans' | 'documents';
@@ -272,9 +273,12 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
       try {
         const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/profile`);
-        const json = await res.json();
+        const json = await safeReadJson(res);
         if (!res.ok) {
-          throw new Error(json?.error || 'Could not load 360° card profile.');
+          throw new Error(formatApiError(res, json, 'Could not load 360° card profile.'));
+        }
+        if (!json?.card || !json?.profile) {
+          throw new Error('The server returned an empty card profile response.');
         }
         if (!active) return;
         setCard(json.card);
@@ -293,7 +297,11 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         }
       } catch (err: any) {
         if (!active) return;
-        setError(err.message || 'Failed to fetch card profile.');
+        setError(
+          isNetworkError(err)
+            ? 'Unable to connect. Please check your internet connection and retry.'
+            : err?.message || 'Failed to fetch card profile.'
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -328,9 +336,12 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         headers,
         body: JSON.stringify({ benefitTitle }),
       });
-      const json = await res.json();
+      const json = await safeReadJson(res);
       if (!res.ok) {
-        throw new Error(json?.error || 'Failed to inspect benefit conditions.');
+        throw new Error(formatApiError(res, json, 'Failed to inspect benefit conditions.'));
+      }
+      if (!json) {
+        throw new Error('Received an empty response for benefit conditions.');
       }
       if (conditionCacheRef.current.size > 30) conditionCacheRef.current.clear();
       conditionCacheRef.current.set(cacheKey, json);
@@ -372,10 +383,13 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         fetch(`/api/documents/${encodeURIComponent(entry.documentId)}`, { headers }),
         fetch(`/api/documents/${encodeURIComponent(entry.documentId)}/chunks?limit=40`, { headers }),
       ]);
-      const docJson = await docRes.json();
-      const chunksJson = await chunksRes.json();
-      if (!docRes.ok || !docJson.document) {
-        throw new Error(docJson?.error || 'Document metadata not found.');
+      const docJson = await safeReadJson(docRes);
+      const chunksJson = await safeReadJson(chunksRes);
+      if (!docRes.ok) {
+        throw new Error(formatApiError(docRes, docJson, 'Document metadata could not be loaded.'));
+      }
+      if (!docJson?.document) {
+        throw new Error('Document metadata not found.');
       }
       const docData: DocumentReaderState = {
         docId: entry.documentId,

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calculator, ShieldCheck, TrendingUp, Layers, Award, ArrowDownRight, AlertTriangle, Bot } from 'lucide-react';
+import { safeReadJson } from '../lib/http.js';
 
 interface AmortizationRow {
   period?: number;
@@ -66,26 +67,34 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
       if (signal?.aborted) return;
 
       if (response.ok) {
-        const data = await response.json();
-        const installment = data.installmentAmount || data.initialMonthlyEmi || data.regularMonthlyEmi || data.monthlyEmi || 0;
-        setEmi(installment);
-        setTotalInterest(data.totalInterestPaid);
-        setTotalPayment(data.totalPayment);
-        setAmortization(data.amortizationPreview || []);
-        setStandardEmiComparison(data.standardEmiComparison || installment);
-        setInterestSavings(data.interestSavingsVsMonthly || 0);
-        setMonthsSaved(data.monthsSavedVsMonthly || 0);
-        setGuardrailApplied(Boolean(data.guardrailApplied));
-        setGuardrailNotice(data.guardrailNotice || '');
+        const data = await safeReadJson(response);
+        const installment =
+          data?.installmentAmount ??
+          data?.initialMonthlyEmi ??
+          data?.regularMonthlyEmi ??
+          data?.monthlyEmi;
+        if (data && typeof installment === 'number' && Number.isFinite(installment)) {
+          setEmi(installment);
+          setTotalInterest(typeof data.totalInterestPaid === 'number' ? data.totalInterestPaid : 0);
+          setTotalPayment(typeof data.totalPayment === 'number' ? data.totalPayment : installment);
+          setAmortization(Array.isArray(data.amortizationPreview) ? data.amortizationPreview : []);
+          setStandardEmiComparison(
+            typeof data.standardEmiComparison === 'number' ? data.standardEmiComparison : installment
+          );
+          setInterestSavings(typeof data.interestSavingsVsMonthly === 'number' ? data.interestSavingsVsMonthly : 0);
+          setMonthsSaved(typeof data.monthsSavedVsMonthly === 'number' ? data.monthsSavedVsMonthly : 0);
+          setGuardrailApplied(Boolean(data.guardrailApplied));
+          setGuardrailNotice(data.guardrailNotice || '');
 
-        if (data.structureType === 'step_up') {
-          setInitialEmi(data.initialMonthlyEmi);
-          setFinalEmi(data.finalMonthlyEmi);
-          setYearlySchedule(data.yearlyEmiSchedule || []);
-        } else if (data.structureType === 'balloon') {
-          setBalloonAmount(data.balloonAmount || 0);
+          if (data.structureType === 'step_up') {
+            setInitialEmi(typeof data.initialMonthlyEmi === 'number' ? data.initialMonthlyEmi : installment);
+            setFinalEmi(typeof data.finalMonthlyEmi === 'number' ? data.finalMonthlyEmi : installment);
+            setYearlySchedule(Array.isArray(data.yearlyEmiSchedule) ? data.yearlyEmiSchedule : []);
+          } else if (data.structureType === 'balloon') {
+            setBalloonAmount(typeof data.balloonAmount === 'number' ? data.balloonAmount : 0);
+          }
+          return;
         }
-        return;
       }
     } catch (err: any) {
       if (err?.name === 'AbortError' || signal?.aborted) return;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, Database, RefreshCw, Layers, Eye, Trash2, Search, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
+import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
 interface IndexedDoc {
   id: string;
@@ -53,14 +54,17 @@ export const DocumentAnalyzer: React.FC = () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch('/api/documents', { headers });
+      const data = await safeReadJson<{ documents?: IndexedDoc[]; error?: string }>(res);
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error || 'Could not load indexed banking documents.');
+        throw new Error(formatApiError(res, data, 'Could not load indexed banking documents.'));
       }
-      const data = await res.json();
-      setDocuments(data.documents || []);
+      setDocuments(Array.isArray(data?.documents) ? data.documents : []);
     } catch (err: any) {
-      setDocsError(err?.message || 'Could not load indexed banking documents.');
+      setDocsError(
+        isNetworkError(err)
+          ? 'You appear to be offline. Unable to load indexed banking documents.'
+          : err?.message || 'Could not load indexed banking documents.'
+      );
     } finally {
       setLoadingDocs(false);
     }
@@ -205,16 +209,23 @@ export const DocumentAnalyzer: React.FC = () => {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await safeReadJson(response);
       if (!response.ok) {
-        throw new Error(data.error || 'Document ingestion failed.');
+        throw new Error(formatApiError(response, data, 'Document ingestion failed.'));
+      }
+      if (!data) {
+        throw new Error('The server returned an empty ingestion response.');
       }
 
       setIngestStatus(data);
       setFile(null);
       fetchDocuments();
     } catch (err: any) {
-      setErrorMsg(err.message || 'An error occurred during ingestion.');
+      setErrorMsg(
+        isNetworkError(err)
+          ? 'You appear to be offline. Check your internet connection before uploading.'
+          : err?.message || 'An error occurred during ingestion.'
+      );
     } finally {
       setUploading(false);
     }

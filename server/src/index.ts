@@ -12,6 +12,7 @@ import {
   logStructured,
   parseOrCreateTraceContext,
 } from './utils/telemetry.js';
+import { buildSitemapXml } from './utils/sitemap.js';
 
 // Load environment variables
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -224,8 +225,23 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Prevent search engines from indexing JSON API endpoints
+app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 // API Routes
 app.use('/api', apiRoutes);
+
+// Dynamic XML sitemap covering core routes + all active card profile URLs
+app.get('/sitemap.xml', async (req: Request, res: Response) => {
+  const origin = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const xml = await buildSitemapXml(origin);
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
 
 // 404 JSON catch-all for unknown /api routes
 app.use('/api', (_req: Request, res: Response) => {

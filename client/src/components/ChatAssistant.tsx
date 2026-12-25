@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
+import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
 interface Citation {
   bankName: string;
@@ -257,8 +258,11 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
         const res = await fetch('/api/chats', {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!res.ok) return;
-        const data = await res.json();
+        const data = await safeReadJson<{ chats?: Array<{ id: string; title: string; updated_at: string }> }>(res);
+        if (!res.ok) {
+          if (res.status === 401) formatApiError(res, data, 'Session expired.');
+          return;
+        }
         const remoteChats: Array<{ id: string; title: string; updated_at: string }> = Array.isArray(
           data?.chats
         )
@@ -438,8 +442,11 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       const res = await fetch(`/api/chats/${encodeURIComponent(sessionId)}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) return;
-      const data = await res.json();
+      const data = await safeReadJson(res);
+      if (!res.ok) {
+        if (res.status === 401) formatApiError(res, data, 'Session expired.');
+        return;
+      }
       const dbMessages: Array<any> = Array.isArray(data?.messages) ? data.messages : [];
       const mappedMessages: Message[] = dbMessages.map((m) => ({
         id: m.id,
@@ -483,7 +490,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   };
 
   const handleCommitRename = async (sessionId: string) => {
-    const trimmed = renameDraft.replace(/\s+/g, ' ').trim();
+    const trimmed = renameDraft.replace(/\s+/g, ' ').trim().slice(0, 120);
     setRenamingChatId(null);
     if (!trimmed) return;
 
@@ -496,7 +503,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     try {
       const token = await getAccessToken();
       if (!token) return;
-      await fetch(`/api/chats/${encodeURIComponent(sessionId)}`, {
+      const res = await fetch(`/api/chats/${encodeURIComponent(sessionId)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -504,6 +511,9 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
         },
         body: JSON.stringify({ title: trimmed }),
       });
+      if (res.status === 401) {
+        formatApiError(res, null, 'Session expired.');
+      }
     } catch (err) {
       console.warn('Could not rename conversation:', err);
     }
@@ -709,9 +719,12 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
           headers,
           body: formData,
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data?.attachment) {
-          throw new Error(data?.error || `Failed to upload ${file.name}`);
+        const data = await safeReadJson(res);
+        if (!res.ok) {
+          throw new Error(formatApiError(res, data, `Failed to upload ${file.name}`));
+        }
+        if (!data?.attachment) {
+          throw new Error(`The server returned an empty attachment payload for ${file.name}.`);
         }
 
         updateSessionById(targetSessionId, (s) => ({
@@ -889,12 +902,14 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       });
 
       if (!response.ok || !response.body) {
-        throw new Error('Streaming failed, falling back to standard API.');
+        const errData = await safeReadJson(response);
+        throw new Error(formatApiError(response, errData, 'Streaming failed, falling back to standard API.'));
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let didReceiveTokens = false;
 
       while (true) {
         const { value, done } = await reader.read();
@@ -934,6 +949,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                 ),
               }));
             } else if (data.type === 'token') {
+              if (typeof data.text === 'string' && data.text.length > 0) didReceiveTokens = true;
               updateSessionById(currentSessionId, (s) => ({
                 ...s,
                 updatedAt: Date.now(),
@@ -952,8 +968,27 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
           }
         }
       }
+
+      if (!didReceiveTokens) {
+        throw new Error('The AI stream ended with an empty response.');
+      }
     } catch (err: any) {
       if (err?.name === 'AbortError' || streamController.signal.aborted) return;
+      if (isNetworkError(err)) {
+        updateSessionById(currentSessionId, (s) => ({
+          ...s,
+          updatedAt: Date.now(),
+          messages: s.messages.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  content: '⚠️ **Offline:** Unable to reach BankIQ AI. Please reconnect to the internet and try again.',
+                }
+              : m
+          ),
+        }));
+        return;
+      }
       console.warn('Streaming error, executing smooth typewriter REST fallback:', err.message);
       try {
         const fallbackRes = await fetch('/api/chat', {
@@ -961,9 +996,12 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
           headers: authHeaders,
           body: JSON.stringify(requestPayload),
         });
-        const data = await fallbackRes.json().catch(() => ({}));
-        if (!fallbackRes.ok || typeof data?.answer !== 'string') {
-          throw new Error(data?.error || 'Could not generate response.');
+        const data = await safeReadJson(fallbackRes);
+        if (!fallbackRes.ok) {
+          throw new Error(formatApiError(fallbackRes, data, 'Could not generate response.'));
+        }
+        if (typeof data?.answer !== 'string' || !data.answer.trim()) {
+          throw new Error('The server returned an empty AI response. Please try asking again.');
         }
         promoteSessionId(data.chatId, data.chatTitle);
         await animateTextTypewriter(currentSessionId, data.answer, assistantId, {
@@ -980,7 +1018,11 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
             m.id === assistantId
               ? {
                   ...m,
-                  content: `⚠️ **Error:** ${finalErr.message || 'Unable to connect to BankIQ AI right now. Please try again in a moment.'}`,
+                  content: `⚠️ **Error:** ${
+                    isNetworkError(finalErr)
+                      ? 'You appear to be offline. Check your internet connection and try again.'
+                      : finalErr.message || 'Unable to connect to BankIQ AI right now. Please try again in a moment.'
+                  }`,
                 }
               : m
           ),

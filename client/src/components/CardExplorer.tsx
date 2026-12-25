@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CreditCard, Search, Check, ShieldAlert, Coins, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { safeHttpUrl } from '../lib/url.js';
+import { safeReadJson } from '../lib/http.js';
 
 export type CardCategory = 'Travel' | 'Shopping' | 'Cashback' | 'Premium' | 'Fuel & Co-branded' | 'UPI & Secured';
 export type BankSector = 'All' | 'Private Bank' | 'Public Bank';
@@ -178,8 +179,8 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       try {
         const res = await fetch('/api/cards');
         if (res.ok) {
-          const data = await res.json();
-          if (data.cards && data.cards.length > 0) {
+          const data = await safeReadJson<{ cards?: any[] }>(res);
+          if (data?.cards && Array.isArray(data.cards) && data.cards.length > 0) {
             const mapped: CardData[] = data.cards.map((c: any) => ({
               id: c.id,
               cardType: c.category === 'debit_card' ? 'debit_card' : 'credit_card',
@@ -249,8 +250,10 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       });
       if (signal?.aborted) return;
       if (res.ok) {
-        const val = await res.json();
-        setRewardValuation(val);
+        const val = await safeReadJson(res);
+        if (val && typeof val.cashEquivalentInr === 'number') {
+          setRewardValuation(val);
+        }
       }
     } catch (err: any) {
       if (err?.name === 'AbortError') return;

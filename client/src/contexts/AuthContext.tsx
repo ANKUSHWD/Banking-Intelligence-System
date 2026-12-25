@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { clearAllAuthStorage, getSupabaseClient, isGithubOAuthEnabled, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
+import { SESSION_EXPIRED_EVENT } from '../lib/http.js';
 
 interface AuthContextValue {
   user: User | null;
@@ -143,6 +144,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [session]);
+
+  // Sign out cleanly when an API call reports an expired/rejected 401 session
+  useEffect(() => {
+    const handleSessionExpired = async () => {
+      try {
+        const client = await getSupabaseClient();
+        const { data, error } = await client.auth.refreshSession();
+        if (!error && data.session) {
+          setSession(data.session);
+          setUser(data.session.user ?? null);
+          return;
+        }
+        await client.auth.signOut({ scope: 'local' }).catch(() => {});
+      } catch {
+        // Fallback to local cleanup below
+      }
+      clearAllAuthStorage();
+      setSession(null);
+      setUser(null);
+      setPasswordRecoveryMode(false);
+      setAuthConfigError('Your session has expired. Please sign in again.');
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
 
   const signIn = useCallback(async (email: string, password: string, rememberSession: boolean) => {
     clearAllAuthStorage();

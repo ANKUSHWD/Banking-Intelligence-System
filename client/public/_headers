@@ -15,5 +15,14 @@
 /logo.svg
   Cache-Control: public, max-age=86400
 
+/og-image.png
+  Cache-Control: public, max-age=86400
+
 /theme-init.js
   Cache-Control: public, max-age=86400
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
