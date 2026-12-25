@@ -274,3 +274,31 @@ GRANT EXECUTE ON FUNCTION match_documents_hybrid(TEXT, vector, INT, TEXT, TEXT, 
 REVOKE ALL ON TABLE documents, document_chunks, banking_products FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE chats, messages FROM PUBLIC, anon;
 REVOKE TRUNCATE, TRIGGER, REFERENCES ON TABLE chats, messages FROM authenticated;
+
+-- ==============================================================================
+-- TABLES: profiles & user_settings (User Account & Preferences with RLS)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    full_name TEXT,
+    avatar_url TEXT,
+    phone_number TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS user_settings (
+    user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    default_response_language TEXT NOT NULL DEFAULT 'auto'
+        CHECK (default_response_language IN ('auto', 'English', 'Hindi', 'Hinglish')),
+    save_chat_history BOOLEAN NOT NULL DEFAULT TRUE,
+    auto_generate_titles BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_settings ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE profiles, user_settings FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE profiles, user_settings TO authenticated, service_role;

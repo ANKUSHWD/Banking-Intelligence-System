@@ -1,0 +1,476 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Camera,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  Phone,
+  ShieldCheck,
+  Trash2,
+  User,
+} from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext.js';
+import { useAccount } from '../../contexts/AccountContext.js';
+import { UserAvatar } from '../ProfileDropdown.js';
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function formatDateTime(iso?: string | null): string {
+  if (!iso) return 'Not available';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Not available';
+  return d.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export const MyProfileSection: React.FC = () => {
+  const { user } = useAuth();
+  const { profile, authMeta, updateProfile, uploadAvatar, removeAvatar, requestEmailChange } = useAccount();
+
+  const [fullName, setFullName] = useState(profile?.full_name || '');
+  const [phoneNumber, setPhoneNumber] = useState(profile?.phone_number || '');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileFeedback, setProfileFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarFeedback, setAvatarFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [newEmail, setNewEmail] = useState('');
+  const [reauthSecret, setReauthSecret] = useState('');
+  const [changingEmail, setChangingEmail] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [copiedId, setCopiedId] = useState(false);
+
+  useEffect(() => {
+    setFullName(
+      profile?.full_name ||
+        (typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : '') ||
+        ''
+    );
+    setPhoneNumber(profile?.phone_number || '');
+  }, [profile?.full_name, profile?.phone_number, user?.user_metadata?.full_name]);
+
+  const accountId = authMeta?.id || user?.id || '';
+  const currentEmail = authMeta?.email || user?.email || '';
+  const createdAt = authMeta?.createdAt || user?.created_at || profile?.created_at;
+  const hasPasswordIdentity = Boolean(authMeta?.hasPasswordIdentity);
+
+  const handleCopyId = async () => {
+    if (!accountId) return;
+    await navigator.clipboard.writeText(accountId).catch(() => {});
+    setCopiedId(true);
+    window.setTimeout(() => setCopiedId(false), 1800);
+  };
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (!file) return;
+
+    setAvatarFeedback(null);
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setAvatarFeedback({ type: 'error', text: 'Only PNG, JPEG, or WebP images are allowed.' });
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarFeedback({ type: 'error', text: 'Profile picture must be 2 MB or smaller.' });
+      return;
+    }
+
+    setAvatarBusy(true);
+    try {
+      await uploadAvatar(file);
+      setAvatarFeedback({ type: 'success', text: 'Profile picture updated.' });
+    } catch (err: any) {
+      setAvatarFeedback({ type: 'error', text: err?.message || 'Failed to upload profile picture.' });
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setAvatarFeedback(null);
+    setAvatarBusy(true);
+    try {
+      await removeAvatar();
+      setAvatarFeedback({ type: 'success', text: 'Profile picture removed.' });
+    } catch (err: any) {
+      setAvatarFeedback({ type: 'error', text: err?.message || 'Failed to remove profile picture.' });
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileFeedback(null);
+    const trimmedName = fullName.replace(/\s+/g, ' ').trim();
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      setProfileFeedback({ type: 'error', text: 'Full name must be between 2 and 100 characters.' });
+      return;
+    }
+    const trimmedPhone = phoneNumber.trim();
+    if (trimmedPhone && !/^\+?[0-9\s\-()]{7,20}$/.test(trimmedPhone)) {
+      setProfileFeedback({
+        type: 'error',
+        text: 'Phone number must be 7–20 characters using digits, spaces, +, -, or parentheses.',
+      });
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      await updateProfile({
+        full_name: trimmedName,
+        phone_number: trimmedPhone || null,
+      });
+      setProfileFeedback({ type: 'success', text: 'Profile information saved.' });
+    } catch (err: any) {
+      setProfileFeedback({ type: 'error', text: err?.message || 'Could not update profile.' });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleEmailChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailFeedback(null);
+    const candidate = newEmail.trim();
+    if (!candidate || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(candidate)) {
+      setEmailFeedback({ type: 'error', text: 'Please enter a valid new email address.' });
+      return;
+    }
+    if (candidate.toLowerCase() === currentEmail.toLowerCase()) {
+      setEmailFeedback({ type: 'error', text: 'New email must be different from your current email.' });
+      return;
+    }
+    if (!reauthSecret.trim()) {
+      setEmailFeedback({
+        type: 'error',
+        text: hasPasswordIdentity
+          ? 'Enter your current password to authorize an email change.'
+          : 'Enter your current registered email address to confirm.',
+      });
+      return;
+    }
+
+    setChangingEmail(true);
+    try {
+      await requestEmailChange(
+        candidate,
+        hasPasswordIdentity
+          ? { currentPassword: reauthSecret }
+          : { confirmationEmail: reauthSecret.trim() }
+      );
+      setEmailFeedback({
+        type: 'success',
+        text: `Verification email sent to ${candidate}. Confirm the verification link to complete the email update.`,
+      });
+      setNewEmail('');
+      setReauthSecret('');
+    } catch (err: any) {
+      setEmailFeedback({ type: 'error', text: err?.message || 'Could not start email change.' });
+    } finally {
+      setChangingEmail(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Avatar & Identity Card */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <UserAvatar
+            avatarUrl={profile?.avatar_url}
+            fullName={fullName}
+            email={currentEmail}
+            sizeClass="w-20 h-20"
+            textClass="text-2xl"
+          />
+
+          <div className="flex-1 min-w-0 space-y-2">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white truncate">
+                {profile?.full_name || 'BankIQ Member'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{currentEmail}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleAvatarSelected}
+                className="hidden"
+                aria-label="Upload profile picture"
+              />
+              <button
+                type="button"
+                disabled={avatarBusy}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+              >
+                {avatarBusy ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{profile?.avatar_url ? 'Change Photo' : 'Upload Photo'}</span>
+              </button>
+
+              {profile?.avatar_url && (
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={handleRemoveAvatar}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 disabled:opacity-60 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Remove Photo</span>
+                </button>
+              )}
+
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                PNG, JPEG, or WebP · Max 2 MB
+              </span>
+            </div>
+
+            {avatarFeedback && (
+              <div
+                role={avatarFeedback.type === 'error' ? 'alert' : 'status'}
+                className={`text-xs flex items-center gap-1.5 ${
+                  avatarFeedback.type === 'error'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {avatarFeedback.type === 'error' ? (
+                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                )}
+                <span>{avatarFeedback.text}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+          <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3">
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Account Created</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
+              {formatDateTime(createdAt)}
+            </span>
+          </div>
+
+          <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Unique Account ID</span>
+              <code className="font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate block">
+                {accountId}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyId}
+              title="Copy account ID"
+              aria-label="Copy unique account ID"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer flex-shrink-0"
+            >
+              {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Edit Profile Details */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+        <div>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">Personal Details</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Stored in your profile and synced across sessions without affecting chat ownership.
+          </p>
+        </div>
+
+        <form onSubmit={handleSaveProfile} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="profile-full-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Full Name
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
+                <input
+                  id="profile-full-name"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="profile-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Phone Number <span className="text-slate-400 font-normal">(optional)</span>
+              </label>
+              <div className="relative">
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          {profileFeedback && (
+            <div
+              role={profileFeedback.type === 'error' ? 'alert' : 'status'}
+              className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
+                profileFeedback.type === 'error'
+                  ? 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
+                  : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {profileFeedback.type === 'error' ? (
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+              )}
+              <span>{profileFeedback.text}</span>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            >
+              {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {/* Change Registered Email */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Registered Email Address</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Managed by Supabase Auth. Changing your email requires verification and identity confirmation.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+              authMeta?.emailVerified
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {authMeta?.emailVerified ? 'Verified' : 'Unverified'}
+          </span>
+        </div>
+
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs flex flex-col gap-1">
+          <span className="text-slate-500 dark:text-slate-400">Current Email</span>
+          <span className="font-semibold text-slate-900 dark:text-white">{currentEmail}</span>
+          {authMeta?.pendingEmail && (
+            <span className="text-amber-600 dark:text-amber-400 mt-1">
+              Pending verification for: <strong>{authMeta.pendingEmail}</strong>
+            </span>
+          )}
+        </div>
+
+        <form onSubmit={handleEmailChange} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="profile-new-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                New Email Address
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
+                <input
+                  id="profile-new-email"
+                  type="email"
+                  required
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="new-email@example.com"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="profile-email-reauth" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                {hasPasswordIdentity ? 'Current Password (Reauthentication)' : 'Confirm Current Email'}
+              </label>
+              <input
+                id="profile-email-reauth"
+                type={hasPasswordIdentity ? 'password' : 'email'}
+                required
+                value={reauthSecret}
+                onChange={(e) => setReauthSecret(e.target.value)}
+                placeholder={hasPasswordIdentity ? 'Enter current password' : currentEmail}
+                autoComplete="off"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
+              />
+            </div>
+          </div>
+
+          {emailFeedback && (
+            <div
+              role={emailFeedback.type === 'error' ? 'alert' : 'status'}
+              className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
+                emailFeedback.type === 'error'
+                  ? 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
+                  : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {emailFeedback.type === 'error' ? (
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+              )}
+              <span>{emailFeedback.text}</span>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={changingEmail}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+            >
+              {changingEmail && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{changingEmail ? 'Sending Verification...' : 'Change Email'}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+};

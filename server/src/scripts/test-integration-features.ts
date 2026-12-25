@@ -356,10 +356,17 @@ async function run() {
     });
     assert.strictEqual(chatCreateRes.status, 201);
 
+    const badAuthDelete = await fetch(`${BASE_API}/account`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({ confirmation: 'DELETE', currentPassword: 'WrongPassword123!' }),
+    });
+    assert.strictEqual(badAuthDelete.status, 401);
+
     const accountDelRes = await fetch(`${BASE_API}/account`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
-      body: JSON.stringify({ confirmation: 'DELETE' }),
+      body: JSON.stringify({ confirmation: 'DELETE', currentPassword: testPassword }),
     });
     assert.strictEqual(accountDelRes.status, 200);
     const delJson: any = await accountDelRes.json();

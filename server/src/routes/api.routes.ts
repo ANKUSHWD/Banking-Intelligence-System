@@ -8,6 +8,7 @@ import { IngestionService } from '../services/ingestion.service.js';
 import { RetrievalService } from '../services/retrieval.service.js';
 import { ConceptNetService } from '../services/conceptnet.service.js';
 import { ChatHistoryService, ChatRecord } from '../services/chat-history.service.js';
+import { AccountError, AccountService, MAX_AVATAR_BYTES } from '../services/account.service.js';
 import { CacheService } from '../services/cache.service.js';
 import { AuthenticatedRequest, requireAdmin, requireAuth, requireRole, resolveUserRole } from '../middleware/auth.middleware.js';
 import { sensitiveAiLimiter, sensitiveResetLimiter, sensitiveWriteLimiter } from '../middleware/rate-limit.middleware.js';
@@ -96,9 +97,13 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit
 });
+const avatarUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_AVATAR_BYTES }, // 2MB limit for profile pictures
+});
 
 // Prevent browser/proxy/CDN caching on authenticated user & document endpoints
-router.use(['/chat', '/chats', '/documents', '/ingest', '/search'], (_req, res, next) => {
+router.use(['/chat', '/chats', '/account', '/documents', '/ingest', '/search'], (_req, res, next) => {
   res.setHeader('Cache-Control', 'private, no-store');
   next();
 });
@@ -438,11 +443,14 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
       return;
     }
 
+    const userSettings = await AccountService.getUserSettings(req.userSupabase!, req.authUser!.id);
+    const effectivePersist = persist && (Boolean(chatId) || userSettings.save_chat_history);
+
     const { chat, effectiveHistory, handledError } = await resolveAuthenticatedChat(
       req,
       res,
       chatId,
-      persist,
+      effectivePersist,
       history
     );
     if (handledError) return;
@@ -453,7 +461,8 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
       effectiveQuestion,
       effectiveHistory,
       attachments,
-      pageContext
+      pageContext,
+      userSettings.default_response_language
     );
 
     let chatTitle = chat?.title;
@@ -476,6 +485,7 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
           retrievedChunksCount: ragResult.retrievedChunksCount,
           ...(isBlockedTurn ? { blocked: true } : {}),
         },
+        autoGenerateTitle: userSettings.auto_generate_titles,
       });
       chatTitle = saved.chatTitle;
     }
@@ -508,11 +518,14 @@ router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: Authent
       return;
     }
 
+    const userSettings = await AccountService.getUserSettings(req.userSupabase!, req.authUser!.id);
+    const effectivePersist = persist && (Boolean(chatId) || userSettings.save_chat_history);
+
     const { chat, effectiveHistory, handledError } = await resolveAuthenticatedChat(
       req,
       res,
       chatId,
-      persist,
+      effectivePersist,
       history
     );
     if (handledError) return;
@@ -529,7 +542,8 @@ router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: Authent
       effectiveQuestion,
       effectiveHistory,
       attachments,
-      pageContext
+      pageContext,
+      userSettings.default_response_language
     );
 
     let streamedAnswer = '';
@@ -590,6 +604,7 @@ router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: Authent
                 retrievedChunksCount: streamMeta.retrievedChunksCount,
                 ...(isBlockedTurn ? { blocked: true } : {}),
               },
+              autoGenerateTitle: userSettings.auto_generate_titles,
             });
             finalTitle = saved.chatTitle;
           }
@@ -1346,6 +1361,17 @@ router.patch('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Authe
   }
 });
 
+router.delete('/chats', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const result = await AccountService.deleteAllChats(req.userSupabase!, req.authUser!);
+    res.json({ deleted: true, ...result });
+  } catch (error: any) {
+    console.error('Delete all chats error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to delete conversations.' });
+  }
+});
+
 router.delete('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const chatId = String(req.params.id || '').trim();
@@ -1370,38 +1396,122 @@ router.delete('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Auth
 });
 
 /**
+ * Authenticated User Account, Profile, Avatar, Settings, Security & Data Export/Deletion
+ */
+router.get('/account', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const account = await AccountService.getAccount(req.userSupabase!, req.authUser!);
+    res.json(account);
+  } catch (error: any) {
+    console.error('Get account error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to load account.' });
+  }
+});
+
+router.patch('/account/profile', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const profile = await AccountService.updateProfile(req.userSupabase!, req.authUser!, req.body);
+    res.json({ profile });
+  } catch (error: any) {
+    console.error('Update profile error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to update profile.' });
+  }
+});
+
+router.post('/account/avatar', requireAuth, sensitiveWriteLimiter, (req: AuthenticatedRequest, res: Response): void => {
+  avatarUpload.single('avatar')(req, res, async (uploadErr: any) => {
+    if (uploadErr) {
+      const msg = uploadErr?.code === 'LIMIT_FILE_SIZE'
+        ? 'Avatar image must be 2 MB or smaller.'
+        : uploadErr?.message || 'Avatar upload failed.';
+      res.status(400).json({ error: msg });
+      return;
+    }
+    try {
+      if (!req.file) {
+        res.status(400).json({ error: 'Please choose an image file (PNG, JPEG, or WebP).' });
+        return;
+      }
+      const profile = await AccountService.uploadAvatar(req.userSupabase!, req.authUser!, req.file);
+      res.json({ profile });
+    } catch (error: any) {
+      console.error('Upload avatar error:', error);
+      const status = error instanceof AccountError ? error.status : 500;
+      res.status(status).json({ error: error?.message || 'Failed to upload profile picture.' });
+    }
+  });
+});
+
+router.delete('/account/avatar', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const profile = await AccountService.removeAvatar(req.userSupabase!, req.authUser!);
+    res.json({ profile });
+  } catch (error: any) {
+    console.error('Remove avatar error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to remove profile picture.' });
+  }
+});
+
+router.patch('/account/settings', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const settings = await AccountService.updateSettings(req.userSupabase!, req.authUser!, req.body);
+    res.json({ settings });
+  } catch (error: any) {
+    console.error('Update settings error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to save settings.' });
+  }
+});
+
+router.post('/account/reauthenticate', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    await AccountService.verifyReauthentication(req.authUser!, {
+      currentPassword: req.body?.currentPassword,
+      confirmationEmail: req.body?.confirmationEmail,
+    });
+    res.json({ verified: true });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? error.status : 401;
+    res.status(status).json({ error: error?.message || 'Identity verification failed.' });
+  }
+});
+
+router.get('/account/export', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const rawScope = typeof req.query.scope === 'string' ? req.query.scope.trim().toLowerCase() : 'all';
+    const scope = rawScope === 'account' || rawScope === 'chats' ? rawScope : 'all';
+    const exported = await AccountService.exportAccountData(req.userSupabase!, req.authUser!, scope);
+    res.json(exported);
+  } catch (error: any) {
+    console.error('Export account data error:', error);
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to export user data.' });
+  }
+});
+
+/**
  * Self-service DPDP / GDPR Account & Personal Data Deletion
  */
 router.delete('/account', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const confirmation = typeof req.body?.confirmation === 'string' ? req.body.confirmation.trim() : '';
-    if (confirmation !== 'DELETE') {
-      res.status(400).json({ error: 'Explicit confirmation ("DELETE") is required.' });
-      return;
-    }
-
-    const userId = req.authUser!.id;
-    const { error: msgErr } = await req.userSupabase!.from('messages').delete().eq('user_id', userId);
-    if (msgErr) {
-      throw new Error(`Failed deleting user messages: ${msgErr.message}`);
-    }
-    const { error: chatErr } = await req.userSupabase!.from('chats').delete().eq('user_id', userId);
-    if (chatErr) {
-      throw new Error(`Failed deleting user chats: ${chatErr.message}`);
-    }
-    const { error: authErr } = await supabase.auth.admin.deleteUser(userId);
-    if (authErr) {
-      throw new Error(`Failed deleting authentication user: ${authErr.message}`);
-    }
+    await AccountService.deleteAccountPermanently(req.userSupabase!, req.authUser!, {
+      confirmation: req.body?.confirmation,
+      currentPassword: req.body?.currentPassword,
+      confirmationEmail: req.body?.confirmationEmail,
+    });
 
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({
       deleted: true,
-      message: 'Account and all associated conversation data deleted permanently.',
+      message: 'Account and all associated profile, image, and conversation data deleted permanently.',
     });
   } catch (error: any) {
     console.error('Delete account error:', error);
-    res.status(500).json({ error: 'Failed to delete account data.' });
+    const status = error instanceof AccountError ? error.status : 500;
+    res.status(status).json({ error: error?.message || 'Failed to delete account data.' });
   }
 });
 

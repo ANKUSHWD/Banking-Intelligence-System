@@ -1,16 +1,25 @@
 import React from 'react';
 import { Bot, CreditCard, Calculator, FileText, Landmark, Sun, Moon } from 'lucide-react';
+import { ProfileDropdown } from './ProfileDropdown.js';
+import type { AccountSection } from '../contexts/AccountContext.js';
 
 export type ActiveTab = 'chat' | 'cards' | 'loans' | 'documents';
 
 interface NavbarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
+  onOpenAccount?: (section: AccountSection) => void;
   theme?: 'dark' | 'light';
   onToggleTheme?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, theme = 'dark', onToggleTheme }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  onSelectTab,
+  onOpenAccount,
+  theme = 'dark',
+  onToggleTheme,
+}) => {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md transition-colors duration-150">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -90,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, theme = 
           </button>
         </nav>
 
-        {/* Theme Toggle */}
+        {/* Theme Toggle & User Profile */}
         <div className="flex items-center space-x-2.5">
           {onToggleTheme && (
             <button
@@ -107,6 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, theme = 
                 <Moon className="w-4 h-4 text-sky-600" aria-hidden="true" />
               )}
             </button>
+          )}
+          {onOpenAccount && (
+            <ProfileDropdown onSelectAccountSection={onOpenAccount} direction="down" variant="navbar" />
           )}
         </div>
       </div>

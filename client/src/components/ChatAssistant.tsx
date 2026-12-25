@@ -20,10 +20,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  LogOut,
   Edit2,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
+import { AccountSection, useAccount } from '../contexts/AccountContext.js';
+import { ProfileDropdown } from './ProfileDropdown.js';
 import { safeHttpUrl } from '../lib/url.js';
 import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
@@ -121,6 +122,7 @@ interface ChatAssistantProps {
   onConsumeQueuedPrompt?: (id: number) => void;
   newChatOnReturnNonce?: number;
   onOpenLegal?: (section: 'privacy' | 'terms') => void;
+  onOpenAccount?: (section: AccountSection) => void;
 }
 
 const CATEGORIZED_QUESTIONS = [
@@ -181,8 +183,10 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   onConsumeQueuedPrompt,
   newChatOnReturnNonce = 0,
   onOpenLegal,
+  onOpenAccount,
 }) => {
-  const { user, getAccessToken, signOut } = useAuth();
+  const { user, getAccessToken } = useAuth();
+  const { settings, chatRefreshNonce } = useAccount();
   const initialFreshRef = useRef<ChatSession | null>(null);
   if (!initialFreshRef.current) {
     initialFreshRef.current = createEmptySession();
@@ -284,7 +288,12 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
 
         setSessions((prev) => {
           const activeDraft = prev.find((s) => s.id === activeSessionIdRef.current && !s.isPersisted);
-          return activeDraft ? [activeDraft, ...mapped] : [createEmptySession(), ...mapped];
+          const next = activeDraft ? [activeDraft, ...mapped] : [createEmptySession(), ...mapped];
+          if (!next.some((s) => s.id === activeSessionIdRef.current)) {
+            setActiveSessionId(next[0].id);
+            activeSessionIdRef.current = next[0].id;
+          }
+          return next;
         });
       } catch (err) {
         console.warn('Could not load saved chats:', err);
@@ -296,7 +305,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [user?.id, getAccessToken]);
+  }, [user?.id, getAccessToken, chatRefreshNonce]);
 
   const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
     messagesEndRef.current?.scrollIntoView({ behavior });
@@ -837,7 +846,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     const isFirstUserTurn = !targetSession.messages.some((m) => m.role === 'user');
     updateSessionById(targetSessionId, (s) => ({
       ...s,
-      title: isFirstUserTurn ? deriveChatTitle(effectiveQuestion) : s.title,
+      title: isFirstUserTurn && settings.auto_generate_titles ? deriveChatTitle(effectiveQuestion) : s.title,
       updatedAt: Date.now(),
       messages: [...s.messages, userMsg, assistantPlaceholder],
     }));
@@ -1181,7 +1190,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       {sidebarOpen && (
         <aside
           aria-label="Chat History"
-          className="fixed top-[7.5rem] bottom-0 left-0 z-40 w-72 md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-[#0b0f17] border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-hidden"
+          className="fixed top-[7.5rem] bottom-0 left-0 z-40 w-72 md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-[#0b0f17] border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-visible"
         >
           {/* Sidebar Header */}
           <div className="px-3 pt-3 pb-2 flex items-center justify-between">
@@ -1341,44 +1350,26 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
 
           {/* User Account Footer (shown only when signed in) */}
           {user && (
-            <div className="p-3 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/50">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
-                User Account
-              </p>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center space-x-2 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs font-semibold flex-shrink-0">
-                    {(user?.user_metadata?.full_name || user?.email || 'U').slice(0, 1).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    {user?.user_metadata?.full_name && (
-                      <p className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
-                        {user.user_metadata.full_name}
-                      </p>
-                    )}
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate" title={user?.email}>
-                      {user?.email}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  title="Sign out"
-                  aria-label="Sign out"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer flex-shrink-0"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-              {onOpenLegal && (
-                <div className="mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
+            <div className="p-2 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/50 space-y-1.5">
+              {!settings.save_chat_history && (
+                <p className="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                  Chat history saving paused in Settings
+                </p>
+              )}
+              {onOpenAccount ? (
+                <ProfileDropdown
+                  onSelectAccountSection={onOpenAccount}
+                  direction="up"
+                  variant="sidebar"
+                />
+              ) : onOpenLegal ? (
+                <div className="px-2 py-1 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
                   <button
                     type="button"
                     onClick={() => onOpenLegal('privacy')}
                     className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
                   >
-                    Privacy &amp; Data Deletion
+                    Privacy
                   </button>
                   <button
                     type="button"
@@ -1388,7 +1379,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                     Terms &amp; Disclaimers
                   </button>
                 </div>
-              )}
+              ) : null}
             </div>
           )}
         </aside>

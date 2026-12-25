@@ -55,6 +55,20 @@ async function runClientUnitTests() {
   });
   assert.strictEqual(privacyMeta.canonicalPath, '/privacy');
   assert.strictEqual(privacyMeta.robots, 'index, follow');
+
+  const accountMeta = getRouteSeoMeta({
+    activeTab: 'chat',
+    selectedCardId: null,
+    cardPageContext: null,
+    legalPage: null,
+    accountSection: 'security',
+    isNotFound: false,
+    isAuthGate: false,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.strictEqual(accountMeta.canonicalPath, '/account/security');
+  assert.strictEqual(accountMeta.robots, 'noindex, nofollow');
   console.log('✅ Client SEO metadata unit tests passed');
 
   // 3. Client HTTP Error & Network Helpers

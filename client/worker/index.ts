@@ -38,6 +38,7 @@ import { ChatAttachmentService } from '../../server/src/services/chat-attachment
 import { IngestionService } from '../../server/src/services/ingestion.service.js';
 import { RetrievalService } from '../../server/src/services/retrieval.service.js';
 import { ChatHistoryService, ChatRecord } from '../../server/src/services/chat-history.service.js';
+import { AccountError, AccountService, MAX_AVATAR_BYTES } from '../../server/src/services/account.service.js';
 import { FinancialCalculator, RepaymentFrequency } from '../../server/src/utils/financial-math.js';
 import type { BankingDocType } from '../../server/src/types/index.js';
 
@@ -506,6 +507,14 @@ api.use('/chats', async (c, next) => {
   await next();
   c.header('Cache-Control', 'private, no-store');
 });
+api.use('/account/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
+api.use('/account', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+});
 api.use('/documents/*', async (c, next) => {
   await next();
   c.header('Cache-Control', 'private, no-store');
@@ -733,15 +742,24 @@ api.post('/chat', async (c) => {
       return c.json({ error: 'Field `question` or at least one attachment is required.' }, 400);
     }
 
-    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, persist, history);
+    const authUser = c.get('authUser')!;
+    const userSupabase = c.get('userSupabase')!;
+    const userSettings = await AccountService.getUserSettings(userSupabase, authUser.id);
+    const effectivePersist = persist && (Boolean(chatId) || userSettings.save_chat_history);
+
+    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, effectivePersist, history);
     if (chatErr) return chatErr;
 
     const effectiveQuestion = question || 'Please analyze the uploaded file(s) and summarize the key details.';
-    const ragResult = await GeminiRagService.answerBankingQuery(effectiveQuestion, effectiveHistory, attachments, pageContext);
+    const ragResult = await GeminiRagService.answerBankingQuery(
+      effectiveQuestion,
+      effectiveHistory,
+      attachments,
+      pageContext,
+      userSettings.default_response_language
+    );
 
     let chatTitle = chat?.title;
-    const authUser = c.get('authUser');
-    const userSupabase = c.get('userSupabase');
     if (chat && authUser && userSupabase && ragResult.answer) {
       const isBlockedTurn = ragResult.answer.trim() === SAFE_PROMPT_GUARD_REFUSAL;
       const attachmentNames = attachments
@@ -761,6 +779,7 @@ api.post('/chat', async (c) => {
           retrievedChunksCount: ragResult.retrievedChunksCount,
           ...(isBlockedTurn ? { blocked: true } : {}),
         },
+        autoGenerateTitle: userSettings.auto_generate_titles,
       });
       chatTitle = saved.chatTitle;
     }
@@ -794,12 +813,15 @@ api.post('/chat/stream', async (c) => {
       return c.json({ error: 'Field `question` or at least one attachment is required.' }, 400);
     }
 
-    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, persist, history);
+    const authUser = c.get('authUser')!;
+    const userSupabase = c.get('userSupabase')!;
+    const userSettings = await AccountService.getUserSettings(userSupabase, authUser.id);
+    const effectivePersist = persist && (Boolean(chatId) || userSettings.save_chat_history);
+
+    const { chat, effectiveHistory, errorResponse: chatErr } = await resolveAuthenticatedChat(c, chatId, effectivePersist, history);
     if (chatErr) return chatErr;
 
     const effectiveQuestion = question || 'Please analyze the uploaded file(s) and summarize the key details.';
-    const authUser = c.get('authUser');
-    const userSupabase = c.get('userSupabase');
     const encoder = new TextEncoder();
 
     const readable = new ReadableStream({
@@ -810,7 +832,8 @@ api.post('/chat/stream', async (c) => {
             effectiveQuestion,
             effectiveHistory,
             attachments,
-            pageContext
+            pageContext,
+            userSettings.default_response_language
           );
           let streamedAnswer = '';
           let streamMeta: any = {};
@@ -861,6 +884,7 @@ api.post('/chat/stream', async (c) => {
                     retrievedChunksCount: streamMeta.retrievedChunksCount,
                     ...(isBlockedTurn ? { blocked: true } : {}),
                   },
+                  autoGenerateTitle: userSettings.auto_generate_titles,
                 });
                 finalTitle = saved.chatTitle;
               }
@@ -1514,6 +1538,21 @@ api.patch('/chats/:id', async (c) => {
   }
 });
 
+api.delete('/chats', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const result = await AccountService.deleteAllChats(c.get('userSupabase')!, c.get('authUser')!);
+    return c.json({ deleted: true, ...result });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to delete conversations.' }, status);
+  }
+});
+
 api.delete('/chats/:id', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
@@ -1533,6 +1572,138 @@ api.delete('/chats/:id', async (c) => {
   }
 });
 
+api.get('/account', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const account = await AccountService.getAccount(c.get('userSupabase')!, c.get('authUser')!);
+    return c.json(account);
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to load account.' }, status);
+  }
+});
+
+api.patch('/account/profile', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const profile = await AccountService.updateProfile(c.get('userSupabase')!, c.get('authUser')!, body);
+    return c.json({ profile });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to update profile.' }, status);
+  }
+});
+
+api.post('/account/avatar', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const body = await c.req.parseBody();
+    const uploaded = body.avatar;
+    if (!(uploaded instanceof File)) {
+      return c.json({ error: 'Please choose an image file (PNG, JPEG, or WebP).' }, 400);
+    }
+    if (uploaded.size > MAX_AVATAR_BYTES) {
+      return c.json({ error: 'Avatar image must be 2 MB or smaller.' }, 400);
+    }
+    const buffer = Buffer.from(await uploaded.arrayBuffer());
+    const profile = await AccountService.uploadAvatar(c.get('userSupabase')!, c.get('authUser')!, {
+      buffer,
+      originalname: uploaded.name || 'avatar.png',
+      mimetype: uploaded.type || 'application/octet-stream',
+    });
+    return c.json({ profile });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to upload profile picture.' }, status);
+  }
+});
+
+api.delete('/account/avatar', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const profile = await AccountService.removeAvatar(c.get('userSupabase')!, c.get('authUser')!);
+    return c.json({ profile });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to remove profile picture.' }, status);
+  }
+});
+
+api.patch('/account/settings', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const settings = await AccountService.updateSettings(c.get('userSupabase')!, c.get('authUser')!, body);
+    return c.json({ settings });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to save settings.' }, status);
+  }
+});
+
+api.post('/account/reauthenticate', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    await AccountService.verifyReauthentication(c.get('authUser')!, {
+      currentPassword: body?.currentPassword,
+      confirmationEmail: body?.confirmationEmail,
+    });
+    return c.json({ verified: true });
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 401;
+    return c.json({ error: error?.message || 'Identity verification failed.' }, status);
+  }
+});
+
+api.get('/account/export', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  try {
+    const rawScope = (c.req.query('scope') || 'all').trim().toLowerCase();
+    const scope = rawScope === 'account' || rawScope === 'chats' ? rawScope : 'all';
+    const exported = await AccountService.exportAccountData(c.get('userSupabase')!, c.get('authUser')!, scope);
+    return c.json(exported);
+  } catch (error: any) {
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to export user data.' }, status);
+  }
+});
+
 api.delete('/account', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
@@ -1543,30 +1714,21 @@ api.delete('/account', async (c) => {
   if (errorResponse) return errorResponse;
 
   try {
-    const confirmation = typeof body?.confirmation === 'string' ? body.confirmation.trim() : '';
-    if (confirmation !== 'DELETE') {
-      return c.json({ error: 'Explicit confirmation ("DELETE") is required.' }, 400);
-    }
-
-    const userId = c.get('authUser')!.id;
-    const db = c.get('userSupabase')!;
-    const { error: msgErr } = await db.from('messages').delete().eq('user_id', userId);
-    if (msgErr) throw new Error(msgErr.message);
-
-    const { error: chatErr } = await db.from('chats').delete().eq('user_id', userId);
-    if (chatErr) throw new Error(chatErr.message);
-
-    const { error: deleteUserErr } = await supabase.auth.admin.deleteUser(userId);
-    if (deleteUserErr) throw new Error(deleteUserErr.message);
+    await AccountService.deleteAccountPermanently(c.get('userSupabase')!, c.get('authUser')!, {
+      confirmation: body?.confirmation,
+      currentPassword: body?.currentPassword,
+      confirmationEmail: body?.confirmationEmail,
+    });
 
     c.header('Cache-Control', 'private, no-store');
     return c.json({
       deleted: true,
-      message: 'Account and all associated conversation data deleted permanently.',
+      message: 'Account and all associated profile, image, and conversation data deleted permanently.',
     });
   } catch (error: any) {
     console.error('Delete account error:', error);
-    return c.json({ error: 'Failed to delete account data.' }, 500);
+    const status = error instanceof AccountError ? (error.status as any) : 500;
+    return c.json({ error: error?.message || 'Failed to delete account data.' }, status);
   }
 });
 

@@ -201,6 +201,18 @@ export class ChatHistoryService {
     return true;
   }
 
+  static async deleteAllChats(db: SupabaseClient, userId: string): Promise<void> {
+    const { error: msgErr } = await db.from('messages').delete().eq('user_id', userId);
+    if (msgErr) {
+      throw new Error(`Failed to delete conversation messages: ${msgErr.message}`);
+    }
+
+    const { error: chatErr } = await db.from('chats').delete().eq('user_id', userId);
+    if (chatErr) {
+      throw new Error(`Failed to delete conversations: ${chatErr.message}`);
+    }
+  }
+
   /**
    * Loads only a bounded recent window of messages from PostgreSQL for Gemini conversational context.
    */
@@ -240,6 +252,7 @@ export class ChatHistoryService {
       userMetadata?: Record<string, any>;
       assistantContent: string;
       assistantMetadata?: Record<string, any>;
+      autoGenerateTitle?: boolean;
     }
   ): Promise<{ chatTitle: string }> {
     const nowMs = Date.now();
@@ -270,7 +283,8 @@ export class ChatHistoryService {
       throw new Error(`Failed to save chat messages: ${insertErr.message}`);
     }
 
-    const shouldAutoTitle = !chat.title || chat.title === 'New Chat';
+    const shouldAutoTitle =
+      params.autoGenerateTitle !== false && (!chat.title || chat.title === 'New Chat');
     const nextTitle = shouldAutoTitle ? deriveChatTitle(params.userContent) : chat.title;
 
     const { error: updateErr } = await db

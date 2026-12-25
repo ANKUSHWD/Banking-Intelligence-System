@@ -18,7 +18,8 @@ interface AuthContextValue {
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
-  signOut: (options?: { localOnly?: boolean }) => Promise<void>;
+  signOut: (options?: { localOnly?: boolean; global?: boolean }) => Promise<void>;
+  refreshUser: () => Promise<User | null>;
   getAccessToken: () => Promise<string | null>;
   clearPasswordRecoveryMode: () => void;
 }
@@ -321,13 +322,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw new Error(error.message);
   }, []);
 
-  const signOut = useCallback(async (options?: { localOnly?: boolean }) => {
+  const signOut = useCallback(async (options?: { localOnly?: boolean; global?: boolean }) => {
     suppressExpiryErrorRef.current = true;
     setAuthConfigError(null);
     sessionRef.current = null;
     try {
       const client = await getSupabaseClient();
-      await client.auth.signOut(options?.localOnly ? { scope: 'local' } : undefined);
+      const scope = options?.global ? 'global' : options?.localOnly ? 'local' : undefined;
+      await client.auth.signOut(scope ? { scope } : undefined);
     } finally {
       clearAllAuthStorage();
       setSession(null);
@@ -336,6 +338,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTimeout(() => {
         suppressExpiryErrorRef.current = false;
       }, 500);
+    }
+  }, []);
+
+  const refreshUser = useCallback(async (): Promise<User | null> => {
+    try {
+      const client = await getSupabaseClient();
+      const { data, error } = await client.auth.getUser();
+      if (!error && data?.user) {
+        setUser(data.user);
+        return data.user;
+      }
+      return null;
+    } catch {
+      return null;
     }
   }, []);
 
@@ -384,6 +400,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updatePassword,
         resendVerification,
         signOut,
+        refreshUser,
         getAccessToken,
         clearPasswordRecoveryMode,
       }}

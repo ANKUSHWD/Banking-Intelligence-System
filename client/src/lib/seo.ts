@@ -1,5 +1,6 @@
 import type { ActiveTab } from '../components/Navbar.js';
 import type { PageContextInfo } from '../components/CardDetailPage.js';
+import type { AccountSection } from '../contexts/AccountContext.js';
 
 export interface RouteSeoMeta {
   title: string;
@@ -14,6 +15,7 @@ export function getRouteSeoMeta(params: {
   selectedCardId: string | null;
   cardPageContext: PageContextInfo | null;
   legalPage?: 'privacy' | 'terms' | null;
+  accountSection?: AccountSection | null;
   isNotFound: boolean;
   isAuthGate: boolean;
   passwordRecoveryMode: boolean;
@@ -24,6 +26,7 @@ export function getRouteSeoMeta(params: {
     selectedCardId,
     cardPageContext,
     legalPage,
+    accountSection,
     isNotFound,
     isAuthGate,
     passwordRecoveryMode,
@@ -58,6 +61,22 @@ export function getRouteSeoMeta(params: {
       description: 'Sign in to access your persistent BankIQ Indian banking conversations and document intelligence.',
       robots: 'noindex, nofollow',
       canonicalPath: '/',
+      jsonLd: null,
+    };
+  }
+
+  if (accountSection) {
+    const labels: Record<AccountSection, string> = {
+      profile: 'My Profile',
+      settings: 'Settings',
+      security: 'Security',
+      privacy: 'Data & Privacy',
+    };
+    return {
+      title: `${labels[accountSection]} | BankIQ`,
+      description: 'Manage your BankIQ user profile, preferences, security, and personal data.',
+      robots: 'noindex, nofollow',
+      canonicalPath: `/account/${accountSection}`,
       jsonLd: null,
     };
   }

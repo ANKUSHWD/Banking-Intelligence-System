@@ -1,0 +1,722 @@
+{
+  "task_id": "conversation-bbf0a5fb2caca0c0bd66c74c",
+  "session_key": "conversation-bbf0a5fb2caca0c0bd66c74c",
+  "contract": "./contract.json",
+  "phase": "recon",
+  "completed_criteria": [],
+  "pending_criteria": [],
+  "files_touched": [
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\App.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\AccountPages.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\ChatAssistant.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\LegalPage.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\Navbar.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\ProfileDropdown.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\account\\DataPrivacySection.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\account\\MyProfileSection.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\account\\SecuritySection.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\account\\SettingsSection.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\contexts\\AccountContext.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\contexts\\AuthContext.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\lib\\seo.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\tests\\lib.test.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\worker\\index.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\migrations\\005_user_profiles_settings_and_avatars.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\schema.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\config\\supabase.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\routes\\api.routes.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\test-account-management.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\test-integration-features.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\account.service.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\chat-history.service.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\gemini-rag.service.ts"
+  ],
+  "known_failures": [],
+  "read_files": [
+    "C:\\Users\\Abhishek Gangwar\\.gemini\\antigravity\\brain\\0f522983-6971-4f63-bf07-8eb45c1fd8d8\\.system_generated\\tasks\\task-174.log",
+    "C:\\Users\\Abhishek Gangwar\\.gemini\\antigravity\\brain\\0f522983-6971-4f63-bf07-8eb45c1fd8d8\\.system_generated\\tasks\\task-202.log",
+    "C:\\Users\\Abhishek Gangwar\\.gemini\\config\\plugins\\gravitas-native\\skills\\gravitas\\SKILL.md",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\cloudflare.config.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\package.json",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\public\\_headers",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\App.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\AuthPages.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\ChatAssistant.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\LegalPage.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\Navbar.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\contexts\\AuthContext.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\index.css",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\lib\\http.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\lib\\seo.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\lib\\supabase.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\tests\\lib.test.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\vite.config.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\worker\\index.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\migrations\\001_chats_rls_and_performance_indexes.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\migrations\\002_enable_rls_catalog_tables.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\migrations\\003_db_integrity_indexes_and_least_privilege.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\migrations\\004_shared_cache_and_rate_limits.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\database\\schema.sql",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\package.json",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\package.json",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\config\\postgres.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\config\\supabase.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\index.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\middleware\\auth.middleware.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\routes\\api.routes.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\run-migrations.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\test-auth-multitenant.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\test-database-audit.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\scripts\\test-integration-features.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\chat-history.service.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\gemini-rag.service.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\services\\password-reset.service.ts",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\server\\src\\utils\\upload-security.ts"
+  ],
+  "background_tasks": [],
+  "impact_graph": {
+    "client/src/App.tsx": {
+      "callers": [
+        "client/.cloudflare/output/v1/workers/default/assets/assets/index-C1Mx7cQN.js",
+        "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-DRCVc3p3.js",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/main.tsx",
+        "server/src/scripts/sync-credit-cards.ts",
+        "server/src/services/card-intelligence.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [
+        "client/src/main.tsx"
+      ],
+      "symbols": [
+        "normalizePathname",
+        "resolveRouteState",
+        "AuthenticatedApp",
+        "App"
+      ],
+      "co_changed": [
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/CardExplorer.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/src/components/LoanCalculator.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/components/AuthPages.tsx",
+        "client/src/index.css",
+        "client/src/lib/seo.ts"
+      ]
+    },
+    "client/src/components/AccountPages.tsx": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "AccountPagesProps"
+      ],
+      "co_changed": []
+    },
+    "client/src/components/ChatAssistant.tsx": {
+      "callers": [
+        "client/.cloudflare/types/index.d.ts",
+        "client/src/App.tsx",
+        "server/src/scripts/test-phase6-e2e.ts",
+        "server/src/services/chat-history.service.ts",
+        "server/src/services/gemini-rag.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "Citation",
+        "QueryAnalysis",
+        "getHostname",
+        "getOfficialSources",
+        "UploadedAttachment",
+        "Message",
+        "ChatSession",
+        "QueuedPrompt",
+        "ChatAssistantProps",
+        "nowTimeLabel",
+        "formatDbTimestamp",
+        "createEmptySession",
+        "deriveChatTitle",
+        "DateGroupLabel",
+        "getDateGroupLabel"
+      ],
+      "co_changed": [
+        "client/src/App.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/components/CardExplorer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/worker/index.ts",
+        "server/src/index.ts",
+        "server/src/routes/api.routes.ts",
+        "client/src/components/AuthPages.tsx"
+      ]
+    },
+    "client/src/components/LegalPage.tsx": {
+      "callers": [
+        "client/src/App.tsx"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "LegalSection",
+        "LegalPageProps"
+      ],
+      "co_changed": [
+        "client/public/sitemap.xml",
+        "client/src/App.tsx",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/lib/seo.ts",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/scripts/test-integration-features.ts",
+        "server/src/utils/sitemap.ts"
+      ]
+    },
+    "client/src/components/Navbar.tsx": {
+      "callers": [
+        "client/src/App.tsx",
+        "client/src/lib/seo.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "ActiveTab",
+        "NavbarProps"
+      ],
+      "co_changed": [
+        "client/src/App.tsx",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/CardExplorer.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/src/components/LoanCalculator.tsx",
+        "client/src/index.css",
+        ".gitignore"
+      ]
+    },
+    "client/src/components/ProfileDropdown.tsx": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "ProfileDropdownProps"
+      ],
+      "co_changed": []
+    },
+    "client/src/components/account/DataPrivacySection.tsx": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "SavedChatSummary"
+      ],
+      "co_changed": []
+    },
+    "client/src/components/account/MyProfileSection.tsx": {
+      "callers": [
+        "client/src/components/account/SecuritySection.tsx"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "formatDateTime"
+      ],
+      "co_changed": []
+    },
+    "client/src/components/account/SecuritySection.tsx": {
+      "callers": [
+        "client/src/components/account/MyProfileSection.tsx"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "formatDateTime"
+      ],
+      "co_changed": []
+    },
+    "client/src/components/account/SettingsSection.tsx": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [],
+      "co_changed": []
+    },
+    "client/src/contexts/AccountContext.tsx": {
+      "callers": [
+        "client/.cloudflare/output/v1/workers/default/assets/assets/index-C1Mx7cQN.js",
+        "client/src/App.tsx",
+        "client/src/components/AccountPages.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/Navbar.tsx",
+        "client/src/components/ProfileDropdown.tsx",
+        "client/src/components/account/DataPrivacySection.tsx",
+        "client/src/components/account/MyProfileSection.tsx",
+        "client/src/components/account/SecuritySection.tsx",
+        "client/src/components/account/SettingsSection.tsx",
+        "client/src/lib/seo.ts",
+        "server/src/services/account.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "ResponseLanguagePreference",
+        "AccountSection",
+        "UserProfile",
+        "UserSettings",
+        "AuthMetaSummary",
+        "ReauthInput",
+        "AccountContextValue",
+        "downloadJsonFile",
+        "useAccount"
+      ],
+      "co_changed": []
+    },
+    "client/src/contexts/AuthContext.tsx": {
+      "callers": [
+        "client/.cloudflare/output/v1/workers/default/assets/assets/index-C1Mx7cQN.js",
+        "client/src/App.tsx",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/src/components/LegalPage.tsx",
+        "client/src/components/ProfileDropdown.tsx",
+        "client/src/components/account/DataPrivacySection.tsx",
+        "client/src/components/account/MyProfileSection.tsx",
+        "client/src/components/account/SecuritySection.tsx",
+        "client/src/contexts/AccountContext.tsx"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "AuthContextValue",
+        "useAuth"
+      ],
+      "co_changed": [
+        "client/src/components/ChatAssistant.tsx",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/index.ts",
+        "client/src/App.tsx",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "server/src/middleware/auth.middleware.ts",
+        "server/src/services/gemini-rag.service.ts"
+      ]
+    },
+    "client/src/lib/seo.ts": {
+      "callers": [
+        "client/src/App.tsx",
+        "client/tests/lib.test.ts"
+      ],
+      "tests": [
+        "client/tests/lib.test.ts"
+      ],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "RouteSeoMeta",
+        "getRouteSeoMeta"
+      ],
+      "co_changed": [
+        "client/src/App.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/public/sitemap.xml",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/CardExplorer.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "server/src/routes/api.routes.ts"
+      ]
+    },
+    "client/tests/lib.test.ts": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [],
+      "co_changed": [
+        ".github/workflows/ci.yml",
+        ".gitignore",
+        ".gravitas/repo-index.json",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/.evidence.lock",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/.state.lock",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/contract.json",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/coverage.json",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/evidence.jsonl",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/failures.jsonl",
+        ".gravitas/sessions/conversation-8739badf630039444bdaf31f/state.json"
+      ]
+    },
+    "client/worker/index.ts": {
+      "callers": [
+        "server/src/middleware/auth.middleware.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/services/chat-history.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "client/worker/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "WorkerUserSupabase",
+        "WorkerAuthUser",
+        "WorkerEnv",
+        "AppVariables",
+        "isValidUuid",
+        "isSafeHttpUrl",
+        "escapeLikePattern",
+        "parsePaginationParams",
+        "paginateItems",
+        "extractBearerToken",
+        "checkWorkerAuthFailureLimit",
+        "recordWorkerAuthFailure",
+        "parseChatBody"
+      ],
+      "co_changed": [
+        "server/src/routes/api.routes.ts",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "server/src/index.ts",
+        "server/src/services/gemini-rag.service.ts",
+        "package.json",
+        "server/src/services/card-intelligence.service.ts",
+        "client/cloudflare.config.ts",
+        "client/public/_headers",
+        "client/src/App.tsx"
+      ]
+    },
+    "database/migrations/005_user_profiles_settings_and_avatars.sql": {
+      "callers": [],
+      "tests": [],
+      "config": [],
+      "importers": [],
+      "symbols": [],
+      "co_changed": []
+    },
+    "database/schema.sql": {
+      "callers": [],
+      "tests": [],
+      "config": [],
+      "importers": [],
+      "symbols": [],
+      "co_changed": []
+    },
+    "server/src/config/supabase.ts": {
+      "callers": [
+        "client/src/contexts/AccountContext.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/lib/supabase.ts",
+        "client/worker/index.ts",
+        "server/src/middleware/auth.middleware.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/services/account.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "resolveSupabaseConfig",
+        "getSupabaseClient",
+        "createUserSupabaseClient",
+        "createStatelessAnonClient",
+        "getPublicAuthConfig"
+      ],
+      "co_changed": [
+        "server/src/services/gemini-rag.service.ts",
+        ".gitignore",
+        "client/package-lock.json",
+        "client/package.json",
+        "client/src/components/AuthPages.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/lib/supabase.ts",
+        "client/vite.config.ts",
+        "client/worker/index.ts",
+        "package.json"
+      ]
+    },
+    "server/src/routes/api.routes.ts": {
+      "callers": [
+        "client/worker/index.ts",
+        "server/src/services/chat-history.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "parsePaginationParams",
+        "paginateItems",
+        "isValidUuid",
+        "isSafeHttpUrl",
+        "escapeLikePattern",
+        "parseChatBody",
+        "handleSingleFileUpload"
+      ],
+      "co_changed": [
+        "client/worker/index.ts",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "server/src/index.ts",
+        "server/src/services/gemini-rag.service.ts",
+        "client/src/components/AuthPages.tsx",
+        "package.json",
+        "server/src/middleware/auth.middleware.ts",
+        "server/src/services/card-intelligence.service.ts",
+        "server/src/services/retrieval.service.ts"
+      ]
+    },
+    "server/src/scripts/test-account-management.ts": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [],
+      "co_changed": []
+    },
+    "server/src/scripts/test-integration-features.ts": {
+      "callers": [],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "rawHttpGet"
+      ],
+      "co_changed": [
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "client/src/App.tsx",
+        "package.json",
+        "server/src/index.ts",
+        "server/src/middleware/rate-limit.middleware.ts",
+        ".github/workflows/backup-db.yml",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "server/src/services/account.service.ts": {
+      "callers": [
+        "client/src/components/account/SettingsSection.tsx",
+        "client/src/contexts/AccountContext.tsx",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts"
+      ],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "ResponseLanguagePreference",
+        "ProfileRecord",
+        "UserSettingsRecord",
+        "AuthMetaSummary",
+        "AccountSummary",
+        "AccountError",
+        "getMetadataFullName",
+        "getMetadataAvatarUrl",
+        "AccountService"
+      ],
+      "co_changed": []
+    },
+    "server/src/services/chat-history.service.ts": {
+      "callers": [
+        "client/src/components/ChatAssistant.tsx",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts"
+      ],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "ChatRecord",
+        "MessageRecord",
+        "isValidUuid",
+        "deriveChatTitle",
+        "ChatHistoryService"
+      ],
+      "co_changed": [
+        "server/src/routes/api.routes.ts",
+        "server/src/services/card-intelligence.service.ts",
+        "server/src/services/gemini-rag.service.ts",
+        "server/src/services/retrieval.service.ts",
+        "client/index.html",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/contexts/AuthContext.tsx"
+      ]
+    },
+    "server/src/services/gemini-rag.service.ts": {
+      "callers": [
+        "client/src/components/ChatAssistant.tsx",
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/scripts/test-phase6-e2e.ts",
+        "server/src/scripts/test-prompt-guard.ts",
+        "server/src/scripts/test-repayment-and-guardrails.ts",
+        "server/src/services/card-intelligence.service.ts",
+        "server/src/services/chat-history.service.ts",
+        "server/src/services/prompt-guard.service.ts"
+      ],
+      "tests": [],
+      "config": [
+        "package.json",
+        "server/package.json",
+        "server/tsconfig.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "getGeminiKey",
+        "getGenAI",
+        "isDailyQuota429",
+        "getShortRetryDelayMs",
+        "ChatHistoryInput",
+        "ChatAttachmentInput",
+        "PageContextInput",
+        "cleanSourceTitle",
+        "selectRelevantAttachmentText",
+        "sanitizeAttachments",
+        "extractHistoryText",
+        "normalizeChatHistory",
+        "CalculationParams",
+        "QueryAnalysis",
+        "RagResponse",
+        "GeminiRagService"
+      ],
+      "co_changed": [
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/services/card-intelligence.service.ts",
+        "client/src/contexts/AuthContext.tsx",
+        "server/src/middleware/auth.middleware.ts",
+        "server/src/services/embedding.service.ts",
+        "server/src/services/retrieval.service.ts",
+        "client/src/components/AuthPages.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/ChatAssistant.tsx"
+      ]
+    }
+  },
+  "last_successful_action": null,
+  "next_action": "Begin reconnaissance; formalize criteria for strict verification",
+  "created_at": "2026-12-25T19:47:24.819900+00:00",
+  "last_updated": "2026-12-25T20:04:21.383976+00:00",
+  "verification_targets": [
+    "client/package.json",
+    "client/tests/lib.test.ts",
+    "client/tsconfig.json",
+    "client/worker/tsconfig.json",
+    "package.json",
+    "server/package.json",
+    "server/tsconfig.json"
+  ]
+}

@@ -6,6 +6,7 @@ import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
 import type { LegalSection } from './components/LegalPage.js';
 import { AuthProvider, useAuth } from './contexts/AuthContext.js';
+import { AccountProvider, type AccountSection } from './contexts/AccountContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
 
 const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
@@ -16,6 +17,7 @@ const CardDetailPage = lazy(() => import('./components/CardDetailPage.js').then(
 const FloatingAskBankIQ = lazy(() => import('./components/FloatingAskBankIQ.js').then((m) => ({ default: m.FloatingAskBankIQ })));
 const AuthPages = lazy(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
 const LegalPage = lazy(() => import('./components/LegalPage.js').then((m) => ({ default: m.LegalPage })));
+const AccountPages = lazy(() => import('./components/AccountPages.js').then((m) => ({ default: m.AccountPages })));
 
 const RouteFallback = () => (
   <div
@@ -56,29 +58,39 @@ function normalizePathname(raw: string): string {
 }
 
 const UUID_PATH_REGEX = /^\/cards\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const ACCOUNT_PATHS: Record<string, AccountSection> = {
+  '/account/profile': 'profile',
+  '/account/settings': 'settings',
+  '/account/security': 'security',
+  '/account/privacy': 'privacy',
+};
 
 function resolveRouteState(rawPath: string): {
   pathname: string;
   tab: ActiveTab;
   cardId: string | null;
   legalPage: LegalSection | null;
+  accountSection: AccountSection | null;
   isNotFound: boolean;
 } {
   const pathname = normalizePathname(rawPath);
   if (pathname === '/privacy') {
-    return { pathname, tab: 'chat', cardId: null, legalPage: 'privacy', isNotFound: false };
+    return { pathname, tab: 'chat', cardId: null, legalPage: 'privacy', accountSection: null, isNotFound: false };
   }
   if (pathname === '/terms') {
-    return { pathname, tab: 'chat', cardId: null, legalPage: 'terms', isNotFound: false };
+    return { pathname, tab: 'chat', cardId: null, legalPage: 'terms', accountSection: null, isNotFound: false };
+  }
+  if (pathname in ACCOUNT_PATHS) {
+    return { pathname, tab: 'chat', cardId: null, legalPage: null, accountSection: ACCOUNT_PATHS[pathname], isNotFound: false };
   }
   const cardMatch = pathname.match(UUID_PATH_REGEX);
   if (cardMatch) {
-    return { pathname, tab: 'cards', cardId: cardMatch[1], legalPage: null, isNotFound: false };
+    return { pathname, tab: 'cards', cardId: cardMatch[1], legalPage: null, accountSection: null, isNotFound: false };
   }
   if (pathname in PATH_TO_TAB) {
-    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, legalPage: null, isNotFound: false };
+    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, legalPage: null, accountSection: null, isNotFound: false };
   }
-  return { pathname, tab: 'chat', cardId: null, legalPage: null, isNotFound: true };
+  return { pathname, tab: 'chat', cardId: null, legalPage: null, accountSection: null, isNotFound: true };
 }
 
 function AuthenticatedApp() {
@@ -90,6 +102,7 @@ function AuthenticatedApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(initialRoute.cardId);
   const [legalPage, setLegalPage] = useState<LegalSection | null>(initialRoute.legalPage);
+  const [accountSection, setAccountSection] = useState<AccountSection | null>(initialRoute.accountSection);
   const [cardPageContext, setCardPageContext] = useState<PageContextInfo | null>(null);
   const [popupSignal, setPopupSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
   const [queuedPrompt, setQueuedPrompt] = useState<QueuedPrompt | null>(null);
@@ -118,6 +131,7 @@ function AuthenticatedApp() {
       setActiveTab(next.tab);
       setSelectedCardId(next.cardId);
       setLegalPage(next.legalPage);
+      setAccountSection(next.accountSection);
       if (!next.cardId) {
         setCardPageContext(null);
         setPopupSignal(null);
@@ -158,6 +172,7 @@ function AuthenticatedApp() {
       selectedCardId,
       cardPageContext,
       legalPage,
+      accountSection,
       isNotFound,
       isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && !legalPage && (passwordRecoveryMode || !user),
       passwordRecoveryMode,
@@ -194,7 +209,7 @@ function AuthenticatedApp() {
     } else if (existingDynamic) {
       existingDynamic.remove();
     }
-  }, [activeTab, selectedCardId, legalPage, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
+  }, [activeTab, selectedCardId, legalPage, accountSection, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -207,6 +222,7 @@ function AuthenticatedApp() {
       setPathname(nextPath);
     }
     setPopupSignal(null);
+    setAccountSection(null);
     setSelectedCardId(cardId);
   };
 
@@ -228,14 +244,28 @@ function AuthenticatedApp() {
       window.history.pushState({}, '', nextPath);
       setPathname(nextPath);
     }
-    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound && !legalPage) {
+    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound && !legalPage && !accountSection) {
       setNewChatOnReturnNonce((n) => n + 1);
+    }
+    setLegalPage(null);
+    setAccountSection(null);
+    setSelectedCardId(null);
+    setCardPageContext(null);
+    setPopupSignal(null);
+    setActiveTab(nextTab);
+  };
+
+  const handleOpenAccount = (section: AccountSection) => {
+    const nextPath = `/account/${section}`;
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
+      window.history.pushState({ accountSection: section }, '', nextPath);
+      setPathname(nextPath);
     }
     setLegalPage(null);
     setSelectedCardId(null);
     setCardPageContext(null);
     setPopupSignal(null);
-    setActiveTab(nextTab);
+    setAccountSection(section);
   };
 
   const handleOpenLegal = (section: LegalSection) => {
@@ -244,6 +274,7 @@ function AuthenticatedApp() {
       window.history.pushState({ legalPage: section }, '', nextPath);
       setPathname(nextPath);
     }
+    setAccountSection(null);
     setLegalPage(section);
     setSelectedCardId(null);
     setPopupSignal(null);
@@ -256,6 +287,7 @@ function AuthenticatedApp() {
       window.history.pushState({}, '', '/');
       setPathname('/');
     }
+    setAccountSection(null);
     setSelectedCardId(null);
     setCardPageContext(null);
     setPopupSignal(null);
@@ -279,6 +311,7 @@ function AuthenticatedApp() {
           <Navbar
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
+            onOpenAccount={handleOpenAccount}
             theme={theme}
             onToggleTheme={toggleTheme}
           />
@@ -336,6 +369,7 @@ function AuthenticatedApp() {
       <Navbar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+        onOpenAccount={handleOpenAccount}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -379,74 +413,71 @@ function AuthenticatedApp() {
         ) : (
           <Suspense fallback={<RouteFallback />}>
             {/* Keep ChatAssistant mounted across tab switches & keyed by user.id for strict user isolation */}
-            <div className={activeTab === 'chat' ? 'block animate-page-enter' : 'hidden'}>
+            <div className={!accountSection && activeTab === 'chat' ? 'block animate-page-enter' : 'hidden'}>
               <ChatAssistant
                 key={user?.id || 'guest'}
-                isActive={activeTab === 'chat'}
+                isActive={!accountSection && activeTab === 'chat'}
                 queuedPrompt={queuedPrompt}
                 onConsumeQueuedPrompt={handleConsumeQueuedPrompt}
                 newChatOnReturnNonce={newChatOnReturnNonce}
                 onOpenLegal={handleOpenLegal}
+                onOpenAccount={handleOpenAccount}
               />
             </div>
-            {activeTab === 'cards' && (
-              <div key={selectedCardId ? `card-${selectedCardId}` : 'cards-explorer'} className="animate-page-enter">
-                {selectedCardId ? (
-                  <CardDetailPage
-                    cardId={selectedCardId}
-                    onSelectCardId={handleOpenCard}
-                    onBack={handleCloseCard}
-                    onAskCardAi={handleOpenFloatingAiForCard}
-                    onContextUpdate={(ctx) => setCardPageContext(ctx)}
-                  />
-                ) : (
-                  <CardExplorer
-                    onAskAboutCard={enqueuePromptToChat}
-                    onSelectCard={handleOpenCard}
-                  />
+            {accountSection ? (
+              <div key={`account-${accountSection}`} className="animate-page-enter">
+                <AccountPages
+                  section={accountSection}
+                  onSelectSection={handleOpenAccount}
+                  onBack={() => handleSelectTab('chat')}
+                />
+              </div>
+            ) : (
+              <>
+                {activeTab === 'cards' && (
+                  <div key={selectedCardId ? `card-${selectedCardId}` : 'cards-explorer'} className="animate-page-enter">
+                    {selectedCardId ? (
+                      <CardDetailPage
+                        cardId={selectedCardId}
+                        onSelectCardId={handleOpenCard}
+                        onBack={handleCloseCard}
+                        onAskCardAi={handleOpenFloatingAiForCard}
+                        onContextUpdate={(ctx) => setCardPageContext(ctx)}
+                      />
+                    ) : (
+                      <CardExplorer
+                        onAskAboutCard={enqueuePromptToChat}
+                        onSelectCard={handleOpenCard}
+                      />
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-            {activeTab === 'loans' && (
-              <div key="loans" className="animate-page-enter">
-                <LoanCalculator onAskAboutLoan={enqueuePromptToChat} />
-              </div>
-            )}
-            {activeTab === 'documents' && (
-              <div key="documents" className="animate-page-enter">
-                <DocumentAnalyzer />
-              </div>
+                {activeTab === 'loans' && (
+                  <div key="loans" className="animate-page-enter">
+                    <LoanCalculator onAskAboutLoan={enqueuePromptToChat} />
+                  </div>
+                )}
+                {activeTab === 'documents' && (
+                  <div key="documents" className="animate-page-enter">
+                    <DocumentAnalyzer />
+                  </div>
+                )}
+              </>
             )}
           </Suspense>
         )}
         </ErrorBoundary>
       </main>
 
-      {(activeTab !== 'chat' || isNotFound) && (
+      {(activeTab !== 'chat' || isNotFound) && !accountSection && (
         <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-4 px-4 text-center text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
           <div className="flex flex-wrap items-center justify-center gap-3 font-medium">
             <button
               type="button"
-              onClick={() => handleOpenLegal('privacy')}
+              onClick={() => handleOpenAccount('privacy')}
               className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
             >
-              Privacy Policy &amp; Cookie Disclosure
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => handleOpenLegal('terms')}
-              className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
-            >
-              Terms of Service
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => handleOpenLegal('privacy')}
-              className="hover:text-rose-600 dark:hover:text-rose-400 underline underline-offset-2 cursor-pointer"
-            >
-              Data Deletion Request
+              Data &amp; Privacy
             </button>
           </div>
           <p>
@@ -455,7 +486,7 @@ function AuthenticatedApp() {
         </footer>
       )}
 
-      {!isNotFound && activeTab === 'cards' && selectedCardId && (
+      {!isNotFound && !accountSection && activeTab === 'cards' && selectedCardId && (
         <Suspense fallback={null}>
           <FloatingAskBankIQ
             pageContext={
@@ -475,7 +506,9 @@ function AuthenticatedApp() {
 export function App() {
   return (
     <AuthProvider>
-      <AuthenticatedApp />
+      <AccountProvider>
+        <AuthenticatedApp />
+      </AccountProvider>
     </AuthProvider>
   );
 }

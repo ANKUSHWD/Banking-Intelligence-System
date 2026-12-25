@@ -72,6 +72,16 @@ export function createUserSupabaseClient(accessToken: string): SupabaseClient {
   });
 }
 
+export function createStatelessAnonClient(): SupabaseClient {
+  const { supabaseUrl, supabaseAnonKey, supabaseKey } = resolveSupabaseConfig();
+  return createClient(supabaseUrl, supabaseAnonKey || supabaseKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
 export function getPublicAuthConfig() {
   const { supabaseUrl, supabaseAnonKey } = resolveSupabaseConfig();
   return {
