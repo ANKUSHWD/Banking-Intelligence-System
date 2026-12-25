@@ -15,8 +15,24 @@ const FloatingAskBankIQ = lazy(() => import('./components/FloatingAskBankIQ.js')
 const AuthPages = lazy(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
 
 const RouteFallback = () => (
-  <div className="min-h-[50vh] flex items-center justify-center text-slate-500 dark:text-slate-400">
-    <Loader2 className="w-6 h-6 animate-spin text-sky-500" />
+  <div
+    aria-busy="true"
+    aria-label="Loading view"
+    className="max-w-7xl mx-auto px-4 py-6 space-y-6 animate-pulse"
+  >
+    <div className="h-8 w-56 rounded-xl bg-slate-200 dark:bg-slate-800" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="h-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+        <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-6 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-16 w-full rounded-xl bg-slate-100 dark:bg-slate-800/70" />
+      </div>
+      <div className="h-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+        <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-6 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-16 w-full rounded-xl bg-slate-100 dark:bg-slate-800/70" />
+      </div>
+    </div>
   </div>
 );
 
@@ -240,7 +256,7 @@ function AuthenticatedApp() {
         ) : (
           <Suspense fallback={<RouteFallback />}>
             {/* Keep ChatAssistant mounted across tab switches & keyed by user.id for strict user isolation */}
-            <div className={activeTab === 'chat' ? 'block' : 'hidden'}>
+            <div className={activeTab === 'chat' ? 'block animate-page-enter' : 'hidden'}>
               <ChatAssistant
                 key={user?.id || 'guest'}
                 isActive={activeTab === 'chat'}
@@ -249,33 +265,44 @@ function AuthenticatedApp() {
                 newChatOnReturnNonce={newChatOnReturnNonce}
               />
             </div>
-            {activeTab === 'cards' &&
-              (selectedCardId ? (
-                <CardDetailPage
-                  cardId={selectedCardId}
-                  onSelectCardId={(id) => {
-                    setPopupSignal(null);
-                    setSelectedCardId(id);
-                  }}
-                  onBack={() => {
-                    setSelectedCardId(null);
-                    setCardPageContext(null);
-                    setPopupSignal(null);
-                  }}
-                  onAskCardAi={handleOpenFloatingAiForCard}
-                  onContextUpdate={(ctx) => setCardPageContext(ctx)}
-                />
-              ) : (
-                <CardExplorer
-                  onAskAboutCard={enqueuePromptToChat}
-                  onSelectCard={(cardId) => {
-                    setPopupSignal(null);
-                    setSelectedCardId(cardId);
-                  }}
-                />
-              ))}
-            {activeTab === 'loans' && <LoanCalculator onAskAboutLoan={enqueuePromptToChat} />}
-            {activeTab === 'documents' && <DocumentAnalyzer />}
+            {activeTab === 'cards' && (
+              <div key={selectedCardId ? `card-${selectedCardId}` : 'cards-explorer'} className="animate-page-enter">
+                {selectedCardId ? (
+                  <CardDetailPage
+                    cardId={selectedCardId}
+                    onSelectCardId={(id) => {
+                      setPopupSignal(null);
+                      setSelectedCardId(id);
+                    }}
+                    onBack={() => {
+                      setSelectedCardId(null);
+                      setCardPageContext(null);
+                      setPopupSignal(null);
+                    }}
+                    onAskCardAi={handleOpenFloatingAiForCard}
+                    onContextUpdate={(ctx) => setCardPageContext(ctx)}
+                  />
+                ) : (
+                  <CardExplorer
+                    onAskAboutCard={enqueuePromptToChat}
+                    onSelectCard={(cardId) => {
+                      setPopupSignal(null);
+                      setSelectedCardId(cardId);
+                    }}
+                  />
+                )}
+              </div>
+            )}
+            {activeTab === 'loans' && (
+              <div key="loans" className="animate-page-enter">
+                <LoanCalculator onAskAboutLoan={enqueuePromptToChat} />
+              </div>
+            )}
+            {activeTab === 'documents' && (
+              <div key="documents" className="animate-page-enter">
+                <DocumentAnalyzer />
+              </div>
+            )}
           </Suspense>
         )}
       </main>

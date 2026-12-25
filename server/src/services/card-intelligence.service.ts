@@ -159,20 +159,28 @@ const OFFICIAL_BANK_URLS: Record<string, string> = {
   'City Union Bank': 'https://www.cityunionbank.com/',
 };
 
+let memProfileCache: Record<string, { sig: string; profile: CardProfile360Payload }> | null = null;
+
 function readCache(): Record<string, { sig: string; profile: CardProfile360Payload }> {
+  if (memProfileCache) return memProfileCache;
   try {
-    if (!fs.existsSync(CACHE_FILE)) return {};
-    return JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')) || {};
+    if (!fs.existsSync(CACHE_FILE)) {
+      memProfileCache = {};
+      return memProfileCache;
+    }
+    memProfileCache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')) || {};
+    return memProfileCache!;
   } catch {
-    return {};
+    memProfileCache = {};
+    return memProfileCache;
   }
 }
 
 function writeCacheEntry(cardId: string, sig: string, profile: CardProfile360Payload) {
+  const current = readCache();
+  current[cardId] = { sig, profile };
   cacheWriteLock = cacheWriteLock.then(() => {
     try {
-      const current = readCache();
-      current[cardId] = { sig, profile };
       fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
       const tmp = `${CACHE_FILE}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(current), 'utf8');

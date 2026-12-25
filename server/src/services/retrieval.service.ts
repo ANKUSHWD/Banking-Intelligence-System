@@ -11,6 +11,67 @@ export interface RetrievalFilters {
   matchCount?: number;
 }
 
+interface LocalKbEntry {
+  relPath: string;
+  docBank: string;
+  docProduct: string;
+  body: string;
+  searchHaystack: string;
+  meta: Record<string, any>;
+}
+
+let cachedLocalKbEntries: LocalKbEntry[] | null = null;
+
+function loadLocalKbEntries(): LocalKbEntry[] {
+  if (cachedLocalKbEntries) return cachedLocalKbEntries;
+  const kbRoot = path.resolve(process.cwd(), '../BankIQ-Knowledge-Base');
+  if (!fs.existsSync(kbRoot)) {
+    cachedLocalKbEntries = [];
+    return cachedLocalKbEntries;
+  }
+
+  const entries: LocalKbEntry[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'Structured-Data') walk(full);
+      } else if (entry.name.endsWith('.md') && entry.name !== 'overview.md') {
+        const raw = fs.readFileSync(full, 'utf8');
+        const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+        if (!fmMatch) continue;
+
+        const meta: Record<string, any> = {};
+        for (const line of fmMatch[1].split(/\r?\n/)) {
+          const colon = line.indexOf(':');
+          if (colon === -1) continue;
+          const k = line.slice(0, colon).trim();
+          try {
+            meta[k] = JSON.parse(line.slice(colon + 1).trim());
+          } catch {
+            meta[k] = line.slice(colon + 1).trim();
+          }
+        }
+
+        const docBank = String(meta.bankName || '');
+        const docProduct = String(meta.title || path.basename(full, '.md')).replace(/&amp;/gi, '&');
+        const body = fmMatch[2].trim();
+        entries.push({
+          relPath: path.relative(kbRoot, full).replace(/\\/g, '/'),
+          docBank,
+          docProduct,
+          body,
+          searchHaystack: `${docBank} ${docProduct} ${body.slice(0, 12000)}`.toLowerCase(),
+          meta,
+        });
+      }
+    }
+  };
+  walk(kbRoot);
+  cachedLocalKbEntries = entries;
+  return cachedLocalKbEntries;
+}
+
 export class RetrievalService {
   /**
    * Executes Hybrid Search (Reciprocal Rank Fusion of Cosine Vector + BM25 FTS)
@@ -167,8 +228,8 @@ export class RetrievalService {
     queryText: string,
     filters: RetrievalFilters = {}
   ): HybridSearchResult[] {
-    const kbRoot = path.resolve(process.cwd(), '../BankIQ-Knowledge-Base');
-    if (!fs.existsSync(kbRoot)) return [];
+    const entries = loadLocalKbEntries();
+    if (entries.length === 0) return [];
 
     const { bankName, productName, matchCount = 5 } = filters;
     const keywords = Array.from(
@@ -182,87 +243,58 @@ export class RetrievalService {
 
     const candidates: Array<{ score: number; result: HybridSearchResult }> = [];
 
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name !== 'Structured-Data') walk(full);
-        } else if (entry.name.endsWith('.md') && entry.name !== 'overview.md') {
-          const raw = fs.readFileSync(full, 'utf8');
-          const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-          if (!fmMatch) continue;
+    for (const entry of entries) {
+      const { relPath, docBank, docProduct, body, searchHaystack, meta } = entry;
+      if (bankName && !docBank.toLowerCase().includes(bankName.toLowerCase())) continue;
+      if (productName && !docProduct.toLowerCase().includes(productName.toLowerCase())) {
+        if (!body.slice(0, 2000).toLowerCase().includes(productName.toLowerCase())) continue;
+      }
 
-          const meta: Record<string, any> = {};
-          for (const line of fmMatch[1].split(/\r?\n/)) {
-            const colon = line.indexOf(':');
-            if (colon === -1) continue;
-            const k = line.slice(0, colon).trim();
-            try {
-              meta[k] = JSON.parse(line.slice(colon + 1).trim());
-            } catch {
-              meta[k] = line.slice(colon + 1).trim();
-            }
+      let score = 0;
+      for (const kw of keywords) {
+        if (searchHaystack.includes(kw)) score += docProduct.toLowerCase().includes(kw) ? 3 : 1;
+      }
+      if (score === 0 && !bankName) continue;
+      if (score === 0 && bankName) score = 0.5;
+
+      let bestOffset = 0;
+      if (keywords.length > 0) {
+        const lowerBody = body.toLowerCase();
+        for (const kw of keywords) {
+          const idx = lowerBody.indexOf(kw);
+          if (idx > 0) {
+            bestOffset = Math.max(0, idx - 200);
+            break;
           }
-
-          const docBank = String(meta.bankName || '');
-          const docProduct = String(meta.title || path.basename(full, '.md')).replace(/&amp;/gi, '&');
-          if (bankName && !docBank.toLowerCase().includes(bankName.toLowerCase())) continue;
-          if (productName && !docProduct.toLowerCase().includes(productName.toLowerCase())) {
-            // allow matching in body if product title differs slightly
-            if (!fmMatch[2].slice(0, 2000).toLowerCase().includes(productName.toLowerCase())) continue;
-          }
-
-          const body = fmMatch[2].trim();
-          const lowerBody = `${docBank} ${docProduct} ${body.slice(0, 12000)}`.toLowerCase();
-          let score = 0;
-          for (const kw of keywords) {
-            if (lowerBody.includes(kw)) score += docProduct.toLowerCase().includes(kw) ? 3 : 1;
-          }
-          if (score === 0 && !bankName) continue;
-          if (score === 0 && bankName) score = 0.5;
-
-          // Extract best matching 1200-char excerpt
-          let bestOffset = 0;
-          if (keywords.length > 0) {
-            for (const kw of keywords) {
-              const idx = body.toLowerCase().indexOf(kw);
-              if (idx > 0) {
-                bestOffset = Math.max(0, idx - 200);
-                break;
-              }
-            }
-          }
-
-          const relPath = path.relative(kbRoot, full).replace(/\\/g, '/');
-          candidates.push({
-            score,
-            result: {
-              id: `local-${relPath}`,
-              document_id: `local-${relPath}`,
-              bank_name: docBank,
-              product_name: docProduct,
-              doc_type: 'policy' as BankingDocType,
-              page_number: Math.floor(bestOffset / 4000) + 1,
-              section_title: meta.collection || 'Knowledge Base',
-              content: body.slice(bestOffset, bestOffset + 1400),
-              dense_rank: null,
-              sparse_rank: 1,
-              similarity_score: Math.min(0.95, 0.5 + score * 0.05),
-              hybrid_score: 0.015 + score * 0.001,
-              metadata: {
-                effectiveDate: meta.effectiveDate || null,
-                publicationDate: meta.publicationDate || null,
-                sourceUrl: meta.sourceUrl || null,
-                version: meta.version || 'KB-2026',
-                kbPath: relPath,
-              },
-            },
-          });
         }
       }
-    };
 
-    walk(kbRoot);
+      candidates.push({
+        score,
+        result: {
+          id: `local-${relPath}`,
+          document_id: `local-${relPath}`,
+          bank_name: docBank,
+          product_name: docProduct,
+          doc_type: 'policy' as BankingDocType,
+          page_number: Math.floor(bestOffset / 4000) + 1,
+          section_title: meta.collection || 'Knowledge Base',
+          content: body.slice(bestOffset, bestOffset + 1400),
+          dense_rank: null,
+          sparse_rank: 1,
+          similarity_score: Math.min(0.95, 0.5 + score * 0.05),
+          hybrid_score: 0.015 + score * 0.001,
+          metadata: {
+            effectiveDate: meta.effectiveDate || null,
+            publicationDate: meta.publicationDate || null,
+            sourceUrl: meta.sourceUrl || null,
+            version: meta.version || 'KB-2026',
+            kbPath: relPath,
+          },
+        },
+      });
+    }
+
     return candidates
       .sort((a, b) => b.score - a.score)
       .slice(0, matchCount)

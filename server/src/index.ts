@@ -2,9 +2,16 @@ import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import zlib from 'zlib';
 import apiRoutes from './routes/api.routes.js';
 import { closePgPool } from './config/postgres.js';
 import { ConceptNetService } from './services/conceptnet.service.js';
+import {
+  exportOtlpSpan,
+  httpLatencyTracker,
+  logStructured,
+  parseOrCreateTraceContext,
+} from './utils/telemetry.js';
 
 // Load environment variables
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -44,6 +51,146 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
+// Distributed OpenTelemetry trace context, structured JSON logging, Server-Timing & P95 metrics
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const startMs = Date.now();
+  const startPerf = performance.now();
+  const trace = parseOrCreateTraceContext(req.header('traceparent'));
+  const requestId = req.header('x-request-id') || trace.spanId;
+
+  res.setHeader('X-Request-Id', requestId);
+  res.setHeader('X-Trace-Id', trace.traceId);
+  res.setHeader('traceparent', trace.traceparent);
+
+  const origEnd = res.end.bind(res) as (...args: any[]) => Response;
+  res.end = ((...args: any[]) => {
+    const durationMs = Math.round((performance.now() - startPerf) * 100) / 100;
+    if (!res.headersSent) {
+      res.setHeader('Server-Timing', `app;dur=${durationMs}`);
+      // Enforce HttpOnly/SameSite/Secure flags if any response ever sets cookies
+      const rawCookies = res.getHeader('Set-Cookie');
+      if (rawCookies) {
+        const list = Array.isArray(rawCookies) ? rawCookies : [String(rawCookies)];
+        const isProd = process.env.NODE_ENV === 'production';
+        res.setHeader(
+          'Set-Cookie',
+          list.map((cookie) => {
+            let hardened = cookie;
+            if (!/;\s*HttpOnly\b/i.test(hardened)) hardened += '; HttpOnly';
+            if (!/;\s*SameSite=/i.test(hardened)) hardened += '; SameSite=Lax';
+            if (!/;\s*Path=/i.test(hardened)) hardened += '; Path=/';
+            if (isProd && !/;\s*Secure\b/i.test(hardened)) hardened += '; Secure';
+            return hardened;
+          })
+        );
+      }
+    }
+    return origEnd(...args);
+  }) as any;
+
+  res.on('finish', () => {
+    const endMs = Date.now();
+    const durationMs = Math.round((performance.now() - startPerf) * 100) / 100;
+    httpLatencyTracker.record(durationMs);
+    logStructured(res.statusCode >= 500 ? 'error' : 'info', 'http_request', {
+      requestId,
+      traceId: trace.traceId,
+      method: req.method,
+      path: req.originalUrl.split('?')[0],
+      status: res.statusCode,
+      durationMs,
+    });
+    void exportOtlpSpan({
+      trace,
+      name: `${req.method} ${req.originalUrl.split('?')[0]}`,
+      startTimeMs: startMs,
+      endTimeMs: endMs,
+      statusCode: res.statusCode,
+      attributes: {
+        'http.method': req.method,
+        'http.route': req.originalUrl.split('?')[0],
+        'http.status_code': res.statusCode,
+      },
+    });
+  });
+
+  next();
+});
+
+// Brotli / Gzip response compression (Cloudflare CDN handles prod static assets; this covers Express API responses)
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origWrite = res.write.bind(res) as (...args: any[]) => boolean;
+  const origEnd = res.end.bind(res) as (...args: any[]) => Response;
+  let streamed = false;
+
+  res.write = ((...args: any[]) => {
+    streamed = true;
+    return origWrite(...args);
+  }) as any;
+
+  res.end = ((chunk?: any, encoding?: any, cb?: any) => {
+    if (typeof encoding === 'function') {
+      cb = encoding;
+      encoding = undefined;
+    }
+    const accept = String(req.headers['accept-encoding'] || '');
+    const contentType = String(res.getHeader('Content-Type') || '');
+    const canCompress =
+      !streamed &&
+      !res.headersSent &&
+      req.method !== 'HEAD' &&
+      !res.getHeader('Content-Encoding') &&
+      !/text\/event-stream/i.test(contentType) &&
+      /json|text\/|javascript|xml|svg/i.test(contentType) &&
+      chunk != null;
+
+    if (!canCompress) {
+      return encoding ? origEnd(chunk, encoding, cb) : origEnd(chunk, cb);
+    }
+
+    const buf = Buffer.isBuffer(chunk)
+      ? chunk
+      : Buffer.from(String(chunk), (typeof encoding === 'string' ? encoding : 'utf8') as BufferEncoding);
+
+    if (buf.length < 1024) {
+      return encoding ? origEnd(chunk, encoding, cb) : origEnd(chunk, cb);
+    }
+
+    res.setHeader('Vary', 'Accept-Encoding');
+    if (/\bbr\b/i.test(accept)) {
+      zlib.brotliCompress(
+        buf,
+        { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } },
+        (err, compressed) => {
+          if (err || !compressed) {
+            origEnd(buf, cb);
+            return;
+          }
+          res.setHeader('Content-Encoding', 'br');
+          res.setHeader('Content-Length', String(compressed.length));
+          origEnd(compressed, cb);
+        }
+      );
+      return res;
+    }
+    if (/\bgzip\b/i.test(accept)) {
+      zlib.gzip(buf, (err, compressed) => {
+        if (err || !compressed) {
+          origEnd(buf, cb);
+          return;
+        }
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Content-Length', String(compressed.length));
+        origEnd(compressed, cb);
+      });
+      return res;
+    }
+    return encoding ? origEnd(chunk, encoding, cb) : origEnd(chunk, cb);
+  }) as any;
+
+  next();
+});
+
 // Baseline HTTP security headers
 app.use((_req: Request, res: Response, next: NextFunction) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -70,7 +217,8 @@ app.use(
       }
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id'],
+    exposedHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache'],
   })
 );
 app.use(express.json({ limit: '10mb' }));

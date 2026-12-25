@@ -8,6 +8,7 @@ import { RecursiveTextChunker } from './chunker.service.js';
 import { PromptGuardService, SAFE_PROMPT_GUARD_REFUSAL } from './prompt-guard.service.js';
 import { FinancialCalculator, EmiCalculationResult, StepUpEmiResult, BalloonEmiResult } from '../utils/financial-math.js';
 import { IndianNumberParser } from '../utils/indian-number-parser.js';
+import { CircuitOpenError, geminiChatBreaker } from '../utils/circuit-breaker.js';
 
 function getGeminiKey(): string | undefined {
   const key = getEnv('GEMINI_API_KEY');
@@ -885,38 +886,48 @@ ${unverifiedBankingQuery
       await this.prepareRagContext(userQuestion, history, attachments, pageContext);
 
     let answer = '';
-    let lastError: any = null;
-    for (let pass = 0; pass < 2 && !answer; pass++) {
-      const now = Date.now();
-      for (const modelName of CHAT_MODELS) {
-        if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
-        try {
-          const model = getGenAI().getGenerativeModel({
-            model: modelName,
-            systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
-          });
-          const chat = model.startChat({ history: chatHistory });
-          const result = await chat.sendMessage(turnPrompt);
-          answer = result.response.text();
-          lastError = null;
-          break;
-        } catch (err: any) {
-          lastError = err;
-          if (isDailyQuota429(err)) {
-            chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+    try {
+      answer = await geminiChatBreaker.execute(async () => {
+        let candidate = '';
+        let lastError: any = null;
+        for (let pass = 0; pass < 2 && !candidate; pass++) {
+          const now = Date.now();
+          for (const modelName of CHAT_MODELS) {
+            if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
+            try {
+              const model = getGenAI().getGenerativeModel({
+                model: modelName,
+                systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
+              });
+              const chat = model.startChat({ history: chatHistory });
+              const result = await chat.sendMessage(turnPrompt);
+              candidate = result.response.text();
+              lastError = null;
+              break;
+            } catch (err: any) {
+              lastError = err;
+              if (isDailyQuota429(err)) {
+                chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+              }
+              console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
+              await new Promise((r) => setTimeout(r, 300));
+            }
           }
-          console.warn(`[GeminiRagService] Model ${modelName} returned error (${err.message}). Trying fallback...`);
-          await new Promise((r) => setTimeout(r, 300));
+          const retryMs = !candidate && pass === 0 ? getShortRetryDelayMs(lastError) : null;
+          if (retryMs !== null) {
+            await new Promise((r) => setTimeout(r, retryMs));
+          }
         }
+        if (lastError && !candidate) {
+          throw lastError;
+        }
+        return candidate;
+      });
+    } catch (err: any) {
+      if (err instanceof CircuitOpenError) {
+        throw new Error(err.message);
       }
-      const retryMs = !answer && pass === 0 ? getShortRetryDelayMs(lastError) : null;
-      if (retryMs !== null) {
-        await new Promise((r) => setTimeout(r, retryMs));
-      }
-    }
-
-    if (lastError && !answer) {
-      throw lastError;
+      throw err;
     }
 
     const outputGuard = await PromptGuardService.inspectOutput(answer, userQuestion);
@@ -978,38 +989,46 @@ ${unverifiedBankingQuery
     let candidateAnswer = '';
     let streamedSuccess = false;
     let lastStreamErr: any = null;
-    for (let pass = 0; pass < 2 && !streamedSuccess; pass++) {
-      const now = Date.now();
-      for (const modelName of CHAT_MODELS) {
-        if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
-        try {
-          const model = getGenAI().getGenerativeModel({
-            model: modelName,
-            systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
-          });
-          const chat = model.startChat({ history: chatHistory });
-          const streamResult = await chat.sendMessageStream(turnPrompt);
+    if (!geminiChatBreaker.canAttempt()) {
+      lastStreamErr = new CircuitOpenError('gemini_rag', 30_000);
+    } else {
+      for (let pass = 0; pass < 2 && !streamedSuccess; pass++) {
+        const now = Date.now();
+        for (const modelName of CHAT_MODELS) {
+          if ((chatModelCooldownUntil.get(modelName) || 0) > now) continue;
+          try {
+            const model = getGenAI().getGenerativeModel({
+              model: modelName,
+              systemInstruction: CONVERSATIONAL_SYSTEM_INSTRUCTION,
+            });
+            const chat = model.startChat({ history: chatHistory });
+            const streamResult = await chat.sendMessageStream(turnPrompt);
 
-          let collected = '';
-          for await (const chunk of streamResult.stream) {
-            const chunkText = chunk.text();
-            if (chunkText) collected += chunkText;
+            let collected = '';
+            for await (const chunk of streamResult.stream) {
+              const chunkText = chunk.text();
+              if (chunkText) collected += chunkText;
+            }
+            candidateAnswer = collected;
+            streamedSuccess = true;
+            geminiChatBreaker.recordSuccess();
+            break;
+          } catch (err: any) {
+            lastStreamErr = err;
+            if (isDailyQuota429(err)) {
+              chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+            }
+            console.warn(`[GeminiRagService Stream] Model ${modelName} error (${err.message}). Trying fallback...`);
+            await new Promise((r) => setTimeout(r, 300));
           }
-          candidateAnswer = collected;
-          streamedSuccess = true;
-          break;
-        } catch (err: any) {
-          lastStreamErr = err;
-          if (isDailyQuota429(err)) {
-            chatModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
-          }
-          console.warn(`[GeminiRagService Stream] Model ${modelName} error (${err.message}). Trying fallback...`);
-          await new Promise((r) => setTimeout(r, 300));
+        }
+        const retryMs = !streamedSuccess && pass === 0 ? getShortRetryDelayMs(lastStreamErr) : null;
+        if (retryMs !== null) {
+          await new Promise((r) => setTimeout(r, retryMs));
         }
       }
-      const retryMs = !streamedSuccess && pass === 0 ? getShortRetryDelayMs(lastStreamErr) : null;
-      if (retryMs !== null) {
-        await new Promise((r) => setTimeout(r, retryMs));
+      if (!streamedSuccess) {
+        geminiChatBreaker.recordFailure(lastStreamErr);
       }
     }
 

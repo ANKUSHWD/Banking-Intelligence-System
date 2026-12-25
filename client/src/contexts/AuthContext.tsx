@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { clearAllAuthStorage, getSupabaseClient, isGithubOAuthEnabled, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
 
@@ -32,6 +32,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(true);
   const [githubOAuthEnabled, setGithubOAuthEnabled] = useState(false);
   const [authConfigError, setAuthConfigError] = useState<string | null>(null);
+  const sessionRef = useRef<Session | null>(null);
+  sessionRef.current = session;
 
   useEffect(() => {
     let mounted = true;
@@ -269,9 +271,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return current.access_token ?? null;
     } catch {
-      return session?.access_token ?? null;
+      return sessionRef.current?.access_token ?? null;
     }
-  }, [session]);
+  }, []);
 
   const clearPasswordRecoveryMode = useCallback(() => {
     setPasswordRecoveryMode(false);

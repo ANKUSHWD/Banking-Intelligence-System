@@ -8,11 +8,57 @@ import { IngestionService } from '../services/ingestion.service.js';
 import { RetrievalService } from '../services/retrieval.service.js';
 import { ConceptNetService } from '../services/conceptnet.service.js';
 import { ChatHistoryService, ChatRecord } from '../services/chat-history.service.js';
-import { AuthenticatedRequest, requireAdmin, requireAuth } from '../middleware/auth.middleware.js';
+import { CacheService } from '../services/cache.service.js';
+import { AuthenticatedRequest, requireAdmin, requireAuth, requireRole, resolveUserRole } from '../middleware/auth.middleware.js';
 import { sensitiveAiLimiter, sensitiveWriteLimiter } from '../middleware/rate-limit.middleware.js';
 import { FinancialCalculator, RepaymentFrequency } from '../utils/financial-math.js';
 import { getPublicAuthConfig, supabase } from '../config/supabase.js';
+import { getAllCircuitBreakers } from '../utils/circuit-breaker.js';
+import { httpLatencyTracker } from '../utils/telemetry.js';
 import { BankingDocType } from '../types/index.js';
+
+function parsePaginationParams(
+  rawPage: unknown,
+  rawLimit: unknown,
+  defaultLimit = 20,
+  maxLimit = 100
+): { enabled: boolean; page: number; limit: number; error?: string } {
+  if (rawPage === undefined && rawLimit === undefined) {
+    return { enabled: false, page: 1, limit: defaultLimit };
+  }
+  const page = rawPage === undefined ? 1 : Number(rawPage);
+  const limit = rawLimit === undefined ? defaultLimit : Number(rawLimit);
+  if (!Number.isInteger(page) || page < 1) {
+    return { enabled: true, page: 1, limit: defaultLimit, error: 'Query parameter `page` must be a positive integer.' };
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > maxLimit) {
+    return {
+      enabled: true,
+      page: 1,
+      limit: defaultLimit,
+      error: `Query parameter \`limit\` must be an integer between 1 and ${maxLimit}.`,
+    };
+  }
+  return { enabled: true, page, limit };
+}
+
+function paginateItems<T>(items: T[], page: number, limit: number) {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * limit;
+  return {
+    items: items.slice(start, start + limit),
+    pagination: {
+      page: safePage,
+      limit,
+      total,
+      totalPages,
+      hasNextPage: safePage < totalPages,
+      hasPreviousPage: safePage > 1,
+    },
+  };
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_DOC_TYPES = new Set<BankingDocType>(['mitc', 'fee_schedule', 'policy', 'brochure', 'terms_conditions']);
@@ -60,6 +106,9 @@ router.get('/health', async (req: Request, res: Response) => {
     status: 'healthy',
     platform: 'BankIQ Indian Banking Intelligence Platform',
     timestamp: new Date().toISOString(),
+    cacheBackend: CacheService.getBackendMode(),
+    latency: httpLatencyTracker.getSummary(),
+    circuitBreakers: getAllCircuitBreakers(),
     config: {
       geminiKeyConfigured: hasGeminiKey,
       supabaseConfigured: hasSupabaseUrl,
@@ -67,6 +116,34 @@ router.get('/health', async (req: Request, res: Response) => {
       reasoningModel: 'gemini-3.5-flash',
       conceptnet5: ConceptNetService.getStatus(),
     },
+  });
+});
+
+/**
+ * RBAC Identity Inspection Endpoint for authenticated users
+ */
+router.get('/auth/me', requireAuth, (req: AuthenticatedRequest, res: Response): void => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.json({
+    user: {
+      id: req.authUser!.id,
+      email: req.authUser!.email || null,
+      role: req.authRole || resolveUserRole(req.authUser),
+    },
+  });
+});
+
+/**
+ * Role-Protected Observability Metrics Endpoint (admin / analyst)
+ */
+router.get('/metrics', requireRole('admin', 'analyst'), (req: AuthenticatedRequest, res: Response): void => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.json({
+    timestamp: new Date().toISOString(),
+    requestedByRole: req.authRole || resolveUserRole(req.authUser),
+    cacheBackend: CacheService.getBackendMode(),
+    latency: httpLatencyTracker.getSummary(),
+    circuitBreakers: getAllCircuitBreakers(),
   });
 });
 
@@ -524,8 +601,18 @@ router.post('/ingest', requireAdmin, sensitiveAiLimiter, (req: Request, res: Res
  */
 router.get('/documents', requireAuth, async (req: Request, res: Response): Promise<void> => {
   try {
+    const paging = parsePaginationParams(req.query.page, req.query.limit, 20, 100);
+    if (paging.error) {
+      res.status(400).json({ error: paging.error });
+      return;
+    }
     const documents = await IngestionService.listDocuments();
-    res.json({ documents });
+    if (!paging.enabled) {
+      res.json({ documents });
+      return;
+    }
+    const paged = paginateItems(documents, paging.page, paging.limit);
+    res.json({ documents: paged.items, pagination: paged.pagination });
   } catch (error: any) {
     console.error('List documents error:', error);
     res.status(500).json({ error: 'Failed to load documents.' });
@@ -683,26 +770,36 @@ router.post('/loans/calculate-emi', sensitiveWriteLimiter, (req: Request, res: R
 });
 
 const CARDS_CACHE_TTL_MS = 60_000;
-const cardsQueryCache = new Map<string, { expiresAt: number; payload: { cards: any[] } }>();
 
 /**
- * Credit & Debit Card Catalog & Comparison Data (with optional category, bank, sector & cardType filtering)
+ * Credit & Debit Card Catalog & Comparison Data (with optional category, bank, sector, cardType filtering & pagination)
  */
 router.get('/cards', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { category, bank, sector, cardType } = req.query;
-    const cacheKey = JSON.stringify({
+    const { category, bank, sector, cardType, page, limit } = req.query;
+    const paging = parsePaginationParams(page, limit, 20, 100);
+    if (paging.error) {
+      res.status(400).json({ error: paging.error });
+      return;
+    }
+
+    const cacheKey = `cards:v1:${JSON.stringify({
       category: typeof category === 'string' ? category : '',
       bank: typeof bank === 'string' ? bank : '',
       sector: typeof sector === 'string' ? sector : '',
       cardType: typeof cardType === 'string' ? cardType : '',
-    });
+    })}`;
 
-    const cached = cardsQueryCache.get(cacheKey);
-    if (cached && Date.now() < cached.expiresAt) {
+    const cached = await CacheService.getJson<{ cards: any[] }>(cacheKey);
+    if (cached.hit) {
       res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-      res.setHeader('X-Cache', 'HIT');
-      res.json(cached.payload);
+      res.setHeader('X-Cache', cached.source === 'redis' ? 'HIT-REDIS' : cached.source === 'postgres' ? 'HIT-PG' : 'HIT');
+      if (!paging.enabled) {
+        res.json(cached.value);
+      } else {
+        const paged = paginateItems(cached.value.cards, paging.page, paging.limit);
+        res.json({ cards: paged.items, pagination: paged.pagination });
+      }
       return;
     }
 
@@ -744,12 +841,17 @@ router.get('/cards', async (req: Request, res: Response): Promise<void> => {
 
     const payload = { cards };
     if (!error) {
-      cardsQueryCache.set(cacheKey, { expiresAt: Date.now() + CARDS_CACHE_TTL_MS, payload });
+      await CacheService.setJson(cacheKey, payload, CARDS_CACHE_TTL_MS);
     }
 
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.setHeader('X-Cache', 'MISS');
-    res.json(payload);
+    if (!paging.enabled) {
+      res.json(payload);
+    } else {
+      const paged = paginateItems(cards, paging.page, paging.limit);
+      res.json({ cards: paged.items, pagination: paged.pagination });
+    }
   } catch (error: any) {
     console.error('Cards list error:', error);
     res.status(500).json({ error: 'Failed to load cards.' });
@@ -1040,10 +1142,20 @@ router.post('/search/inspect', requireAuth, sensitiveAiLimiter, async (req: Requ
  */
 router.get('/chats', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
+    const paging = parsePaginationParams(req.query.page, req.query.limit, 25, 100);
+    if (paging.error) {
+      res.status(400).json({ error: paging.error });
+      return;
+    }
     const search = typeof req.query.q === 'string' ? req.query.q : undefined;
     const chats = await ChatHistoryService.listChats(req.userSupabase!, req.authUser!.id, search);
     res.setHeader('Cache-Control', 'private, no-store');
-    res.json({ chats });
+    if (!paging.enabled) {
+      res.json({ chats });
+      return;
+    }
+    const paged = paginateItems(chats, paging.page, paging.limit);
+    res.json({ chats: paged.items, pagination: paged.pagination });
   } catch (error: any) {
     console.error('List chats error:', error);
     res.status(500).json({ error: 'Failed to load conversations.' });

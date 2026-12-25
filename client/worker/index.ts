@@ -2,8 +2,22 @@ import { Buffer } from 'node:buffer';
 import { Hono, Context } from 'hono';
 import { cors } from 'hono/cors';
 import { setRuntimeEnv, getEnv } from '../../server/src/config/runtime-env.js';
-import { isAdminUser, validateJwtClaims } from '../../server/src/middleware/auth.middleware.js';
+import {
+  UserRole,
+  hasRequiredRole,
+  isAdminUser,
+  resolveUserRole,
+  validateJwtClaims,
+} from '../../server/src/middleware/auth.middleware.js';
 import { createUserSupabaseClient, getPublicAuthConfig, supabase } from '../../server/src/config/supabase.js';
+import { CacheService } from '../../server/src/services/cache.service.js';
+import { getAllCircuitBreakers } from '../../server/src/utils/circuit-breaker.js';
+import {
+  exportOtlpSpan,
+  httpLatencyTracker,
+  logStructured,
+  parseOrCreateTraceContext,
+} from '../../server/src/utils/telemetry.js';
 import { GeminiRagService } from '../../server/src/services/gemini-rag.service.js';
 import { SAFE_PROMPT_GUARD_REFUSAL } from '../../server/src/services/prompt-guard.service.js';
 import { CardIntelligenceService } from '../../server/src/services/card-intelligence.service.js';
@@ -26,6 +40,7 @@ interface WorkerEnv extends Cloudflare.Env {
 
 type AppVariables = {
   authUser?: WorkerAuthUser;
+  authRole?: UserRole;
   accessToken?: string;
   userSupabase?: WorkerUserSupabase;
 };
@@ -63,44 +78,103 @@ function escapeLikePattern(value: string): string {
   return value.replace(/[%_\\]/g, '\\$&');
 }
 
+function parsePaginationParams(
+  rawPage: string | undefined,
+  rawLimit: string | undefined,
+  defaultLimit = 20,
+  maxLimit = 100
+): { enabled: boolean; page: number; limit: number; error?: string } {
+  if (rawPage === undefined && rawLimit === undefined) {
+    return { enabled: false, page: 1, limit: defaultLimit };
+  }
+  const page = rawPage === undefined ? 1 : Number(rawPage);
+  const limit = rawLimit === undefined ? defaultLimit : Number(rawLimit);
+  if (!Number.isInteger(page) || page < 1) {
+    return { enabled: true, page: 1, limit: defaultLimit, error: 'Query parameter `page` must be a positive integer.' };
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > maxLimit) {
+    return {
+      enabled: true,
+      page: 1,
+      limit: defaultLimit,
+      error: `Query parameter \`limit\` must be an integer between 1 and ${maxLimit}.`,
+    };
+  }
+  return { enabled: true, page, limit };
+}
+
+function paginateItems<T>(items: T[], page: number, limit: number) {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * limit;
+  return {
+    items: items.slice(start, start + limit),
+    pagination: {
+      page: safePage,
+      limit,
+      total,
+      totalPages,
+      hasNextPage: safePage < totalPages,
+      hasPreviousPage: safePage > 1,
+    },
+  };
+}
+
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
-function applyRateLimit(c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>, name: string, defaultMax: number): Response | null {
+async function applyRateLimit(
+  c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
+  name: string,
+  defaultMax: number
+): Promise<Response | null> {
   const envKey = name === 'ai' ? 'RATE_LIMIT_AI_MAX' : 'RATE_LIMIT_WRITE_MAX';
   const max = Number(getEnv(envKey)) || defaultMax;
   const windowMs = 60_000;
   const now = Date.now();
 
-  if (rateBuckets.size > 500) {
-    for (const [k, v] of rateBuckets.entries()) {
-      if (now >= v.resetAt) rateBuckets.delete(k);
-    }
-  }
-
   const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
   const identity = c.get('authUser')?.id || ip;
-  const key = `${name}:${identity}`;
+  let count: number;
+  let resetAt: number;
 
-  let bucket = rateBuckets.get(key);
-  if (!bucket || now >= bucket.resetAt) {
-    bucket = { count: 0, resetAt: now + windowMs };
-    rateBuckets.set(key, bucket);
+  if (CacheService.isSharedBackendAvailable()) {
+    const windowBucket = Math.floor(now / windowMs);
+    const distributed = await CacheService.incrementWindow(`rl:${name}:${identity}:${windowBucket}`, windowMs);
+    count = distributed.count;
+    resetAt = CacheService.isRedisConfigured() ? (windowBucket + 1) * windowMs : distributed.resetAt;
+  } else {
+    if (rateBuckets.size > 500) {
+      for (const [k, v] of rateBuckets.entries()) {
+        if (now >= v.resetAt) rateBuckets.delete(k);
+      }
+    }
+
+    const key = `${name}:${identity}`;
+    let bucket = rateBuckets.get(key);
+    if (!bucket || now >= bucket.resetAt) {
+      bucket = { count: 0, resetAt: now + windowMs };
+      rateBuckets.set(key, bucket);
+    }
+
+    bucket.count += 1;
+    count = bucket.count;
+    resetAt = bucket.resetAt;
   }
 
-  bucket.count += 1;
-  const remaining = Math.max(0, max - bucket.count);
-  const resetSeconds = Math.ceil((bucket.resetAt - now) / 1000);
+  const remaining = Math.max(0, max - count);
+  const resetSeconds = Math.max(1, Math.ceil((resetAt - now) / 1000));
 
   c.header('X-RateLimit-Limit', String(max));
   c.header('X-RateLimit-Remaining', String(remaining));
-  c.header('X-RateLimit-Reset', String(Math.ceil(bucket.resetAt / 1000)));
+  c.header('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
 
-  if (bucket.count > max) {
-    c.header('Retry-After', String(Math.max(1, resetSeconds)));
+  if (count > max) {
+    c.header('Retry-After', String(resetSeconds));
     return c.json(
       {
         error: 'Too many requests. Please wait a moment and try again.',
-        retryAfterSeconds: Math.max(1, resetSeconds),
+        retryAfterSeconds: resetSeconds,
       },
       429
     );
@@ -142,7 +216,8 @@ function recordWorkerAuthFailure(ip: string): void {
 async function resolveAuth(
   c: Context<{ Bindings: WorkerEnv; Variables: AppVariables }>,
   required: boolean,
-  adminRequired = false
+  adminRequired = false,
+  allowedRoles?: readonly UserRole[]
 ): Promise<Response | null> {
   const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
   const retryAfter = checkWorkerAuthFailureLimit(ip);
@@ -181,7 +256,12 @@ async function resolveAuth(
     return c.json({ error: 'Administrator privileges are required to modify global banking documents.' }, 403);
   }
 
+  if (allowedRoles && !hasRequiredRole(data.user, allowedRoles)) {
+    return c.json({ error: `Insufficient permissions. Required role: ${allowedRoles.join(' or ')}.` }, 403);
+  }
+
   c.set('authUser', data.user);
+  c.set('authRole', resolveUserRole(data.user));
   c.set('accessToken', token);
   c.set('userSupabase', createUserSupabaseClient(token));
   return null;
@@ -308,8 +388,21 @@ async function parseJsonBody(c: Context): Promise<{ body: any; errorResponse?: R
 
 app.use('/api/*', async (c, next) => {
   setRuntimeEnv(c.env);
+  const startMs = Date.now();
+  const startPerf = performance.now();
+  const trace = parseOrCreateTraceContext(c.req.header('traceparent'));
+  const requestId = c.req.header('x-request-id') || trace.spanId;
+
   await next();
 
+  const endMs = Date.now();
+  const durationMs = Math.round((performance.now() - startPerf) * 100) / 100;
+  httpLatencyTracker.record(durationMs);
+
+  c.header('X-Request-Id', requestId);
+  c.header('X-Trace-Id', trace.traceId);
+  c.header('traceparent', trace.traceparent);
+  c.header('Server-Timing', `app;dur=${durationMs}`);
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('X-Frame-Options', 'DENY');
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -318,6 +411,30 @@ app.use('/api/*', async (c, next) => {
   c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   if (new URL(c.req.url).protocol === 'https:') {
     c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  logStructured(c.res.status >= 500 ? 'error' : 'info', 'http_request', {
+    requestId,
+    traceId: trace.traceId,
+    method: c.req.method,
+    path: new URL(c.req.url).pathname,
+    status: c.res.status,
+    durationMs,
+  });
+  const spanPromise = exportOtlpSpan({
+    trace,
+    name: `${c.req.method} ${new URL(c.req.url).pathname}`,
+    startTimeMs: startMs,
+    endTimeMs: endMs,
+    statusCode: c.res.status,
+    attributes: {
+      'http.method': c.req.method,
+      'http.route': new URL(c.req.url).pathname,
+      'http.status_code': c.res.status,
+    },
+  });
+  if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
+    c.executionCtx.waitUntil(spanPromise);
   }
 });
 
@@ -336,7 +453,8 @@ app.use(
       return allowed.has(origin) ? origin : undefined;
     },
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
+    allowHeaders: ['Content-Type', 'Authorization', 'traceparent', 'X-Request-Id'],
+    exposeHeaders: ['X-Request-Id', 'X-Trace-Id', 'Server-Timing', 'X-Cache'],
   })
 );
 
@@ -385,6 +503,9 @@ api.get('/health', (c) => {
     platform: 'BankIQ Indian Banking Intelligence Platform',
     runtime: 'cloudflare-workers',
     timestamp: new Date().toISOString(),
+    cacheBackend: CacheService.getBackendMode(),
+    latency: httpLatencyTracker.getSummary(),
+    circuitBreakers: getAllCircuitBreakers(),
     config: {
       geminiKeyConfigured: hasGeminiKey,
       supabaseConfigured: hasSupabaseUrl,
@@ -401,8 +522,34 @@ api.get('/health', (c) => {
   });
 });
 
-api.get('/auth/config', (c) => {
-  const limited = applyRateLimit(c, 'write', 60);
+api.get('/auth/me', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  c.header('Cache-Control', 'private, no-store');
+  return c.json({
+    user: {
+      id: c.get('authUser')!.id,
+      email: c.get('authUser')!.email || null,
+      role: c.get('authRole') || resolveUserRole(c.get('authUser')),
+    },
+  });
+});
+
+api.get('/metrics', async (c) => {
+  const authErr = await resolveAuth(c, true, false, ['admin', 'analyst']);
+  if (authErr) return authErr;
+  c.header('Cache-Control', 'private, no-store');
+  return c.json({
+    timestamp: new Date().toISOString(),
+    requestedByRole: c.get('authRole') || resolveUserRole(c.get('authUser')),
+    cacheBackend: CacheService.getBackendMode(),
+    latency: httpLatencyTracker.getSummary(),
+    circuitBreakers: getAllCircuitBreakers(),
+  });
+});
+
+api.get('/auth/config', async (c) => {
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
   const cfg = getPublicAuthConfig();
   c.header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
@@ -418,7 +565,7 @@ api.get('/auth/config', (c) => {
 api.post('/chat/upload', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   try {
@@ -445,7 +592,7 @@ api.post('/chat/upload', async (c) => {
 api.post('/chat/transcribe', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   try {
@@ -471,7 +618,7 @@ api.post('/chat/transcribe', async (c) => {
 api.post('/chat', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -532,7 +679,7 @@ api.post('/chat', async (c) => {
 api.post('/chat/stream', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -652,7 +799,7 @@ api.post('/chat/stream', async (c) => {
 api.post('/ingest', async (c) => {
   const authErr = await resolveAuth(c, true, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   try {
@@ -717,8 +864,16 @@ api.get('/documents', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
   try {
+    const paging = parsePaginationParams(c.req.query('page'), c.req.query('limit'), 20, 100);
+    if (paging.error) {
+      return c.json({ error: paging.error }, 400);
+    }
     const documents = await IngestionService.listDocuments();
-    return c.json({ documents });
+    if (!paging.enabled) {
+      return c.json({ documents });
+    }
+    const paged = paginateItems(documents, paging.page, paging.limit);
+    return c.json({ documents: paged.items, pagination: paged.pagination });
   } catch (error: any) {
     console.error('List documents error:', error);
     return c.json({ error: 'Failed to load documents.' }, 500);
@@ -770,7 +925,7 @@ api.get('/documents/:id/chunks', async (c) => {
 api.delete('/documents/:id', async (c) => {
   const authErr = await resolveAuth(c, true, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   try {
@@ -789,7 +944,7 @@ api.delete('/documents/:id', async (c) => {
 });
 
 api.post('/loans/calculate-emi', async (c) => {
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
@@ -848,12 +1003,36 @@ api.post('/loans/calculate-emi', async (c) => {
   }
 });
 
+const CARDS_CACHE_TTL_MS = 60_000;
+
 api.get('/cards', async (c) => {
   try {
     const category = c.req.query('category');
     const bank = c.req.query('bank');
     const sector = c.req.query('sector');
     const cardType = c.req.query('cardType');
+    const paging = parsePaginationParams(c.req.query('page'), c.req.query('limit'), 20, 100);
+    if (paging.error) {
+      return c.json({ error: paging.error }, 400);
+    }
+
+    const cacheKey = `cards:v1:${JSON.stringify({
+      category: category || '',
+      bank: bank || '',
+      sector: sector || '',
+      cardType: cardType || '',
+    })}`;
+
+    const cached = await CacheService.getJson<{ cards: any[] }>(cacheKey);
+    if (cached.hit) {
+      c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      c.header('X-Cache', cached.source === 'redis' ? 'HIT-REDIS' : cached.source === 'postgres' ? 'HIT-PG' : 'HIT');
+      if (!paging.enabled) {
+        return c.json(cached.value);
+      }
+      const paged = paginateItems(cached.value.cards, paging.page, paging.limit);
+      return c.json({ cards: paged.items, pagination: paged.pagination });
+    }
 
     let query = supabase
       .from('banking_products')
@@ -889,15 +1068,26 @@ api.get('/cards', async (c) => {
       cards = cards.filter((card: any) => (card.fee_details?.bankSector || '').toLowerCase().includes(target));
     }
 
+    const payload = { cards };
+    if (!error) {
+      await CacheService.setJson(cacheKey, payload, CARDS_CACHE_TTL_MS);
+    }
+
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-    return c.json({ cards });
+    c.header('X-Cache', 'MISS');
+    if (!paging.enabled) {
+      return c.json(payload);
+    }
+    const paged = paginateItems(cards, paging.page, paging.limit);
+    return c.json({ cards: paged.items, pagination: paged.pagination });
   } catch (error: any) {
-    return c.json({ error: error?.message }, 500);
+    console.error('Cards list error:', error);
+    return c.json({ error: 'Failed to load cards.' }, 500);
   }
 });
 
 api.post('/cards/compare', async (c) => {
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
@@ -1020,7 +1210,7 @@ api.get('/cards/:id', async (c) => {
 });
 
 api.get('/cards/:id/profile', async (c) => {
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
   try {
     const cardId = c.req.param('id').trim();
@@ -1039,7 +1229,7 @@ api.get('/cards/:id/profile', async (c) => {
 api.post('/cards/:id/benefit-conditions', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -1064,7 +1254,7 @@ api.post('/cards/:id/benefit-conditions', async (c) => {
 });
 
 api.post('/rewards/calculate-value', async (c) => {
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
   const { body, errorResponse } = await parseJsonBody(c);
   if (errorResponse) return errorResponse;
@@ -1089,7 +1279,7 @@ api.post('/rewards/calculate-value', async (c) => {
 api.post('/search/inspect', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'ai', 30);
+  const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -1123,13 +1313,21 @@ api.post('/search/inspect', async (c) => {
 api.get('/chats', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   try {
+    const paging = parsePaginationParams(c.req.query('page'), c.req.query('limit'), 25, 100);
+    if (paging.error) {
+      return c.json({ error: paging.error }, 400);
+    }
     const chats = await ChatHistoryService.listChats(c.get('userSupabase')!, c.get('authUser')!.id, c.req.query('q'));
     c.header('Cache-Control', 'private, no-store');
-    return c.json({ chats });
+    if (!paging.enabled) {
+      return c.json({ chats });
+    }
+    const paged = paginateItems(chats, paging.page, paging.limit);
+    return c.json({ chats: paged.items, pagination: paged.pagination });
   } catch (error: any) {
     return c.json({ error: error?.message || 'Failed to load conversations.' }, 500);
   }
@@ -1138,7 +1336,7 @@ api.get('/chats', async (c) => {
 api.post('/chats', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -1163,7 +1361,7 @@ api.post('/chats', async (c) => {
 api.get('/chats/:id', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   try {
@@ -1182,7 +1380,7 @@ api.get('/chats/:id', async (c) => {
 api.patch('/chats/:id', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   const { body, errorResponse } = await parseJsonBody(c);
@@ -1208,7 +1406,7 @@ api.patch('/chats/:id', async (c) => {
 api.delete('/chats/:id', async (c) => {
   const authErr = await resolveAuth(c, true);
   if (authErr) return authErr;
-  const limited = applyRateLimit(c, 'write', 60);
+  const limited = await applyRateLimit(c, 'write', 60);
   if (limited) return limited;
 
   try {

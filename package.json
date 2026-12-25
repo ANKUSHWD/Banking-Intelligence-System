@@ -15,6 +15,7 @@
     "test:phase6": "cd server && npm run test:phase6",
     "test:chunker": "cd server && npx tsx src/scripts/test-chunker.ts",
     "test:db": "cd server && npm run test:db",
+    "test:integration": "cd server && npx tsx src/scripts/test-integration-features.ts",
     "db:migrate": "cd server && npm run db:migrate",
     "db:backup": "cd server && npm run db:backup"
   },

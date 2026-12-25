@@ -46,12 +46,13 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
   const [yearlySchedule, setYearlySchedule] = useState<YearlySchedule[]>([]);
   const [amortization, setAmortization] = useState<AmortizationRow[]>([]);
 
-  const calculateLoan = async () => {
+  const calculateLoan = async (signal?: AbortSignal) => {
     try {
       const tenureMonths = tenureYears * 12;
       const response = await fetch('/api/loans/calculate-emi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal,
         body: JSON.stringify({
           principal: loanAmount,
           annualInterestRate: interestRate,
@@ -62,6 +63,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           balloonPercentage,
         }),
       });
+      if (signal?.aborted) return;
 
       if (response.ok) {
         const data = await response.json();
@@ -85,7 +87,8 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
         }
         return;
       }
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError' || signal?.aborted) return;
       // Local fallback calculation if backend is disconnected
     }
 
@@ -128,7 +131,14 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
   };
 
   useEffect(() => {
-    calculateLoan();
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void calculateLoan(controller.signal);
+    }, 180);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [loanAmount, interestRate, tenureYears, structureType, frequency, stepUpPercentage, balloonPercentage]);
 
   const principalRatio = totalPayment > 0 ? (loanAmount / totalPayment) * 100 : 50;
@@ -202,7 +212,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500 dark:text-slate-400">Loan Principal</span>
-              <span className="font-bold text-sky-600 dark:text-sky-400 text-base">₹{loanAmount.toLocaleString('en-IN')}</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">₹{loanAmount.toLocaleString('en-IN')}</span>
             </div>
             <input
               type="range"
@@ -225,7 +235,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500 dark:text-slate-400">Annual Interest Rate</span>
-              <span className="font-bold text-sky-600 dark:text-sky-400 text-base">{interestRate}% p.a.</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">{interestRate}% p.a.</span>
             </div>
             <input
               type="range"
@@ -248,7 +258,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500 dark:text-slate-400">Loan Tenure</span>
-              <span className="font-bold text-sky-600 dark:text-sky-400 text-base">{tenureYears} Years ({tenureYears * 12} Months)</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">{tenureYears} Years ({tenureYears * 12} Months)</span>
             </div>
             <input
               type="range"
@@ -373,7 +383,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
               {structureType === 'step_up' && 'Starting Monthly Outflow (Year 1)'}
               {structureType === 'balloon' && 'Reduced Regular Monthly Outflow'}
             </span>
-            <div className="mt-2 flex items-baseline space-x-1">
+            <div className="mt-2 flex items-baseline space-x-1 tabular-nums">
               <span className="text-3xl font-extrabold text-slate-900 dark:text-white">₹{emi.toLocaleString('en-IN')}</span>
               <span className="text-slate-500 dark:text-slate-400 text-xs">
                 {structureType === 'standard' && frequency === 'weekly' ? '/ week' : structureType === 'standard' && (frequency === 'bi_weekly' || frequency === 'accelerated_bi_weekly') ? '/ 2 weeks' : '/ month'}

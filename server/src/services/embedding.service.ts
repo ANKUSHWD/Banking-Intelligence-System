@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getEnv } from '../config/runtime-env.js';
+import { geminiEmbeddingBreaker } from '../utils/circuit-breaker.js';
 
 let embeddingDailyCooldownUntil = 0;
 
@@ -32,40 +33,42 @@ export class EmbeddingService {
     let retries = 4;
     let delayMs = 1500;
 
-    while (retries > 0) {
-      try {
-        const result = await (embeddingModel as any).embedContent({
-          content: { parts: [{ text: cleanInput }] },
-          outputDimensionality: 768,
-        });
-        const values = result.embedding?.values;
+    return geminiEmbeddingBreaker.execute(async () => {
+      while (retries > 0) {
+        try {
+          const result = await (embeddingModel as any).embedContent({
+            content: { parts: [{ text: cleanInput }] },
+            outputDimensionality: 768,
+          });
+          const values = result.embedding?.values;
 
-        if (!values || values.length !== 768) {
-          throw new Error(
-            `Unexpected embedding dimension: expected 768, received ${values?.length}`
-          );
-        }
+          if (!values || values.length !== 768) {
+            throw new Error(
+              `Unexpected embedding dimension: expected 768, received ${values?.length}`
+            );
+          }
 
-        return values;
-      } catch (err: any) {
-        const msg = String(err?.message || '');
-        if (/PerDay|retry in \d+h/i.test(msg)) {
-          embeddingDailyCooldownUntil = Date.now() + 10 * 60_000;
-          throw new Error(`Gemini Embedding daily quota exceeded: ${msg}`);
+          return values;
+        } catch (err: any) {
+          const msg = String(err?.message || '');
+          if (/PerDay|retry in \d+h/i.test(msg)) {
+            embeddingDailyCooldownUntil = Date.now() + 10 * 60_000;
+            throw new Error(`Gemini Embedding daily quota exceeded: ${msg}`);
+          }
+          retries--;
+          if (retries === 0) {
+            throw new Error(`Gemini Embedding API failed: ${msg}`);
+          }
+          const retryMatch = msg.match(/retry in (\d+(?:\.\d+)?)s/i);
+          const waitMs = Math.min(65000, retryMatch ? Math.ceil(Number(retryMatch[1]) * 1000) + 1500 : delayMs);
+          console.warn(`[EmbeddingService] Rate limit or transient error, retrying in ${waitMs}ms...`);
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
+          delayMs *= 2;
         }
-        retries--;
-        if (retries === 0) {
-          throw new Error(`Gemini Embedding API failed: ${msg}`);
-        }
-        const retryMatch = msg.match(/retry in (\d+(?:\.\d+)?)s/i);
-        const waitMs = Math.min(65000, retryMatch ? Math.ceil(Number(retryMatch[1]) * 1000) + 1500 : delayMs);
-        console.warn(`[EmbeddingService] Rate limit or transient error, retrying in ${waitMs}ms...`);
-        await new Promise((resolve) => setTimeout(resolve, waitMs));
-        delayMs *= 2;
       }
-    }
 
-    throw new Error('Failed to generate embedding after retries.');
+      throw new Error('Failed to generate embedding after retries.');
+    });
   }
 
   /**

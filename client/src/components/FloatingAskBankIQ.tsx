@@ -45,6 +45,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
   const lastSignalNonceRef = useRef<number>(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const streamAbortRef = useRef<AbortController | null>(null);
 
   const contextKey = `${pageContext.view}|${pageContext.bankName || ''}|${pageContext.productName || ''}`;
 
@@ -52,9 +53,17 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
   useEffect(() => {
     if (lastContextKeyRef.current !== contextKey) {
       lastContextKeyRef.current = contextKey;
+      streamAbortRef.current?.abort();
       setMessages([]);
+      setLoading(false);
     }
   }, [contextKey]);
+
+  useEffect(() => {
+    return () => {
+      streamAbortRef.current?.abort();
+    };
+  }, []);
 
   // Handle external trigger from "Ask BankIQ AI" hero button
   useEffect(() => {
@@ -70,9 +79,9 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      messagesEndRef.current?.scrollIntoView({ behavior: loading ? 'auto' : 'smooth' });
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, loading]);
 
   const contextLabel = pageContext.productName
     ? `${pageContext.bankName} · ${pageContext.productName}`
@@ -124,10 +133,15 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
 
+    streamAbortRef.current?.abort();
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
+
     try {
       const response = await fetch('/api/chat/stream', {
         method: 'POST',
         headers,
+        signal: controller.signal,
         body: JSON.stringify(payload),
       });
 
@@ -172,11 +186,13 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
           }
         }
       }
-    } catch {
+    } catch (streamErr: any) {
+      if (streamErr?.name === 'AbortError' || controller.signal.aborted) return;
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers,
+          signal: controller.signal,
           body: JSON.stringify(payload),
         });
         const json = await res.json();

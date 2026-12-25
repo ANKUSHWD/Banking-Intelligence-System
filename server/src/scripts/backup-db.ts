@@ -1,8 +1,40 @@
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
+import dotenv from 'dotenv';
 import { supabase } from '../config/supabase.js';
 
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+
 const PAGE_SIZE = 500;
+
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const useGzip = args.includes('--gzip') || process.env.BACKUP_GZIP === 'true';
+  const retainArg = args.find((a) => a.startsWith('--retain='));
+  const retainCount = retainArg
+    ? Math.max(1, Number(retainArg.split('=')[1]) || 7)
+    : Math.max(1, Number(process.env.BACKUP_RETENTION_COUNT) || 7);
+  return { useGzip, retainCount };
+}
+
+function pruneOldBackups(backupDir: string, retainCount: number) {
+  const entries = fs
+    .readdirSync(backupDir)
+    .filter((name) => /^bankiq-backup-.*\.(json|json\.gz)$/.test(name))
+    .sort()
+    .reverse();
+
+  for (const stale of entries.slice(retainCount)) {
+    try {
+      fs.unlinkSync(path.join(backupDir, stale));
+      console.log(`   • Pruned old backup: ${stale}`);
+    } catch {
+      // Ignore prune failures on locked files
+    }
+  }
+}
 
 async function fetchAllRows(table: string, selectColumns = '*'): Promise<any[]> {
   const rows: any[] = [];
@@ -28,7 +60,8 @@ async function fetchAllRows(table: string, selectColumns = '*'): Promise<any[]> 
 }
 
 async function runBackup() {
-  console.log('💾 Starting BankIQ Supabase logical backup...');
+  const { useGzip, retainCount } = parseArgs();
+  console.log(`💾 Starting BankIQ Supabase logical backup (${useGzip ? 'gzip' : 'json'}, retain ${retainCount})...`);
   const startedAt = new Date().toISOString();
 
   const [documents, documentChunks, bankingProducts] = await Promise.all([
@@ -43,7 +76,8 @@ async function runBackup() {
   const backupDir = path.resolve(process.cwd(), '../database/backups');
   fs.mkdirSync(backupDir, { recursive: true });
   const stamp = startedAt.replace(/[:.]/g, '-');
-  const outPath = path.join(backupDir, `bankiq-backup-${stamp}.json`);
+  const ext = useGzip ? 'json.gz' : 'json';
+  const outPath = path.join(backupDir, `bankiq-backup-${stamp}.${ext}`);
 
   const payload = {
     createdAt: startedAt,
@@ -59,12 +93,18 @@ async function runBackup() {
     },
   };
 
-  fs.writeFileSync(outPath, JSON.stringify(payload), 'utf8');
+  const jsonBuffer = Buffer.from(JSON.stringify(payload), 'utf8');
+  if (useGzip) {
+    fs.writeFileSync(outPath, zlib.gzipSync(jsonBuffer, { level: 6 }));
+  } else {
+    fs.writeFileSync(outPath, jsonBuffer);
+  }
   const sizeMb = (fs.statSync(outPath).size / (1024 * 1024)).toFixed(2);
   console.log(`✅ Backup saved: ${outPath} (${sizeMb} MB)`);
   console.log(`   • documents: ${documents.length}`);
   console.log(`   • document_chunks: ${documentChunks.length}`);
   console.log(`   • banking_products: ${bankingProducts.length}`);
+  pruneOldBackups(backupDir, retainCount);
 }
 
 runBackup()

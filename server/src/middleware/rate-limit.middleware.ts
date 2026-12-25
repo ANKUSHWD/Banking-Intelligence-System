@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { AuthenticatedRequest } from './auth.middleware.js';
+import { CacheService } from '../services/cache.service.js';
 
 interface RateLimitBucket {
   count: number;
@@ -13,7 +14,9 @@ export interface RateLimiterOptions {
 }
 
 /**
- * Lightweight in-memory fixed-window rate limiter for sensitive API endpoints.
+ * Fixed-window rate limiter for sensitive API endpoints.
+ * Uses Redis INCR/EXPIRE via CacheService when Upstash Redis is configured
+ * for multi-instance horizontal scaling, falling back to bounded local memory.
  */
 export function createRateLimiter({ name, windowMs, max }: RateLimiterOptions) {
   const buckets = new Map<string, RateLimitBucket>();
@@ -27,31 +30,55 @@ export function createRateLimiter({ name, windowMs, max }: RateLimiterOptions) {
   }, Math.max(windowMs, 60_000));
   cleanup.unref?.();
 
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     const identity = authReq.authUser?.id || req.ip || req.socket.remoteAddress || 'unknown';
-    const key = `${name}:${identity}`;
+    const windowBucket = Math.floor(Date.now() / windowMs);
+    const key = `rl:${name}:${identity}:${windowBucket}`;
     const now = Date.now();
 
-    let bucket = buckets.get(key);
-    if (!bucket || now >= bucket.resetAt) {
-      bucket = { count: 0, resetAt: now + windowMs };
-      buckets.set(key, bucket);
+    let count: number;
+    let resetAt: number;
+
+    if (CacheService.isSharedBackendAvailable()) {
+      const distributed = await CacheService.incrementWindow(key, windowMs);
+      count = distributed.count;
+      resetAt = CacheService.isRedisConfigured() ? (windowBucket + 1) * windowMs : distributed.resetAt;
+    } else {
+      const memKey = `${name}:${identity}`;
+      if (buckets.size > 5000) {
+        for (const [k, b] of buckets.entries()) {
+          if (now >= b.resetAt) buckets.delete(k);
+        }
+        if (buckets.size > 5000) {
+          const oldest = buckets.keys().next().value;
+          if (oldest) buckets.delete(oldest);
+        }
+      }
+
+      let bucket = buckets.get(memKey);
+      if (!bucket || now >= bucket.resetAt) {
+        bucket = { count: 0, resetAt: now + windowMs };
+        buckets.set(memKey, bucket);
+      }
+
+      bucket.count += 1;
+      count = bucket.count;
+      resetAt = bucket.resetAt;
     }
 
-    bucket.count += 1;
-    const remaining = Math.max(0, max - bucket.count);
-    const resetSeconds = Math.ceil((bucket.resetAt - now) / 1000);
+    const remaining = Math.max(0, max - count);
+    const resetSeconds = Math.max(1, Math.ceil((resetAt - now) / 1000));
 
     res.setHeader('X-RateLimit-Limit', String(max));
     res.setHeader('X-RateLimit-Remaining', String(remaining));
-    res.setHeader('X-RateLimit-Reset', String(Math.ceil(bucket.resetAt / 1000)));
+    res.setHeader('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
 
-    if (bucket.count > max) {
-      res.setHeader('Retry-After', String(Math.max(1, resetSeconds)));
+    if (count > max) {
+      res.setHeader('Retry-After', String(resetSeconds));
       res.status(429).json({
         error: 'Too many requests. Please wait a moment and try again.',
-        retryAfterSeconds: Math.max(1, resetSeconds),
+        retryAfterSeconds: resetSeconds,
       });
       return;
     }

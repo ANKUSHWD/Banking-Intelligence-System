@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UploadCloud, FileText, CheckCircle2, AlertCircle, Database, RefreshCw, Layers, Eye, Trash2, Search, Sparkles } from 'lucide-react';
+import { UploadCloud, FileText, CheckCircle2, AlertCircle, Database, RefreshCw, Layers, Eye, Trash2, Search, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
 
 interface IndexedDoc {
@@ -29,6 +29,8 @@ export const DocumentAnalyzer: React.FC = () => {
 
   const [documents, setDocuments] = useState<IndexedDoc[]>([]);
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [docPage, setDocPage] = useState(1);
+  const DOCS_PER_PAGE = 12;
 
   // Chunk Inspection Modal State
   const [selectedDocForChunks, setSelectedDocForChunks] = useState<IndexedDoc | null>(null);
@@ -387,17 +389,26 @@ export const DocumentAnalyzer: React.FC = () => {
         </div>
 
         {loadingDocs && documents.length === 0 ? (
-          <div className="text-center py-8 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center space-x-2">
-            <RefreshCw className="w-4 h-4 animate-spin text-sky-500" />
-            <span>Loading indexed banking documents...</span>
+          <div
+            aria-busy="true"
+            aria-label="Loading indexed banking documents"
+            className="space-y-2 animate-pulse"
+          >
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800"
+              />
+            ))}
           </div>
         ) : documents.length === 0 ? (
           <div className="text-center py-8 text-xs text-slate-500 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
             No official documents indexed yet. Upload an official banking PDF above or check Supabase connection.
           </div>
         ) : (
+          <>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse min-w-[680px]">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                   <th className="p-3">Bank Name</th>
@@ -411,12 +422,14 @@ export const DocumentAnalyzer: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono">
-                {documents.map((doc) => (
+                {documents
+                  .slice((docPage - 1) * DOCS_PER_PAGE, docPage * DOCS_PER_PAGE)
+                  .map((doc) => (
                   <tr key={doc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                     <td className="p-3 font-sans font-semibold text-slate-800 dark:text-slate-200">{doc.bank_name}</td>
                     <td className="p-3 font-sans text-sky-600 dark:text-sky-400">{doc.product_name}</td>
                     <td className="p-3 uppercase text-[11px] text-slate-500 dark:text-slate-400">{doc.doc_type}</td>
-                    <td className="p-3 text-slate-700 dark:text-slate-300">{doc.total_pages}</td>
+                    <td className="p-3 text-slate-700 dark:text-slate-300 tabular-nums">{doc.total_pages}</td>
                     <td className="p-3 text-slate-500 dark:text-slate-400">{doc.version}</td>
                     <td className="p-3 text-slate-500 dark:text-slate-400">{doc.effective_date || 'N/A'}</td>
                     <td className="p-3 font-sans">
@@ -447,12 +460,44 @@ export const DocumentAnalyzer: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {documents.length > DOCS_PER_PAGE && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+              <span className="tabular-nums">
+                Showing {(docPage - 1) * DOCS_PER_PAGE + 1}–{Math.min(docPage * DOCS_PER_PAGE, documents.length)} of{' '}
+                {documents.length} documents
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDocPage((p) => Math.max(1, p - 1))}
+                  disabled={docPage <= 1}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 font-medium"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  Prev
+                </button>
+                <span className="tabular-nums font-semibold">
+                  Page {docPage} of {Math.max(1, Math.ceil(documents.length / DOCS_PER_PAGE))}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDocPage((p) => Math.min(Math.ceil(documents.length / DOCS_PER_PAGE), p + 1))}
+                  disabled={docPage >= Math.ceil(documents.length / DOCS_PER_PAGE)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 font-medium"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+          </>
         )}
       </div>
 
       {/* Hybrid Search & RAG Vector Inspector Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
             <Search className="w-5 h-5 text-amber-500 dark:text-amber-400" />
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Hybrid Search & Vector Inspector (RRF Testing)</h2>
@@ -463,7 +508,7 @@ export const DocumentAnalyzer: React.FC = () => {
           Directly test Supabase `match_documents_hybrid` stored procedure and view Reciprocal Rank Fusion (RRF) scores, dense vs sparse ranks, and page citations.
         </p>
 
-        <form onSubmit={handleRunSearchInspection} className="flex gap-2">
+        <form onSubmit={handleRunSearchInspection} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={searchQuery}

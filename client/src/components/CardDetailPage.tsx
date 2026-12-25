@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Award,
@@ -242,6 +242,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
     data: null,
   });
 
+  const conditionCacheRef = useRef<Map<string, BenefitConditionResult>>(new Map());
+  const docCacheRef = useRef<Map<string, DocumentReaderState>>(new Map());
+
   // Section 8 Interactive Reward Calculator inputs
   const [retailSpend, setRetailSpend] = useState(25000);
   const [acceleratedSpend, setAcceleratedSpend] = useState(12000);
@@ -303,6 +306,13 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
   }, [cardId]);
 
   const handleViewConditions = async (benefitTitle: string) => {
+    const cacheKey = `${cardId}|${benefitTitle}`;
+    const cached = conditionCacheRef.current.get(cacheKey);
+    if (cached) {
+      setConditionModal({ open: true, loading: false, benefitTitle, data: cached });
+      return;
+    }
+
     setConditionModal({
       open: true,
       loading: true,
@@ -322,6 +332,8 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
       if (!res.ok) {
         throw new Error(json?.error || 'Failed to inspect benefit conditions.');
       }
+      if (conditionCacheRef.current.size > 30) conditionCacheRef.current.clear();
+      conditionCacheRef.current.set(cacheKey, json);
       setConditionModal({
         open: true,
         loading: false,
@@ -341,6 +353,12 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
   const handleOpenDocument = async (entry: DocumentLibraryEntry360) => {
     if (!entry.documentId) return;
+    const cachedDoc = docCacheRef.current.get(entry.documentId);
+    if (cachedDoc) {
+      setDocModal({ open: true, loading: false, data: cachedDoc });
+      return;
+    }
+
     setDocModal({
       open: true,
       loading: true,
@@ -359,18 +377,21 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
       if (!docRes.ok || !docJson.document) {
         throw new Error(docJson?.error || 'Document metadata not found.');
       }
+      const docData: DocumentReaderState = {
+        docId: entry.documentId,
+        title: docJson.document.product_name || entry.title,
+        bankName: docJson.document.bank_name,
+        totalPages: docJson.document.total_pages || entry.totalPages || 1,
+        effectiveDate: docJson.document.effective_date || entry.effectiveDate,
+        sourceUrl: docJson.document.source_url || entry.url,
+        chunks: Array.isArray(chunksJson.chunks) ? chunksJson.chunks : [],
+      };
+      if (docCacheRef.current.size > 20) docCacheRef.current.clear();
+      docCacheRef.current.set(entry.documentId, docData);
       setDocModal({
         open: true,
         loading: false,
-        data: {
-          docId: entry.documentId,
-          title: docJson.document.product_name || entry.title,
-          bankName: docJson.document.bank_name,
-          totalPages: docJson.document.total_pages || entry.totalPages || 1,
-          effectiveDate: docJson.document.effective_date || entry.effectiveDate,
-          sourceUrl: docJson.document.source_url || entry.url,
-          chunks: Array.isArray(chunksJson.chunks) ? chunksJson.chunks : [],
-        },
+        data: docData,
       });
     } catch (err: any) {
       setDocModal({
@@ -434,11 +455,33 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-sky-500 mb-3" />
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-          Assembling 360° Card Intelligence Profile from Layer 1 DB &amp; RAG knowledge...
-        </p>
+      <div
+        aria-busy="true"
+        aria-label="Loading 360 degree card intelligence profile"
+        className="max-w-7xl mx-auto px-4 py-6 space-y-6 animate-pulse"
+      >
+        <div className="h-8 w-44 rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-2 flex-1">
+              <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-8 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+              <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-800" />
+            </div>
+            <div className="h-10 w-40 rounded-xl bg-slate-200 dark:bg-slate-800" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-20 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+            ))}
+          </div>
+        </div>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3">
+          <div className="h-6 w-56 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-full rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-5/6 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
+        </div>
       </div>
     );
   }
@@ -923,6 +966,8 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                     <img
                       src={slot.imageUrl}
                       alt={`${card.product_name} - ${slot.label}`}
+                      width={240}
+                      height={144}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-36 object-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2 mb-2"

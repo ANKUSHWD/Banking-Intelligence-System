@@ -1,0 +1,89 @@
+name: Deploy Cloudflare Worker with Auto-Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_name:
+        description: 'Cloudflare Worker script name'
+        required: false
+        default: 'bankiq'
+      health_url:
+        description: 'Public /api/health URL to verify after deploy'
+        required: true
+
+jobs:
+  deploy-and-verify:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            client/package-lock.json
+
+      - name: Install client dependencies
+        run: npm --prefix client ci
+
+      - name: Capture previous active Worker version before deploy
+        id: prev_deployment
+        working-directory: client
+        run: |
+          PREV_VERSION_ID=$(npx cf -q workers deployments list --worker "${{ inputs.worker_name }}" --per-page 1 | node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync(0, 'utf8').trim();
+            try {
+              const parsed = JSON.parse(raw);
+              const list = Array.isArray(parsed)
+                ? parsed
+                : (parsed.deployments || parsed.result || parsed.items || []);
+              const first = list[0];
+              const versionId = first?.versions?.[0]?.version_id || '';
+              process.stdout.write(versionId);
+            } catch {
+              process.stdout.write('');
+            }
+          ")
+          echo "version_id=$PREV_VERSION_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build production bundle
+        run: npm --prefix client run build
+
+      - name: Deploy to Cloudflare Workers via cf CLI
+        working-directory: client
+        run: npx cf deploy
+
+      - name: Verify live /api/health endpoint
+        id: health_check
+        continue-on-error: true
+        run: |
+          for attempt in 1 2 3 4 5; do
+            STATUS=$(curl -s -o /tmp/health.json -w "%{http_code}" "${{ inputs.health_url }}")
+            echo "Attempt $attempt HTTP $STATUS"
+            if [ "$STATUS" = "200" ] && grep -q '"status":"healthy"' /tmp/health.json; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check failed after 5 attempts"
+          exit 1
+
+      - name: Auto-rollback to previous Cloudflare Worker version on failure
+        if: steps.health_check.outcome == 'failure' && steps.prev_deployment.outputs.version_id != ''
+        working-directory: client
+        run: |
+          PREV_ID="${{ steps.prev_deployment.outputs.version_id }}"
+          echo "Rolling back ${{ inputs.worker_name }} to previous version $PREV_ID"
+          npx cf workers deployments create \
+            --worker "${{ inputs.worker_name }}" \
+            --strategy percentage \
+            --versions "[{\"version_id\":\"${PREV_ID}\",\"percentage\":100}]" \
+            --bypass-deployment-checks
+          exit 1

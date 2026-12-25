@@ -233,6 +233,9 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   const speechRecRef = useRef<any>(null);
   const lastReturnNonceRef = useRef<number>(newChatOnReturnNonce);
   const lastHandledPromptIdRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  const copyTimerRef = useRef<number | null>(null);
+  const streamAbortRef = useRef<AbortController | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const messages = activeSession?.messages || [];
@@ -289,12 +292,12 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     };
   }, [user?.id, getAccessToken]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
   };
 
   useEffect(() => {
-    if (isActive) scrollToBottom();
+    if (isActive) scrollToBottom(loading ? 'auto' : 'smooth');
   }, [messages, loading, isActive]);
 
   const stopActiveAudio = () => {
@@ -321,7 +324,11 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   };
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      streamAbortRef.current?.abort();
       stopActiveAudio();
     };
   }, []);
@@ -396,7 +403,10 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) setCopiedId(null);
+    }, 2000);
   };
 
   const handleResetChat = () => {
@@ -739,9 +749,9 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   ) => {
     const totalLength = fullText.length;
     let currentLength = 0;
-    const chunkSize = Math.max(4, Math.floor(totalLength / 60));
+    const chunkSize = Math.max(12, Math.floor(totalLength / 35));
 
-    while (currentLength < totalLength) {
+    while (currentLength < totalLength && mountedRef.current) {
       currentLength = Math.min(totalLength, currentLength + chunkSize);
       const partialText = fullText.slice(0, currentLength);
 
@@ -759,7 +769,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
         ),
       }));
 
-      await new Promise((r) => setTimeout(r, 18));
+      await new Promise((r) => setTimeout(r, 28));
     }
   };
 
@@ -866,10 +876,15 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     const authHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) authHeaders.Authorization = `Bearer ${token}`;
 
+    streamAbortRef.current?.abort();
+    const streamController = new AbortController();
+    streamAbortRef.current = streamController;
+
     try {
       const response = await fetch('/api/chat/stream', {
         method: 'POST',
         headers: authHeaders,
+        signal: streamController.signal,
         body: JSON.stringify(requestPayload),
       });
 
@@ -938,6 +953,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
         }
       }
     } catch (err: any) {
+      if (err?.name === 'AbortError' || streamController.signal.aborted) return;
       console.warn('Streaming error, executing smooth typewriter REST fallback:', err.message);
       try {
         const fallbackRes = await fetch('/api/chat', {

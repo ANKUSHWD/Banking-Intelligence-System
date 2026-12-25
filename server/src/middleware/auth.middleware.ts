@@ -3,20 +3,53 @@ import { SupabaseClient, User } from '@supabase/supabase-js';
 import { getEnv } from '../config/runtime-env.js';
 import { createUserSupabaseClient, supabase } from '../config/supabase.js';
 
+export type UserRole = 'user' | 'analyst' | 'admin';
+
+export const VALID_USER_ROLES = new Set<UserRole>(['user', 'analyst', 'admin']);
+
 export interface AuthenticatedRequest extends Request {
   authUser?: User;
+  authRole?: UserRole;
   accessToken?: string;
   userSupabase?: SupabaseClient;
 }
 
-export function isAdminUser(user?: User | null): boolean {
-  if (!user) return false;
-  if (user.app_metadata?.role === 'admin') return true;
+export function resolveUserRole(user?: User | null): UserRole {
+  if (!user) return 'user';
+  const appRole = typeof user.app_metadata?.role === 'string'
+    ? user.app_metadata.role.trim().toLowerCase()
+    : '';
+  if (appRole === 'admin') return 'admin';
+
   const adminEmails = (getEnv('ADMIN_EMAILS') || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return Boolean(user.email && adminEmails.includes(user.email.toLowerCase()));
+  if (user.email && adminEmails.includes(user.email.toLowerCase())) {
+    return 'admin';
+  }
+
+  if (appRole === 'analyst') return 'analyst';
+  const analystEmails = (getEnv('ANALYST_EMAILS') || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (user.email && analystEmails.includes(user.email.toLowerCase())) {
+    return 'analyst';
+  }
+
+  return 'user';
+}
+
+export function isAdminUser(user?: User | null): boolean {
+  return resolveUserRole(user) === 'admin';
+}
+
+export function hasRequiredRole(user: User | null | undefined, allowedRoles: readonly UserRole[]): boolean {
+  if (!user || allowedRoles.length === 0) return false;
+  const role = resolveUserRole(user);
+  if (role === 'admin') return true;
+  return allowedRoles.includes(role);
 }
 
 export function validateJwtClaims(token: string): { ok: true } | { ok: false; expired: boolean; error: string } {
@@ -140,6 +173,7 @@ export async function requireAuth(
     }
 
     req.authUser = resolved.user;
+    req.authRole = resolveUserRole(resolved.user);
     req.accessToken = token;
     req.userSupabase = resolved.userSupabase;
     next();
@@ -147,6 +181,27 @@ export async function requireAuth(
     recordAuthFailure(ip);
     res.status(401).json({ error: 'Authentication verification failed.' });
   }
+}
+
+/**
+ * Requires an authenticated user holding one of the allowed RBAC roles ('admin' implicitly satisfies all roles).
+ */
+export function requireRole(...allowedRoles: UserRole[]) {
+  return async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    await requireAuth(req, res, () => {
+      if (!hasRequiredRole(req.authUser, allowedRoles)) {
+        res.status(403).json({
+          error: `Insufficient permissions. Required role: ${allowedRoles.join(' or ')}.`,
+        });
+        return;
+      }
+      next();
+    });
+  };
 }
 
 /**
@@ -197,6 +252,7 @@ export async function optionalAuth(
     }
 
     req.authUser = resolved.user;
+    req.authRole = resolveUserRole(resolved.user);
     req.accessToken = token;
     req.userSupabase = resolved.userSupabase;
     next();
