@@ -5,6 +5,7 @@ import path from 'path';
 import zlib from 'zlib';
 import apiRoutes from './routes/api.routes.js';
 import { closePgPool } from './config/postgres.js';
+import { validateStartupEnv } from './config/runtime-env.js';
 import { ConceptNetService } from './services/conceptnet.service.js';
 import {
   exportOtlpSpan,
@@ -287,7 +288,7 @@ app.get('/', (req, res) => {
 });
 
 // Global JSON error handler (handles malformed JSON bodies, payload limits, and unexpected errors)
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
   if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && 'body' in err)) {
     res.status(400).json({ error: 'Invalid JSON request body.' });
     return;
@@ -296,13 +297,25 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     res.status(413).json({ error: 'Request payload exceeds maximum allowed size.' });
     return;
   }
-  console.error('Unhandled server error:', err);
+  logStructured('error', 'unhandled_server_error', {
+    method: req.method,
+    path: req.originalUrl.split('?')[0],
+    message: err?.message || 'Unexpected server error',
+  });
   res.status(err?.status || 500).json({ error: 'Internal server error.' });
 });
 
+const envAudit = validateStartupEnv();
+if (envAudit.missingRequired.length > 0) {
+  logStructured('error', 'startup_env_missing', { missing: envAudit.missingRequired, environment: envAudit.environment });
+}
+for (const warning of envAudit.warnings) {
+  logStructured('warn', 'startup_env_warning', { warning, environment: envAudit.environment });
+}
+
 const server = app.listen(PORT, () => {
   console.log(`\n==================================================`);
-  console.log(`🚀 BankIQ Server running on port ${PORT}`);
+  console.log(`🚀 BankIQ Server running on port ${PORT} (${envAudit.environment})`);
   console.log(`📡 URL: http://localhost:${PORT}`);
   console.log(`🔗 API Base: http://localhost:${PORT}/api`);
   console.log(`==================================================\n`);
@@ -312,7 +325,7 @@ let shuttingDown = false;
 async function gracefulShutdown(signal: string) {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`\n[Server] Received ${signal}. Closing HTTP server and DB connections...`);
+  logStructured('info', 'server_shutdown', { signal });
   server.close(async () => {
     ConceptNetService.close();
     await closePgPool().catch(() => {});
@@ -324,8 +337,12 @@ async function gracefulShutdown(signal: string) {
 process.on('SIGINT', () => void gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => void gracefulShutdown('SIGTERM'));
 process.on('unhandledRejection', (reason) => {
-  console.error('[Server] Unhandled promise rejection:', reason);
+  logStructured('error', 'unhandled_rejection', {
+    reason: reason instanceof Error ? reason.message : String(reason),
+  });
 });
 process.on('uncaughtException', (err) => {
-  console.error('[Server] Uncaught exception:', err);
+  logStructured('error', 'uncaught_exception', {
+    message: err?.message || String(err),
+  });
 });

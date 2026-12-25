@@ -21,6 +21,8 @@ export default defineConfig({
       SUPABASE_ANON_KEY: bindings.secret(),
       SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
       GEMINI_API_KEY: bindings.secret(),
+      UPSTASH_REDIS_REST_URL: bindings.secret(),
+      UPSTASH_REDIS_REST_TOKEN: bindings.secret(),
     },
   },
 });

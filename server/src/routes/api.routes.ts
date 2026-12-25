@@ -99,12 +99,15 @@ router.use(['/chat', '/chats', '/documents', '/ingest', '/search'], (_req, res, 
  * Health check endpoint
  */
 router.get('/health', async (req: Request, res: Response) => {
+  const isProd = process.env.NODE_ENV === 'production';
   const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MISSING_API_KEY');
   const hasSupabaseUrl = Boolean(process.env.SUPABASE_URL);
+  const conceptnetStatus = ConceptNetService.getStatus();
 
   res.json({
     status: 'healthy',
     platform: 'BankIQ Indian Banking Intelligence Platform',
+    environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
     cacheBackend: CacheService.getBackendMode(),
     latency: httpLatencyTracker.getSummary(),
@@ -114,7 +117,9 @@ router.get('/health', async (req: Request, res: Response) => {
       supabaseConfigured: hasSupabaseUrl,
       embeddingModel: 'gemini-embedding-001 (768d)',
       reasoningModel: 'gemini-3.5-flash',
-      conceptnet5: ConceptNetService.getStatus(),
+      conceptnet5: isProd
+        ? { ...conceptnetStatus, dbPath: conceptnetStatus.installed ? 'configured' : '' }
+        : conceptnetStatus,
     },
   });
 });

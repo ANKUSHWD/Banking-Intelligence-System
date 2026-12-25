@@ -33,9 +33,17 @@ type WorkerUserSupabase = ReturnType<typeof createUserSupabaseClient>;
 type WorkerAuthUser = NonNullable<Awaited<ReturnType<typeof supabase.auth.getUser>>['data']['user']>;
 
 interface WorkerEnv extends Cloudflare.Env {
+  NODE_ENV?: string;
   CORS_ORIGINS?: string;
+  SITE_URL?: string;
+  VITE_SITE_URL?: string;
+  ADMIN_EMAILS?: string;
+  ANALYST_EMAILS?: string;
+  LOG_LEVEL?: string;
   RATE_LIMIT_AI_MAX?: string;
   RATE_LIMIT_WRITE_MAX?: string;
+  OTEL_EXPORTER_OTLP_ENDPOINT?: string;
+  OTEL_EXPORTER_OTLP_HEADERS?: string;
   [key: string]: unknown;
 }
 
@@ -503,6 +511,7 @@ api.get('/health', (c) => {
     status: 'healthy',
     platform: 'BankIQ Indian Banking Intelligence Platform',
     runtime: 'cloudflare-workers',
+    environment: getEnv('NODE_ENV') || 'production',
     timestamp: new Date().toISOString(),
     cacheBackend: CacheService.getBackendMode(),
     latency: httpLatencyTracker.getSummary(),
@@ -1431,7 +1440,11 @@ api.use('*', async (c, next) => {
 });
 
 app.onError((err, c) => {
-  console.error('Unhandled worker error:', err);
+  logStructured('error', 'unhandled_worker_error', {
+    method: c.req.method,
+    path: new URL(c.req.url).pathname,
+    message: err?.message || 'Unexpected worker error',
+  });
   return c.json({ error: 'Internal server error.' }, 500);
 });
 

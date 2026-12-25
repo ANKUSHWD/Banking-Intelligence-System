@@ -1,6 +1,18 @@
 import { getEnv } from '../config/runtime-env.js';
 
-export type LogLevel = 'info' | 'warn' | 'error';
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+const LOG_PRIORITY: Record<LogLevel, number> = {
+  debug: 10,
+  info: 20,
+  warn: 30,
+  error: 40,
+};
+
+function getMinLogPriority(): number {
+  const raw = (getEnv('LOG_LEVEL') || 'info').trim().toLowerCase() as LogLevel;
+  return LOG_PRIORITY[raw] ?? LOG_PRIORITY.info;
+}
 
 export interface TraceContext {
   traceId: string;
@@ -60,10 +72,12 @@ export function parseOrCreateTraceContext(header?: string | null): TraceContext 
  * Emits single-line JSON structured logs (redacting nothing unredacted—caller passes safe metadata only).
  */
 export function logStructured(level: LogLevel, event: string, fields: Record<string, unknown> = {}): void {
+  if (LOG_PRIORITY[level] < getMinLogPriority()) return;
   const payload = {
     timestamp: new Date().toISOString(),
     level,
     service: 'bankiq-api',
+    env: getEnv('NODE_ENV') || 'development',
     event,
     ...fields,
   };
