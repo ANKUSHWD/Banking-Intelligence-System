@@ -20,25 +20,5 @@ This directory contains the production database schema for **BankIQ - Indian Ban
   * `document_chunks`: Stores chunked text passages, Gemini 768-dimensional embeddings (`vector(768)`), page numbers, and generated `tsvector` columns for full-text search.
   * `banking_products`: Structured catalog for Indian credit cards, loans, and banking policies (fees, reward rates, forex markups, lounge allowances).
 * **Indexes:**
-  * **HNSW Index** (`idx_document_chunks_embedding_hnsw`): Sub-millisecond vector similarity search using cosine distance (`vector_cosine_ops`).
-  * **GIN Index** (`idx_document_chunks_fts`): Keyword search using Postgres full-text search.
-* **Hybrid Search RPC:**
-  * `match_documents_hybrid`: Stored procedure implementing **Reciprocal Rank Fusion (RRF)** to combine dense semantic embeddings with sparse keyword search into a single unified relevance score.
 
-## 3. Verify Setup
-
-Once you add your `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_ANON_KEY` to `.env`:
-
-```bash
-cd server
-npm run test:db
-```
-
-## 4. Connection Pooling & Security
-
-* **Connection Pooling:** Backend queries use `@supabase/supabase-js` over HTTPS to Supabase PostgREST, which routes through Supabase's managed **Supavisor** Postgres connection pooler (transaction/session pooling) over Node's HTTP keep-alive pool. If a direct `DATABASE_URL` client (`pg`) is added later, use the Supabase Transaction Pooler (`port 6543`) with `?pgbouncer=true`.
-* **Local SQLite:** `ConceptNetService` opens `server/data/conceptnet/conceptnet.db` once as a shared singleton connection.
-* **Credentials & RLS:** `SUPABASE_SERVICE_ROLE_KEY` is server-only (never prefixed with `VITE_`). User conversation tables (`chats`, `messages`) enforce PostgreSQL Row Level Security (`auth.uid() = user_id`).
-
-## 5. Backup & Recovery Strategy
 
