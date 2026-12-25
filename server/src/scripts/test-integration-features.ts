@@ -333,11 +333,45 @@ async function run() {
     const docsJson: any = await docsPage.json();
     assert.ok(Array.isArray(docsJson.documents) && docsJson.documents.length <= 5);
     assert.strictEqual(docsJson.pagination.page, 1);
+
+    // Self-service account deletion (DELETE /api/account)
+    const unauthDelete = await fetch(`${BASE_API}/account`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirmation: 'DELETE' }),
+    });
+    assert.strictEqual(unauthDelete.status, 401);
+
+    const badConfirmDelete = await fetch(`${BASE_API}/account`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({ confirmation: 'WRONG' }),
+    });
+    assert.strictEqual(badConfirmDelete.status, 400);
+
+    const chatCreateRes = await fetch(`${BASE_API}/chats`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({ title: 'Temp Data Deletion Chat' }),
+    });
+    assert.strictEqual(chatCreateRes.status, 201);
+
+    const accountDelRes = await fetch(`${BASE_API}/account`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({ confirmation: 'DELETE' }),
+    });
+    assert.strictEqual(accountDelRes.status, 200);
+    const delJson: any = await accountDelRes.json();
+    assert.strictEqual(delJson.deleted, true);
+
+    const { data: lookupAfterDel } = await supabase.auth.admin.getUserById(created.user.id);
+    assert.strictEqual(lookupAfterDel?.user ?? null, null, 'Deleted user must no longer exist in Supabase Auth');
   } finally {
-    await supabase.auth.admin.deleteUser(created.user.id);
+    await supabase.auth.admin.deleteUser(created.user.id).catch(() => {});
   }
 
-  console.log('✅ Live HTTP Brotli, W3C tracing, P95 health/metrics, pagination & RBAC verified');
+  console.log('✅ Live HTTP Brotli, W3C tracing, P95 health/metrics, pagination, RBAC & /api/account deletion verified');
   console.log('\n🎉 All integration & resilience checks passed!');
 }
 

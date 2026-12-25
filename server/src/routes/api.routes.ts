@@ -1266,4 +1266,40 @@ router.delete('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Auth
   }
 });
 
+/**
+ * Self-service DPDP / GDPR Account & Personal Data Deletion
+ */
+router.delete('/account', requireAuth, sensitiveWriteLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const confirmation = typeof req.body?.confirmation === 'string' ? req.body.confirmation.trim() : '';
+    if (confirmation !== 'DELETE') {
+      res.status(400).json({ error: 'Explicit confirmation ("DELETE") is required.' });
+      return;
+    }
+
+    const userId = req.authUser!.id;
+    const { error: msgErr } = await req.userSupabase!.from('messages').delete().eq('user_id', userId);
+    if (msgErr) {
+      throw new Error(`Failed deleting user messages: ${msgErr.message}`);
+    }
+    const { error: chatErr } = await req.userSupabase!.from('chats').delete().eq('user_id', userId);
+    if (chatErr) {
+      throw new Error(`Failed deleting user chats: ${chatErr.message}`);
+    }
+    const { error: authErr } = await supabase.auth.admin.deleteUser(userId);
+    if (authErr) {
+      throw new Error(`Failed deleting authentication user: ${authErr.message}`);
+    }
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({
+      deleted: true,
+      message: 'Account and all associated conversation data deleted permanently.',
+    });
+  } catch (error: any) {
+    console.error('Delete account error:', error);
+    res.status(500).json({ error: 'Failed to delete account data.' });
+  }
+});
+
 export default router;

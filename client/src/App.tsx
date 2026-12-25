@@ -4,6 +4,7 @@ import { Navbar, ActiveTab } from './components/Navbar.js';
 import { ErrorBoundary } from './components/ErrorBoundary.js';
 import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
+import type { LegalSection } from './components/LegalPage.js';
 import { AuthProvider, useAuth } from './contexts/AuthContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
 
@@ -14,6 +15,7 @@ const DocumentAnalyzer = lazy(() => import('./components/DocumentAnalyzer.js').t
 const CardDetailPage = lazy(() => import('./components/CardDetailPage.js').then((m) => ({ default: m.CardDetailPage })));
 const FloatingAskBankIQ = lazy(() => import('./components/FloatingAskBankIQ.js').then((m) => ({ default: m.FloatingAskBankIQ })));
 const AuthPages = lazy(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
+const LegalPage = lazy(() => import('./components/LegalPage.js').then((m) => ({ default: m.LegalPage })));
 
 const RouteFallback = () => (
   <div
@@ -59,17 +61,24 @@ function resolveRouteState(rawPath: string): {
   pathname: string;
   tab: ActiveTab;
   cardId: string | null;
+  legalPage: LegalSection | null;
   isNotFound: boolean;
 } {
   const pathname = normalizePathname(rawPath);
+  if (pathname === '/privacy') {
+    return { pathname, tab: 'chat', cardId: null, legalPage: 'privacy', isNotFound: false };
+  }
+  if (pathname === '/terms') {
+    return { pathname, tab: 'chat', cardId: null, legalPage: 'terms', isNotFound: false };
+  }
   const cardMatch = pathname.match(UUID_PATH_REGEX);
   if (cardMatch) {
-    return { pathname, tab: 'cards', cardId: cardMatch[1], isNotFound: false };
+    return { pathname, tab: 'cards', cardId: cardMatch[1], legalPage: null, isNotFound: false };
   }
   if (pathname in PATH_TO_TAB) {
-    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, isNotFound: false };
+    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, legalPage: null, isNotFound: false };
   }
-  return { pathname, tab: 'chat', cardId: null, isNotFound: true };
+  return { pathname, tab: 'chat', cardId: null, legalPage: null, isNotFound: true };
 }
 
 function AuthenticatedApp() {
@@ -80,6 +89,7 @@ function AuthenticatedApp() {
   const [pathname, setPathname] = useState<string>(initialRoute.pathname);
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(initialRoute.cardId);
+  const [legalPage, setLegalPage] = useState<LegalSection | null>(initialRoute.legalPage);
   const [cardPageContext, setCardPageContext] = useState<PageContextInfo | null>(null);
   const [popupSignal, setPopupSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
   const [queuedPrompt, setQueuedPrompt] = useState<QueuedPrompt | null>(null);
@@ -107,6 +117,7 @@ function AuthenticatedApp() {
       setPathname(next.pathname);
       setActiveTab(next.tab);
       setSelectedCardId(next.cardId);
+      setLegalPage(next.legalPage);
       if (!next.cardId) {
         setCardPageContext(null);
         setPopupSignal(null);
@@ -146,8 +157,9 @@ function AuthenticatedApp() {
       activeTab,
       selectedCardId,
       cardPageContext,
+      legalPage,
       isNotFound,
-      isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && (passwordRecoveryMode || !user),
+      isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && !legalPage && (passwordRecoveryMode || !user),
       passwordRecoveryMode,
       origin: window.location.origin,
     });
@@ -182,7 +194,7 @@ function AuthenticatedApp() {
     } else if (existingDynamic) {
       existingDynamic.remove();
     }
-  }, [activeTab, selectedCardId, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
+  }, [activeTab, selectedCardId, legalPage, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -216,13 +228,25 @@ function AuthenticatedApp() {
       window.history.pushState({}, '', nextPath);
       setPathname(nextPath);
     }
-    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound) {
+    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound && !legalPage) {
       setNewChatOnReturnNonce((n) => n + 1);
     }
+    setLegalPage(null);
     setSelectedCardId(null);
     setCardPageContext(null);
     setPopupSignal(null);
     setActiveTab(nextTab);
+  };
+
+  const handleOpenLegal = (section: LegalSection) => {
+    const nextPath = `/${section}`;
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
+      window.history.pushState({ legalPage: section }, '', nextPath);
+      setPathname(nextPath);
+    }
+    setLegalPage(section);
+    setSelectedCardId(null);
+    setPopupSignal(null);
   };
 
   // Following up from Card Explorer or Loan Calculator appends to the current active chat
@@ -247,6 +271,33 @@ function AuthenticatedApp() {
     setQueuedPrompt((prev) => (prev && prev.id === promptId ? null : prev));
   }, []);
 
+  // Publicly accessible legal routes (Privacy Policy, Cookie Disclosure, Terms, Disclaimers)
+  if (legalPage) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col">
+        {user && (
+          <Navbar
+            activeTab={activeTab}
+            onSelectTab={handleSelectTab}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        )}
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          <ErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
+              <LegalPage
+                section={legalPage}
+                onSelectSection={handleOpenLegal}
+                onBack={() => handleSelectTab('chat')}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      </div>
+    );
+  }
+
   if (!AUTH_PAUSED_FOR_TESTING) {
     if (loading) {
       return (
@@ -260,7 +311,7 @@ function AuthenticatedApp() {
     if (passwordRecoveryMode) {
       return (
         <Suspense fallback={<RouteFallback />}>
-          <AuthPages initialMode="update_password" />
+          <AuthPages initialMode="update_password" onOpenLegal={handleOpenLegal} />
         </Suspense>
       );
     }
@@ -268,7 +319,7 @@ function AuthenticatedApp() {
     if (!user) {
       return (
         <Suspense fallback={<RouteFallback />}>
-          <AuthPages />
+          <AuthPages onOpenLegal={handleOpenLegal} />
         </Suspense>
       );
     }
@@ -335,6 +386,7 @@ function AuthenticatedApp() {
                 queuedPrompt={queuedPrompt}
                 onConsumeQueuedPrompt={handleConsumeQueuedPrompt}
                 newChatOnReturnNonce={newChatOnReturnNonce}
+                onOpenLegal={handleOpenLegal}
               />
             </div>
             {activeTab === 'cards' && (
@@ -369,6 +421,39 @@ function AuthenticatedApp() {
         )}
         </ErrorBoundary>
       </main>
+
+      {(activeTab !== 'chat' || isNotFound) && (
+        <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-4 px-4 text-center text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+          <div className="flex flex-wrap items-center justify-center gap-3 font-medium">
+            <button
+              type="button"
+              onClick={() => handleOpenLegal('privacy')}
+              className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+            >
+              Privacy Policy &amp; Cookie Disclosure
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => handleOpenLegal('terms')}
+              className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+            >
+              Terms of Service
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => handleOpenLegal('privacy')}
+              className="hover:text-rose-600 dark:hover:text-rose-400 underline underline-offset-2 cursor-pointer"
+            >
+              Data Deletion Request
+            </button>
+          </div>
+          <p>
+            Educational banking intelligence only — not licensed financial advice. Verify terms against official RBI circulars &amp; bank MITC documents.
+          </p>
+        </footer>
+      )}
 
       {!isNotFound && activeTab === 'cards' && selectedCardId && (
         <Suspense fallback={null}>

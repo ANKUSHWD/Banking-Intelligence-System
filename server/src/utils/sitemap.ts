@@ -23,7 +23,7 @@ function toW3cDate(raw?: string | null): string | null {
  */
 export async function buildSitemapXml(origin: string): Promise<string> {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  const cacheKey = `sitemap:v1:${cleanOrigin}`;
+  const cacheKey = `sitemap:v2:${cleanOrigin}`;
   const cached = await CacheService.getJson<string>(cacheKey);
   if (cached.hit && typeof cached.value === 'string') {
     return cached.value;
@@ -33,6 +33,8 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     { loc: `${cleanOrigin}/`, changefreq: 'weekly', priority: '1.0' },
     { loc: `${cleanOrigin}/cards`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${cleanOrigin}/loans`, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${cleanOrigin}/privacy`, changefreq: 'monthly', priority: '0.4' },
+    { loc: `${cleanOrigin}/terms`, changefreq: 'monthly', priority: '0.4' },
   ];
 
   try {

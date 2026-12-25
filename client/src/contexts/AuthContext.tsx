@@ -18,7 +18,7 @@ interface AuthContextValue {
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: (options?: { localOnly?: boolean }) => Promise<void>;
   getAccessToken: () => Promise<string | null>;
   clearPasswordRecoveryMode: () => void;
 }
@@ -34,6 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [githubOAuthEnabled, setGithubOAuthEnabled] = useState(false);
   const [authConfigError, setAuthConfigError] = useState<string | null>(null);
   const sessionRef = useRef<Session | null>(null);
+  const suppressExpiryErrorRef = useRef(false);
   sessionRef.current = session;
 
   useEffect(() => {
@@ -148,13 +149,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Sign out cleanly when an API call reports an expired/rejected 401 session
   useEffect(() => {
     const handleSessionExpired = async () => {
+      // Only show expiration notice if an active session existed and user wasn't intentionally signing out / deleting account
+      const hadActiveSession = Boolean(sessionRef.current) && !suppressExpiryErrorRef.current;
       try {
         const client = await getSupabaseClient();
-        const { data, error } = await client.auth.refreshSession();
-        if (!error && data.session) {
-          setSession(data.session);
-          setUser(data.session.user ?? null);
-          return;
+        if (sessionRef.current && !suppressExpiryErrorRef.current) {
+          const { data, error } = await client.auth.refreshSession();
+          if (!error && data.session) {
+            setSession(data.session);
+            setUser(data.session.user ?? null);
+            return;
+          }
         }
         await client.auth.signOut({ scope: 'local' }).catch(() => {});
       } catch {
@@ -164,7 +169,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(null);
       setUser(null);
       setPasswordRecoveryMode(false);
-      setAuthConfigError('Your session has expired. Please sign in again.');
+      if (hadActiveSession) {
+        setAuthConfigError('Your session has expired. Please sign in again.');
+      }
     };
 
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
@@ -172,6 +179,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signIn = useCallback(async (email: string, password: string, rememberSession: boolean) => {
+    suppressExpiryErrorRef.current = true;
+    setAuthConfigError(null);
     clearAllAuthStorage();
     setRememberSession(rememberSession);
     const client = await getSupabaseClient();
@@ -180,6 +189,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: email.trim(),
       password,
     });
+    suppressExpiryErrorRef.current = false;
     if (error) throw new Error(error.message);
     setSession(data.session ?? null);
     setUser(data.user ?? null);
@@ -270,13 +280,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw new Error(error.message);
   }, []);
 
-  const signOut = useCallback(async () => {
-    const client = await getSupabaseClient();
-    await client.auth.signOut();
-    clearAllAuthStorage();
-    setSession(null);
-    setUser(null);
-    setPasswordRecoveryMode(false);
+  const signOut = useCallback(async (options?: { localOnly?: boolean }) => {
+    suppressExpiryErrorRef.current = true;
+    setAuthConfigError(null);
+    sessionRef.current = null;
+    try {
+      const client = await getSupabaseClient();
+      await client.auth.signOut(options?.localOnly ? { scope: 'local' } : undefined);
+    } finally {
+      clearAllAuthStorage();
+      setSession(null);
+      setUser(null);
+      setPasswordRecoveryMode(false);
+      setTimeout(() => {
+        suppressExpiryErrorRef.current = false;
+      }, 500);
+    }
   }, []);
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {

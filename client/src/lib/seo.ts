@@ -13,6 +13,7 @@ export function getRouteSeoMeta(params: {
   activeTab: ActiveTab;
   selectedCardId: string | null;
   cardPageContext: PageContextInfo | null;
+  legalPage?: 'privacy' | 'terms' | null;
   isNotFound: boolean;
   isAuthGate: boolean;
   passwordRecoveryMode: boolean;
@@ -22,11 +23,34 @@ export function getRouteSeoMeta(params: {
     activeTab,
     selectedCardId,
     cardPageContext,
+    legalPage,
     isNotFound,
     isAuthGate,
     passwordRecoveryMode,
     origin,
   } = params;
+
+  if (legalPage === 'privacy') {
+    return {
+      title: 'Privacy Policy, Cookie Disclosure & Data Deletion | BankIQ',
+      description:
+        'Read how BankIQ handles personal data, zero-tracking storage/cookies, third-party AI processing, and instant self-service account deletion.',
+      robots: 'index, follow',
+      canonicalPath: '/privacy',
+      jsonLd: null,
+    };
+  }
+
+  if (legalPage === 'terms') {
+    return {
+      title: 'Terms of Service & Financial Information Disclaimers | BankIQ',
+      description:
+        'Read BankIQ Terms of Service, RBI/MITC source attribution, acceptable use rules, and educational financial information disclaimers.',
+      robots: 'index, follow',
+      canonicalPath: '/terms',
+      jsonLd: null,
+    };
+  }
 
   if (isAuthGate) {
     return {

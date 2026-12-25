@@ -18,6 +18,7 @@ export type AuthViewMode = 'login' | 'signup' | 'forgot_password' | 'update_pass
 
 interface AuthPagesProps {
   initialMode?: AuthViewMode;
+  onOpenLegal?: (section: 'privacy' | 'terms') => void;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -30,7 +31,7 @@ function isValidEmail(value: string): boolean {
   return trimmed.length > 0 && trimmed.length <= 254 && EMAIL_REGEX.test(trimmed);
 }
 
-export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) => {
+export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onOpenLegal }) => {
   const {
     signIn,
     signUp,
@@ -693,6 +694,29 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login' }) =
           </form>
         )}
       </div>
+
+      <footer className="mt-4 max-w-md w-full text-center text-[11px] text-slate-600 dark:text-slate-400 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-3 font-medium">
+          <button
+            type="button"
+            onClick={() => onOpenLegal?.('privacy')}
+            className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+          >
+            Privacy Policy &amp; Cookie Disclosure
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => onOpenLegal?.('terms')}
+            className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+          >
+            Terms of Service
+          </button>
+        </div>
+        <p className="text-[10px] leading-relaxed">
+          Educational financial intelligence only — verify bank fees and MITC clauses with the issuing bank. No third-party tracking cookies.
+        </p>
+      </footer>
     </div>
   );
 };

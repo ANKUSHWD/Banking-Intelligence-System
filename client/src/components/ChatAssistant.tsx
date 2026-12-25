@@ -120,6 +120,7 @@ interface ChatAssistantProps {
   queuedPrompt?: QueuedPrompt | null;
   onConsumeQueuedPrompt?: (id: number) => void;
   newChatOnReturnNonce?: number;
+  onOpenLegal?: (section: 'privacy' | 'terms') => void;
 }
 
 const CATEGORIZED_QUESTIONS = [
@@ -179,6 +180,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
   queuedPrompt = null,
   onConsumeQueuedPrompt,
   newChatOnReturnNonce = 0,
+  onOpenLegal,
 }) => {
   const { user, getAccessToken, signOut } = useAuth();
   const initialFreshRef = useRef<ChatSession | null>(null);
@@ -1356,7 +1358,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={() => void signOut()}
                   title="Sign out"
                   aria-label="Sign out"
                   className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer flex-shrink-0"
@@ -1364,6 +1366,24 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
+              {onOpenLegal && (
+                <div className="mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('privacy')}
+                    className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+                  >
+                    Privacy &amp; Data Deletion
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('terms')}
+                    className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
+                  >
+                    Terms &amp; Disclaimers
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </aside>

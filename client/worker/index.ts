@@ -1432,6 +1432,43 @@ api.delete('/chats/:id', async (c) => {
   }
 });
 
+api.delete('/account', async (c) => {
+  const authErr = await resolveAuth(c, true);
+  if (authErr) return authErr;
+  const limited = await applyRateLimit(c, 'write', 60);
+  if (limited) return limited;
+
+  const { body, errorResponse } = await parseJsonBody(c);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const confirmation = typeof body?.confirmation === 'string' ? body.confirmation.trim() : '';
+    if (confirmation !== 'DELETE') {
+      return c.json({ error: 'Explicit confirmation ("DELETE") is required.' }, 400);
+    }
+
+    const userId = c.get('authUser')!.id;
+    const db = c.get('userSupabase')!;
+    const { error: msgErr } = await db.from('messages').delete().eq('user_id', userId);
+    if (msgErr) throw new Error(msgErr.message);
+
+    const { error: chatErr } = await db.from('chats').delete().eq('user_id', userId);
+    if (chatErr) throw new Error(chatErr.message);
+
+    const { error: deleteUserErr } = await supabase.auth.admin.deleteUser(userId);
+    if (deleteUserErr) throw new Error(deleteUserErr.message);
+
+    c.header('Cache-Control', 'private, no-store');
+    return c.json({
+      deleted: true,
+      message: 'Account and all associated conversation data deleted permanently.',
+    });
+  } catch (error: any) {
+    console.error('Delete account error:', error);
+    return c.json({ error: 'Failed to delete account data.' }, 500);
+  }
+});
+
 api.all('*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
 
 api.use('*', async (c, next) => {
