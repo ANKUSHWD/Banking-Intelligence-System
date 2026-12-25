@@ -236,9 +236,6 @@ export const MyProfileSection: React.FC = () => {
               {profile?.full_name || 'BankIQ Member'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{currentEmail}</p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Click your profile icon to view, upload, change, or remove your photo.
-            </p>
           </div>
         </div>
 

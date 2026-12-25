@@ -230,7 +230,6 @@
     "client/src/components/LoanCalculator.tsx",
     "client/src/components/account/DataPrivacySection.tsx",
     "client/src/components/account/SecuritySection.tsx",
-    "client/src/components/account/SettingsSection.tsx",
     "client/src/contexts/AccountContext.tsx",
     "client/src/contexts/AuthContext.tsx",
     "client/src/lib/http.ts",
@@ -1293,7 +1292,7 @@
     "package.json",
     "server/src/scripts/test-integration-features.ts",
     "server/src/services/card-intelligence.service.ts",
-    "client/cloudflare.config.ts"
+    ".gravitas/repo-index.json"
    ]
   },
   "client/worker/pdf-parser.stub.ts": {
@@ -3728,15 +3727,15 @@
    ],
    "co_changed": [
     ".gravitas/repo-index.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.state.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/contract.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/coverage.json",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/evidence.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/failures.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/state.json",
-    "client/src/App.tsx",
-    "client/src/components/AccountPages.tsx"
+    "client/src/components/account/MyProfileSection.tsx",
+    "client/worker/index.ts",
+    "database/migrations/005_user_profiles_settings_and_avatars.sql",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-account-management.ts",
+    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock"
    ]
   },
   "client/src/contexts/AccountContext.tsx": {
@@ -3839,11 +3838,11 @@
    ],
    "test": false,
    "fingerprint": [
-    1798230188772804000,
-    27273
+    1798230708068273000,
+    27096
    ],
-   "content_sha256": "24615b2aca3b1d8cc265e2826d7f78af850949abec73f291b87ad8d944a5d552",
-   "line_count": 614,
+   "content_sha256": "e2303e5e50e948898c243aa422bb58d2988b67d8ac1521a4e53f294bc5ebffd7",
+   "line_count": 611,
    "imported_by": [],
    "callers": [
     "client/src/components/account/SecuritySection.tsx"
@@ -3856,15 +3855,15 @@
    ],
    "co_changed": [
     ".gravitas/repo-index.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.state.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/contract.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/coverage.json",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/evidence.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/failures.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/state.json",
-    "client/src/App.tsx",
-    "client/src/components/AccountPages.tsx"
+    "client/worker/index.ts",
+    "database/migrations/005_user_profiles_settings_and_avatars.sql",
+    "server/src/routes/api.routes.ts",
+    "server/src/scripts/test-account-management.ts",
+    "server/src/services/account.service.ts",
+    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock"
    ]
   },
   "client/src/components/account/SettingsSection.tsx": {
@@ -3874,11 +3873,11 @@
    ],
    "test": false,
    "fingerprint": [
-    1798228792548441200,
-    12462
+    1798231124161356600,
+    12104
    ],
-   "content_sha256": "d83a20a6e92344e9bf9c731f1c2806da43372906912261999d2a8b33a17c575e",
-   "line_count": 276,
+   "content_sha256": "48b512cc7c715eaf533f2d0815657435d9bfec4cbd28ec54926fa330d2c6251e",
+   "line_count": 271,
    "imported_by": [],
    "callers": [],
    "tested_by": [],
@@ -4034,15 +4033,15 @@
    ],
    "co_changed": [
     ".gravitas/repo-index.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.state.lock",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/contract.json",
-    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/coverage.json",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/evidence.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/failures.jsonl",
     ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/state.json",
-    "client/src/App.tsx",
-    "client/src/components/AccountPages.tsx"
+    "client/src/components/account/MyProfileSection.tsx",
+    "client/worker/index.ts",
+    "database/migrations/005_user_profiles_settings_and_avatars.sql",
+    "server/src/routes/api.routes.ts",
+    "server/src/services/account.service.ts",
+    ".gravitas/sessions/conversation-bbf0a5fb2caca0c0bd66c74c/.evidence.lock"
    ]
   },
   "client/.cloudflare/output/v1/workers/default/assets/assets/FloatingAskBankIQ-CCvWVLIe.js": {

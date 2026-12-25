@@ -12,7 +12,7 @@ import {
 import { ResponseLanguagePreference, useAccount } from '../../contexts/AccountContext.js';
 
 const LANGUAGE_OPTIONS: Array<{ value: ResponseLanguagePreference; label: string; hint: string }> = [
-  { value: 'auto', label: 'Auto-detect (Recommended)', hint: 'Matches the language of each question automatically.' },
+  { value: 'auto', label: 'Auto (Recommended)', hint: 'Matches the language of each question automatically.' },
   { value: 'English', label: 'English', hint: 'Always respond in clear Indian financial English.' },
   { value: 'Hindi', label: 'Hindi (हिन्दी)', hint: 'Respond in Hindi unless you explicitly ask for another language.' },
   { value: 'Hinglish', label: 'Hinglish', hint: 'Natural conversational Hindi + English mix.' },
@@ -94,21 +94,16 @@ export const SettingsSection: React.FC = () => {
         </div>
       )}
 
-      {/* Default Response Language */}
+      {/* Language */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-        <div className="flex items-start gap-3">
-          <Globe className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Default Response Language</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Persisted to your account so every new sign-in uses your preferred language.
-            </p>
-          </div>
+        <div className="flex items-center gap-2.5">
+          <Globe className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0" aria-hidden="true" />
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Language</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="flex flex-col gap-2.5">
           {LANGUAGE_OPTIONS.map((opt) => {
-            const active = settings.default_response_language === opt.value;
+            const active = (settings.default_response_language || 'auto') === opt.value;
             return (
               <button
                 key={opt.value}
@@ -118,7 +113,7 @@ export const SettingsSection: React.FC = () => {
                   void applySetting(
                     'lang',
                     { default_response_language: opt.value },
-                    `Default response language set to ${opt.label}.`
+                    `Language set to ${opt.label}.`
                   )
                 }
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -138,9 +133,9 @@ export const SettingsSection: React.FC = () => {
         </div>
       </section>
 
-      {/* Chat History & Automatic Title Preferences */}
+      {/* Chat Preferences */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Chat Behavior Preferences</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">Chat Preferences</h2>
 
         <div className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-start gap-3">
@@ -217,16 +212,16 @@ export const SettingsSection: React.FC = () => {
         </div>
       </section>
 
-      {/* Conversation Export & Deletion */}
+      {/* Data Export */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Conversation Export &amp; Cleanup</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Data Export</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Download a copy of your conversations or clear all saved threads from your account.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col items-start gap-3">
           <button
             type="button"
             disabled={exporting}
