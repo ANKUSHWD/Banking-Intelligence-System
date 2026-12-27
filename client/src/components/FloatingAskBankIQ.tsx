@@ -361,7 +361,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                               .replace(/^\*\s+/, '• ');
                             const isHeading = /^#{1,4}\s+/.test(t);
                             return (
-                              <p key={li} className={isHeading ? 'font-bold text-slate-900 mt-1' : ''}>
+                              <p key={li} className={isHeading ? 'font-bold text-slate-900 dark:text-white mt-1' : ''}>
                                 {clean}
                               </p>
                             );
@@ -378,7 +378,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                     )}
 
                     {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
+                      <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1">
                         {Array.from(
                           new Map(
                             m.citations.map((c) => [`${c.bankName}|${c.productName}|${c.pageNumber}`, c])
@@ -392,7 +392,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                                 href={safeHttpUrl(c.sourceUrl)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
                               >
                                 {c.bankName} p.{c.pageNumber}
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -400,7 +400,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                             ) : (
                               <span
                                 key={idx}
-                                className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600"
+                                className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                               >
                                 {c.bankName} · {c.productName} p.{c.pageNumber}
                               </span>

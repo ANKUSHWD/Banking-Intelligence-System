@@ -206,11 +206,11 @@ const ColorModeTilePreview: React.FC<{ variant: ColorModePreference }> = ({ vari
   const frameClass = isSystem
     ? 'bg-black border-zinc-700'
     : isLight
-    ? 'bg-white border-slate-200'
-    : 'bg-slate-900 border-slate-700';
+    ? 'bg-white border-neutral-200'
+    : 'bg-[#0a0a0a] border-neutral-700';
 
-  const barStrong = isSystem ? 'bg-zinc-700' : isLight ? 'bg-slate-300' : 'bg-slate-700';
-  const barMuted = isSystem ? 'bg-zinc-800' : isLight ? 'bg-slate-200' : 'bg-slate-800';
+  const barStrong = isSystem ? 'bg-zinc-700' : isLight ? 'bg-neutral-300' : 'bg-neutral-700';
+  const barMuted = isSystem ? 'bg-zinc-800' : isLight ? 'bg-neutral-200' : 'bg-neutral-800';
   const pillAccent = isSystem ? 'bg-zinc-600' : isLight ? 'bg-sky-500' : 'bg-sky-400';
 
   return (

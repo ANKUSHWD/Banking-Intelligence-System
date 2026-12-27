@@ -16,6 +16,32 @@
   --accent-900: 12 74 110;
   --accent-950: 8 47 73;
   --accent-hex: #0284c7;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+}
+
+/* Pure black & white dark theme (no blue/slate tint) */
+html.dark {
+  --slate-50: 255 255 255;
+  --slate-100: 255 255 255;
+  --slate-200: 255 255 255;
+  --slate-300: 255 255 255;
+  --slate-400: 245 245 245;
+  --slate-500: 212 212 212;
+  --slate-600: 82 82 82;
+  --slate-700: 46 46 46;
+  --slate-800: 24 24 24;
+  --slate-900: 10 10 10;
+  --slate-950: 0 0 0;
 }
 
 /* Consistent keyboard focus indicator for WCAG AA navigation without mouse clutter */
@@ -58,7 +84,7 @@ html.high-contrast.dark .text-slate-400,
 html.high-contrast.dark .text-slate-500,
 html.high-contrast.dark .dark\:text-slate-400,
 html.high-contrast.dark .dark\:text-slate-500 {
-  color: #f1f5f9 !important;
+  color: #ffffff !important;
 }
 
 html.high-contrast.dark .dark\:text-slate-300 {
@@ -69,11 +95,11 @@ html.high-contrast.dark .border-slate-800,
 html.high-contrast.dark .dark\:border-slate-800,
 html.high-contrast.dark .dark\:border-slate-800\/80,
 html.high-contrast.dark .dark\:border-slate-700 {
-  border-color: #94a3b8 !important;
+  border-color: #a3a3a3 !important;
 }
 
 html.high-contrast.dark ::placeholder {
-  color: #cbd5e1 !important;
+  color: #e5e5e5 !important;
   opacity: 1;
 }
 
@@ -120,7 +146,7 @@ code, pre {
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(0, 0, 0, 0.9);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -129,7 +155,7 @@ code, pre {
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.6);
+  background: rgba(64, 64, 64, 0.8);
 }
 
 ::-webkit-scrollbar-thumb:hover {
