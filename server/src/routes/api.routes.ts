@@ -1111,6 +1111,16 @@ router.get('/cards/:id', async (req: Request, res: Response): Promise<void> => {
       res.status(400).json({ error: 'Invalid card ID format. Expected UUID.' });
       return;
     }
+
+    const cacheKey = `card:v1:${cardId}`;
+    const cached = await CacheService.getJson<{ card: any }>(cacheKey);
+    if (cached.hit) {
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.setHeader('X-Cache', cached.source === 'redis' ? 'HIT-REDIS' : cached.source === 'postgres' ? 'HIT-PG' : 'HIT');
+      res.json(cached.value);
+      return;
+    }
+
     const { data: card, error } = await supabase
       .from('banking_products')
       .select('*')
@@ -1129,7 +1139,11 @@ router.get('/cards/:id', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    res.json({ card });
+    const payload = { card };
+    await CacheService.setJson(cacheKey, payload, CARDS_CACHE_TTL_MS);
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.setHeader('X-Cache', 'MISS');
+    res.json(payload);
   } catch (error: any) {
     console.error('Get card error:', error);
     res.status(500).json({ error: 'Failed to load card.' });

@@ -25,6 +25,8 @@ export const UserAvatar: React.FC<{
       <img
         src={safeSrc}
         alt={fullName ? `${fullName} profile picture` : 'User profile picture'}
+        loading="lazy"
+        decoding="async"
         onError={() => setImgFailed(true)}
         className={`${sizeClass} rounded-full object-cover border border-slate-200 dark:border-slate-700 flex-shrink-0 bg-slate-100 dark:bg-slate-800`}
       />

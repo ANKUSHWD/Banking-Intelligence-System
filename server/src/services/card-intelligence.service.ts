@@ -3,6 +3,7 @@ import path from 'path';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getEnv } from '../config/runtime-env.js';
 import { supabase } from '../config/supabase.js';
+import { CacheService } from './cache.service.js';
 import { RetrievalService } from './retrieval.service.js';
 import { PromptGuardService, SAFE_PROMPT_GUARD_REFUSAL } from './prompt-guard.service.js';
 import { HybridSearchResult } from '../types/index.js';
@@ -614,6 +615,8 @@ Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')})
   return fallback;
 }
 
+const CARD_PROFILE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h (auto-invalidated by `sig`)
+
 export class CardIntelligenceService {
   private static findFamilyVariants(card: any, sameBankCards: any[]) {
     const cleanTokens = (name: string) =>
@@ -679,9 +682,23 @@ export class CardIntelligenceService {
     const variants = this.findFamilyVariants(card, sameBankCards || [card]);
     const latestDocStamp = (bankDocs || [])[0]?.updated_at || 'none';
     const sig = `${card.id}:${card.updated_at}:${latestDocStamp}`;
+    const sharedCacheKey = `card_profile360:v1:${card.id}`;
+
+    // Check distributed CacheService first (works across both Express and Cloudflare Workers)
+    const sharedHit = await CacheService.getJson<{ sig: string; profile: CardProfile360Payload }>(
+      sharedCacheKey
+    );
+    if (sharedHit.hit && sharedHit.value?.sig === sig && sharedHit.value?.profile) {
+      return {
+        card,
+        variants,
+        profile: sharedHit.value.profile,
+      };
+    }
 
     const cache = readCache();
     if (cache[card.id] && cache[card.id].sig === sig) {
+      void CacheService.setJson(sharedCacheKey, cache[card.id], CARD_PROFILE_CACHE_TTL_MS);
       return {
         card,
         variants,
@@ -722,6 +739,7 @@ export class CardIntelligenceService {
     const profile = await generateGeminiStructuredProfile(card, fallback, chunks);
 
     writeCacheEntry(card.id, sig, profile);
+    await CacheService.setJson(sharedCacheKey, { sig, profile }, CARD_PROFILE_CACHE_TTL_MS);
     return { card, variants, profile };
   }
 

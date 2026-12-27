@@ -20,6 +20,45 @@ import { safeHttpUrl } from '../../lib/url.js';
 
 const MAX_AVATAR_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const AVATAR_MAX_DIMENSION = 512;
+
+async function optimizeAvatarToWebP(file: File): Promise<File> {
+  if (typeof document === 'undefined' || typeof createImageBitmap !== 'function') {
+    return file;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = Math.max(bitmap.width, bitmap.height);
+    if (file.type === 'image/webp' && maxDim <= AVATAR_MAX_DIMENSION && file.size <= 120 * 1024) {
+      bitmap.close();
+      return file;
+    }
+    const scale = maxDim > AVATAR_MAX_DIMENSION ? AVATAR_MAX_DIMENSION / maxDim : 1;
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const webpBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/webp', 0.85)
+    );
+    if (!webpBlob || webpBlob.size === 0 || webpBlob.size >= file.size) {
+      return file;
+    }
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'avatar';
+    return new File([webpBlob], `${baseName}.webp`, { type: 'image/webp' });
+  } catch {
+    return file;
+  }
+}
 
 function formatDateTime(iso?: string | null): string {
   if (!iso) return 'Not available';
@@ -97,7 +136,8 @@ export const MyProfileSection: React.FC = () => {
 
     setAvatarBusy(true);
     try {
-      await uploadAvatar(file);
+      const optimized = await optimizeAvatarToWebP(file);
+      await uploadAvatar(optimized);
       setAvatarFeedback({ type: 'success', text: 'Profile picture updated.' });
     } catch (err: any) {
       setAvatarFeedback({ type: 'error', text: err?.message || 'Failed to upload profile picture.' });
@@ -520,6 +560,8 @@ export const MyProfileSection: React.FC = () => {
                 <img
                   src={safeAvatarUrl}
                   alt={fullName ? `${fullName} profile picture` : 'Current profile picture'}
+                  loading="lazy"
+                  decoding="async"
                   className="w-48 h-48 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-md bg-slate-100 dark:bg-slate-800"
                 />
               ) : (

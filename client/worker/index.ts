@@ -1140,8 +1140,48 @@ api.post('/loans/calculate-emi', async (c) => {
 
 const CARDS_CACHE_TTL_MS = 60_000;
 
+function getCfEdgeCache(): Cache | null {
+  try {
+    if (typeof caches !== 'undefined' && 'default' in caches) {
+      return (caches as unknown as { default: Cache }).default;
+    }
+  } catch {}
+  return null;
+}
+
+async function tryEdgeCacheHit(c: Context): Promise<Response | null> {
+  const edgeCache = getCfEdgeCache();
+  if (!edgeCache || c.req.method !== 'GET') return null;
+  try {
+    const hit = await edgeCache.match(new Request(c.req.url, { method: 'GET' }));
+    if (!hit) return null;
+    const res = new Response(hit.body, hit);
+    res.headers.set('X-Edge-Cache', 'HIT');
+    return res;
+  } catch {
+    return null;
+  }
+}
+
+function storeEdgeCache(c: Context, response: Response): Response {
+  const edgeCache = getCfEdgeCache();
+  if (!edgeCache || c.req.method !== 'GET' || !response.ok) return response;
+  const clone = response.clone();
+  const putPromise = edgeCache
+    .put(new Request(c.req.url, { method: 'GET' }), clone)
+    .catch(() => {});
+  try {
+    c.executionCtx?.waitUntil(putPromise);
+  } catch {}
+  response.headers.set('X-Edge-Cache', 'MISS');
+  return response;
+}
+
 api.get('/cards', async (c) => {
   try {
+    const edgeHit = await tryEdgeCacheHit(c);
+    if (edgeHit) return edgeHit;
+
     const category = c.req.query('category');
     const bank = c.req.query('bank');
     const sector = c.req.query('sector');
@@ -1160,13 +1200,15 @@ api.get('/cards', async (c) => {
 
     const cached = await CacheService.getJson<{ cards: any[] }>(cacheKey);
     if (cached.hit) {
-      c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      c.header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
       c.header('X-Cache', cached.source === 'redis' ? 'HIT-REDIS' : cached.source === 'postgres' ? 'HIT-PG' : 'HIT');
-      if (!paging.enabled) {
-        return c.json(cached.value);
-      }
-      const paged = paginateItems(cached.value.cards, paging.page, paging.limit);
-      return c.json({ cards: paged.items, pagination: paged.pagination });
+      const body = !paging.enabled
+        ? cached.value
+        : (() => {
+            const paged = paginateItems(cached.value.cards, paging.page, paging.limit);
+            return { cards: paged.items, pagination: paged.pagination };
+          })();
+      return storeEdgeCache(c, c.json(body));
     }
 
     let query = supabase
@@ -1208,13 +1250,15 @@ api.get('/cards', async (c) => {
       await CacheService.setJson(cacheKey, payload, CARDS_CACHE_TTL_MS);
     }
 
-    c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    c.header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
     c.header('X-Cache', 'MISS');
-    if (!paging.enabled) {
-      return c.json(payload);
-    }
-    const paged = paginateItems(cards, paging.page, paging.limit);
-    return c.json({ cards: paged.items, pagination: paged.pagination });
+    const body = !paging.enabled
+      ? payload
+      : (() => {
+          const paged = paginateItems(cards, paging.page, paging.limit);
+          return { cards: paged.items, pagination: paged.pagination };
+        })();
+    return storeEdgeCache(c, c.json(body));
   } catch (error: any) {
     console.error('Cards list error:', error);
     return c.json({ error: 'Failed to load cards.' }, 500);
@@ -1325,10 +1369,22 @@ api.post('/cards/compare', async (c) => {
 
 api.get('/cards/:id', async (c) => {
   try {
+    const edgeHit = await tryEdgeCacheHit(c);
+    if (edgeHit) return edgeHit;
+
     const cardId = c.req.param('id').trim();
     if (!isValidUuid(cardId)) {
       return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
     }
+
+    const cacheKey = `card:v1:${cardId}`;
+    const cached = await CacheService.getJson<{ card: any }>(cacheKey);
+    if (cached.hit) {
+      c.header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
+      c.header('X-Cache', cached.source === 'redis' ? 'HIT-REDIS' : cached.source === 'postgres' ? 'HIT-PG' : 'HIT');
+      return storeEdgeCache(c, c.json(cached.value));
+    }
+
     const { data: card, error } = await supabase
       .from('banking_products')
       .select('*')
@@ -1338,7 +1394,12 @@ api.get('/cards/:id', async (c) => {
 
     if (error) return c.json({ error: error.message }, 500);
     if (!card) return c.json({ error: 'Card not found.' }, 404);
-    return c.json({ card });
+
+    const payload = { card };
+    await CacheService.setJson(cacheKey, payload, CARDS_CACHE_TTL_MS);
+    c.header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
+    c.header('X-Cache', 'MISS');
+    return storeEdgeCache(c, c.json(payload));
   } catch (error: any) {
     return c.json({ error: error?.message }, 500);
   }
@@ -1348,14 +1409,17 @@ api.get('/cards/:id/profile', async (c) => {
   const limited = await applyRateLimit(c, 'ai', 30);
   if (limited) return limited;
   try {
+    const edgeHit = await tryEdgeCacheHit(c);
+    if (edgeHit) return edgeHit;
+
     const cardId = c.req.param('id').trim();
     if (!isValidUuid(cardId)) {
       return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
     }
     const data = await CardIntelligenceService.getCardProfile360(cardId);
     if (!data) return c.json({ error: 'Card not found.' }, 404);
-    c.header('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
-    return c.json(data);
+    c.header('Cache-Control', 'public, max-age=120, s-maxage=120, stale-while-revalidate=300');
+    return storeEdgeCache(c, c.json(data));
   } catch (error: any) {
     return c.json({ error: error?.message || 'Failed to build 360° card profile.' }, 500);
   }
