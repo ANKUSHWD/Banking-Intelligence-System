@@ -111,6 +111,10 @@ async function runTests() {
     assert.strictEqual(acctJson.settings.default_response_language, 'auto');
     assert.strictEqual(acctJson.settings.save_chat_history, true);
     assert.strictEqual(acctJson.settings.auto_generate_titles, true);
+    assert.strictEqual(acctJson.settings.color_mode, 'dark');
+    assert.strictEqual(acctJson.settings.high_contrast_mode, 'off');
+    assert.strictEqual(acctJson.settings.accent_preset, 'default');
+    assert.strictEqual(acctJson.settings.custom_accent_hex, '#0284c7');
     assert.strictEqual(acctJson.authMeta.email, emailA);
     assert.strictEqual(acctJson.authMeta.emailVerified, true);
     assert.strictEqual(acctJson.authMeta.hasPasswordIdentity, true);
@@ -221,6 +225,13 @@ async function runTests() {
     });
     assert.strictEqual(badLang.status, 400);
 
+    const badAppearance = await fetch(`${baseUrl}/account/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ color_mode: 'neon', custom_accent_hex: 'not-a-color' }),
+    });
+    assert.strictEqual(badAppearance.status, 400);
+
     const updSetRes = await fetch(`${baseUrl}/account/settings`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
@@ -228,6 +239,10 @@ async function runTests() {
         default_response_language: 'Hinglish',
         save_chat_history: false,
         auto_generate_titles: false,
+        color_mode: 'system',
+        high_contrast_mode: 'system',
+        accent_preset: 'custom',
+        custom_accent_hex: '#9333EA',
       }),
     });
     assert.strictEqual(updSetRes.status, 200);
@@ -245,6 +260,10 @@ async function runTests() {
     assert.strictEqual(afterReloginAcct.settings.default_response_language, 'Hinglish');
     assert.strictEqual(afterReloginAcct.settings.save_chat_history, false);
     assert.strictEqual(afterReloginAcct.settings.auto_generate_titles, false);
+    assert.strictEqual(afterReloginAcct.settings.color_mode, 'system');
+    assert.strictEqual(afterReloginAcct.settings.high_contrast_mode, 'system');
+    assert.strictEqual(afterReloginAcct.settings.accent_preset, 'custom');
+    assert.strictEqual(afterReloginAcct.settings.custom_accent_hex, '#9333ea');
     console.log('✅ 7. Settings & profile persistence across logout/re-login verified.');
 
     // 8. Reauthentication endpoint

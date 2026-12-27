@@ -1,15 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  ChevronsUpDown,
   Download,
   Globe,
   History,
   Loader2,
+  Palette,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { ResponseLanguagePreference, useAccount } from '../../contexts/AccountContext.js';
+import { useAppearance } from '../../contexts/AppearanceContext.js';
+import {
+  ACCENT_OPTIONS,
+  AccentPreset,
+  ColorModePreference,
+  HighContrastPreference,
+  normalizeHexColor,
+} from '../../lib/appearance.js';
 
 const LANGUAGE_OPTIONS: Array<{ value: ResponseLanguagePreference; label: string; hint: string }> = [
   { value: 'auto', label: 'Auto (Recommended)', hint: 'Matches the language of each question automatically.' },
@@ -18,14 +29,250 @@ const LANGUAGE_OPTIONS: Array<{ value: ResponseLanguagePreference; label: string
   { value: 'Hinglish', label: 'Hinglish', hint: 'Natural conversational Hindi + English mix.' },
 ];
 
+const HIGH_CONTRAST_OPTIONS: Array<{ value: HighContrastPreference; label: string }> = [
+  { value: 'system', label: 'System' },
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+];
+
+interface VerticalSlideOption<T extends string> {
+  value: T;
+  label: string;
+  secondaryLabel?: string;
+  swatchColor?: string;
+  isCustomSwatch?: boolean;
+}
+
+interface VerticalSlideSelectProps<T extends string> {
+  label: string;
+  value: T;
+  options: VerticalSlideOption<T>[];
+  onChange: (next: T) => void;
+}
+
+function VerticalSlideSelect<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: VerticalSlideSelectProps<T>) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((opt) => opt.value === value)
+  );
+  const activeOption = options[activeIndex] || options[0];
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = options[(activeIndex + 1) % options.length];
+      if (next) onChange(next.value);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = options[(activeIndex - 1 + options.length) % options.length];
+      if (prev) onChange(prev.value);
+    }
+  };
+
+  const renderSwatch = (opt: VerticalSlideOption<T>) => {
+    if (!opt.swatchColor && !opt.isCustomSwatch) return null;
+    return (
+      <span
+        aria-hidden="true"
+        className="w-3.5 h-3.5 rounded-full border border-black/15 dark:border-white/20 flex-shrink-0"
+        style={
+          opt.isCustomSwatch
+            ? {
+                background:
+                  opt.swatchColor ||
+                  'conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #0284c7, #8b5cf6, #ef4444)',
+              }
+            : { backgroundColor: opt.swatchColor }
+        }
+      />
+    );
+  };
+
+  return (
+    <div ref={containerRef} className="relative w-48 sm:w-52">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={handleKeyDown}
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-500/60 text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer shadow-sm"
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          {renderSwatch(activeOption)}
+          <span className="truncate">{activeOption.label}</span>
+          {activeOption.secondaryLabel && (
+            <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+              {activeOption.secondaryLabel}
+            </span>
+          )}
+        </span>
+        <ChevronsUpDown
+          className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
+            open ? 'text-sky-500 scale-110' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Vertical sliding menu */}
+      <div
+        id={listboxId}
+        role="listbox"
+        aria-label={label}
+        aria-hidden={!open}
+        className={`absolute right-0 top-full mt-1.5 w-full z-30 grid transition-all duration-200 ease-out origin-top ${
+          open
+            ? 'grid-rows-[1fr] opacity-100 translate-y-0 pointer-events-auto'
+            : 'grid-rows-[0fr] opacity-0 -translate-y-1 pointer-events-none'
+        }`}
+      >
+        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
+          <div className="p-1 max-h-60 overflow-y-auto space-y-0.5">
+            {options.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
+                    selected
+                      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    {renderSwatch(opt)}
+                    <span className="truncate">{opt.label}</span>
+                    {opt.secondaryLabel && (
+                      <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        {opt.secondaryLabel}
+                      </span>
+                    )}
+                  </span>
+                  {selected && <Check className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const ColorModeTilePreview: React.FC<{ variant: ColorModePreference }> = ({ variant }) => {
+  const isSystem = variant === 'system';
+  const isLight = variant === 'light';
+
+  const frameClass = isSystem
+    ? 'bg-black border-zinc-700'
+    : isLight
+    ? 'bg-white border-slate-200'
+    : 'bg-slate-900 border-slate-700';
+
+  const barStrong = isSystem ? 'bg-zinc-700' : isLight ? 'bg-slate-300' : 'bg-slate-700';
+  const barMuted = isSystem ? 'bg-zinc-800' : isLight ? 'bg-slate-200' : 'bg-slate-800';
+  const pillAccent = isSystem ? 'bg-zinc-600' : isLight ? 'bg-sky-500' : 'bg-sky-400';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-16 h-16 rounded-xl border p-2 flex flex-col justify-between overflow-hidden shadow-inner ${frameClass}`}
+    >
+      {/* Top skeleton bar */}
+      <div className="flex items-center justify-between gap-1">
+        <span className={`h-1.5 w-7 rounded-full ${barStrong}`} />
+        <span className={`h-2 w-2 rounded-full ${pillAccent}`} />
+      </div>
+
+      {/* Middle loading tile rows */}
+      <div className="space-y-1">
+        <div className={`h-1.5 w-full rounded-full ${barMuted}`} />
+        <div className={`h-1.5 w-4/5 rounded-full ${barStrong}`} />
+      </div>
+
+      {/* Bottom skeleton tile */}
+      <div className={`h-3.5 w-full rounded-md ${barMuted} flex items-center px-1 gap-1`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${pillAccent}`} />
+        <span className={`h-1 w-6 rounded-full ${barStrong}`} />
+      </div>
+    </div>
+  );
+};
+
 export const SettingsSection: React.FC = () => {
   const { settings, updateSettings, exportData, deleteAllChats } = useAccount();
+  const {
+    colorMode,
+    resolvedColorMode,
+    highContrast,
+    resolvedHighContrast,
+    accentPreset,
+    customAccentHex,
+    setColorMode,
+    setHighContrast,
+    setAccentPreset,
+    setCustomAccentHex,
+  } = useAppearance();
 
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [exporting, setExporting] = useState(false);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deletingAll, setDeletingAll] = useState(false);
+  const [hexDraft, setHexDraft] = useState(customAccentHex);
+  const customSaveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setHexDraft(customAccentHex);
+  }, [customAccentHex]);
+
+  useEffect(() => {
+    return () => {
+      if (customSaveTimerRef.current !== null) {
+        window.clearTimeout(customSaveTimerRef.current);
+      }
+    };
+  }, []);
 
   const applySetting = async (
     key: string,
@@ -71,6 +318,52 @@ export const SettingsSection: React.FC = () => {
       setFeedback({ type: 'error', text: err?.message || 'Could not delete conversations.' });
     } finally {
       setDeletingAll(false);
+    }
+  };
+
+  const colorModeCards: Array<{ value: ColorModePreference; hoverName: string }> = [
+    {
+      value: 'system',
+      hoverName: `System (${resolvedColorMode === 'dark' ? 'Dark' : 'Light'})`,
+    },
+    { value: 'light', hoverName: 'Light' },
+    { value: 'dark', hoverName: 'Dark' },
+  ];
+
+  const highContrastSelectOptions: VerticalSlideOption<HighContrastPreference>[] = HIGH_CONTRAST_OPTIONS.map(
+    (opt) => ({
+      value: opt.value,
+      label: opt.label,
+      secondaryLabel: opt.value === 'system' ? `(${resolvedHighContrast ? 'On' : 'Off'})` : undefined,
+    })
+  );
+
+  const accentSelectOptions: VerticalSlideOption<AccentPreset>[] = ACCENT_OPTIONS.map((opt) => ({
+    value: opt.value,
+    label: opt.label,
+    swatchColor: opt.value === 'custom' ? customAccentHex : opt.hex,
+    isCustomSwatch: opt.value === 'custom',
+  }));
+
+  const scheduleCustomAccentSave = (hex: string) => {
+    if (customSaveTimerRef.current !== null) {
+      window.clearTimeout(customSaveTimerRef.current);
+    }
+    customSaveTimerRef.current = window.setTimeout(() => {
+      void applySetting(
+        'accent',
+        { accent_preset: 'custom', custom_accent_hex: hex },
+        `Custom accent updated to ${hex}.`
+      );
+    }, 350);
+  };
+
+  const handleHexInputChange = (raw: string) => {
+    setHexDraft(raw);
+    const normalized = normalizeHexColor(raw);
+    if (normalized) {
+      setCustomAccentHex(normalized);
+      scheduleCustomAccentSave(normalized);
     }
   };
 
@@ -130,6 +423,162 @@ export const SettingsSection: React.FC = () => {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Appearance */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
+        <div className="flex items-start gap-2.5">
+          <Palette className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Appearance</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Choose the colors and fonts you see in the app
+            </p>
+          </div>
+        </div>
+
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {/* 1. Color mode */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 first:pt-1">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">Color mode</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Use light or dark colors, or follow your system setting
+              </p>
+            </div>
+
+            <div role="radiogroup" aria-label="Color mode" className="flex items-center gap-3 flex-shrink-0">
+              {colorModeCards.map((card) => {
+                const selected = colorMode === card.value;
+                return (
+                  <button
+                    key={card.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={card.hoverName}
+                    title={card.hoverName}
+                    onClick={() => {
+                      setColorMode(card.value);
+                      void applySetting(
+                        'color_mode',
+                        { color_mode: card.value },
+                        `Color mode set to ${card.hoverName}.`
+                      );
+                    }}
+                    className={`group relative rounded-xl transition-all cursor-pointer focus:outline-none ${
+                      selected
+                        ? 'ring-2 ring-sky-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900'
+                        : 'opacity-90 hover:opacity-100 hover:scale-[1.03]'
+                    }`}
+                  >
+                    {/* Hover / focus name tooltip */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 z-20"
+                    >
+                      {card.hoverName}
+                    </span>
+
+                    <ColorModeTilePreview variant={card.value} />
+
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-sky-500 text-white flex items-center justify-center shadow"
+                      >
+                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. High Contrast Mode */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">High Contrast Mode</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Make muted text, icons, and controls easier to see
+              </p>
+            </div>
+
+            <div className="flex-shrink-0">
+              <VerticalSlideSelect
+                label="High Contrast Mode"
+                value={highContrast}
+                options={highContrastSelectOptions}
+                onChange={(next) => {
+                  setHighContrast(next);
+                  const label = next === 'system' ? 'System' : next === 'on' ? 'On' : 'Off';
+                  void applySetting(
+                    'high_contrast_mode',
+                    { high_contrast_mode: next },
+                    `High Contrast Mode set to ${label}.`
+                  );
+                }}
+              />
+            </div>
+          </div>
+
+          {/* 3. Accent */}
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 py-4 last:pb-1">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">Accent</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Set the color for highlights and selected controls
+              </p>
+            </div>
+
+            <div className="flex flex-col items-start sm:items-end gap-2.5 flex-shrink-0">
+              <VerticalSlideSelect
+                label="Accent"
+                value={accentPreset}
+                options={accentSelectOptions}
+                onChange={(next) => {
+                  setAccentPreset(next);
+                  const found = ACCENT_OPTIONS.find((o) => o.value === next);
+                  const patch =
+                    next === 'custom'
+                      ? { accent_preset: next, custom_accent_hex: customAccentHex }
+                      : { accent_preset: next };
+                  void applySetting(
+                    'accent',
+                    patch,
+                    `Accent color set to ${found?.label || next}.`
+                  );
+                }}
+              />
+
+              {accentPreset === 'custom' && (
+                <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+                  <input
+                    type="color"
+                    aria-label="Pick custom accent color"
+                    value={customAccentHex}
+                    onChange={(e) => {
+                      const nextHex = normalizeHexColor(e.target.value) || e.target.value;
+                      setCustomAccentHex(nextHex);
+                      scheduleCustomAccentSave(nextHex);
+                    }}
+                    className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent cursor-pointer p-0"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Custom accent hex code"
+                    value={hexDraft}
+                    onChange={(e) => handleHexInputChange(e.target.value)}
+                    placeholder="#0284c7"
+                    maxLength={7}
+                    className="w-24 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-800 dark:text-slate-100 focus:border-sky-500"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 

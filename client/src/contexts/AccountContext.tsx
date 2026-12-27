@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext.js';
+import { useAppearance } from './AppearanceContext.js';
+import type { AccentPreset, ColorModePreference, HighContrastPreference } from '../lib/appearance.js';
 import { clearAllAuthStorage, getSupabaseClient } from '../lib/supabase.js';
 import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
 
@@ -20,6 +22,10 @@ export interface UserSettings {
   default_response_language: ResponseLanguagePreference;
   save_chat_history: boolean;
   auto_generate_titles: boolean;
+  color_mode: ColorModePreference;
+  high_contrast_mode: HighContrastPreference;
+  accent_preset: AccentPreset;
+  custom_accent_hex: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -53,7 +59,20 @@ interface AccountContextValue {
   updateProfile: (input: { full_name: string; phone_number: string | null }) => Promise<UserProfile>;
   uploadAvatar: (file: File) => Promise<UserProfile>;
   removeAvatar: () => Promise<UserProfile>;
-  updateSettings: (input: Partial<Pick<UserSettings, 'default_response_language' | 'save_chat_history' | 'auto_generate_titles'>>) => Promise<UserSettings>;
+  updateSettings: (
+    input: Partial<
+      Pick<
+        UserSettings,
+        | 'default_response_language'
+        | 'save_chat_history'
+        | 'auto_generate_titles'
+        | 'color_mode'
+        | 'high_contrast_mode'
+        | 'accent_preset'
+        | 'custom_accent_hex'
+      >
+    >
+  ) => Promise<UserSettings>;
   reauthenticate: (reauth: ReauthInput) => Promise<void>;
   requestEmailChange: (newEmail: string, reauth: ReauthInput) => Promise<void>;
   changePassword: (newPassword: string, reauth: ReauthInput) => Promise<void>;
@@ -69,6 +88,10 @@ const DEFAULT_SETTINGS: UserSettings = {
   default_response_language: 'auto',
   save_chat_history: true,
   auto_generate_titles: true,
+  color_mode: 'dark',
+  high_contrast_mode: 'off',
+  accent_preset: 'default',
+  custom_accent_hex: '#0284c7',
 };
 
 const AccountContext = createContext<AccountContextValue | null>(null);
@@ -87,6 +110,7 @@ function downloadJsonFile(filename: string, data: unknown): void {
 
 export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, getAccessToken, signOut, refreshUser } = useAuth();
+  const { hydrateAppearance } = useAppearance();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [authMeta, setAuthMeta] = useState<AuthMetaSummary | null>(null);
@@ -121,7 +145,18 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
         throw new Error(formatApiError(res, data, 'Failed to load account profile.'));
       }
       setProfile(data?.profile ?? null);
-      setSettings(data?.settings ?? { ...DEFAULT_SETTINGS, user_id: user.id });
+      const nextSettings: UserSettings = {
+        ...DEFAULT_SETTINGS,
+        user_id: user.id,
+        ...(data?.settings || {}),
+      };
+      setSettings(nextSettings);
+      hydrateAppearance({
+        colorMode: nextSettings.color_mode,
+        highContrast: nextSettings.high_contrast_mode,
+        accentPreset: nextSettings.accent_preset,
+        customAccentHex: nextSettings.custom_accent_hex,
+      });
       setAuthMeta(data?.authMeta ?? null);
     } catch (err: any) {
       setAccountError(
@@ -132,7 +167,7 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } finally {
       setLoadingAccount(false);
     }
-  }, [user?.id, getAccessToken]);
+  }, [user?.id, getAccessToken, hydrateAppearance]);
 
   useEffect(() => {
     void refreshAccount();
@@ -206,7 +241,18 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateSettings = useCallback(
     async (
-      input: Partial<Pick<UserSettings, 'default_response_language' | 'save_chat_history' | 'auto_generate_titles'>>
+      input: Partial<
+        Pick<
+          UserSettings,
+          | 'default_response_language'
+          | 'save_chat_history'
+          | 'auto_generate_titles'
+          | 'color_mode'
+          | 'high_contrast_mode'
+          | 'accent_preset'
+          | 'custom_accent_hex'
+        >
+      >
     ): Promise<UserSettings> => {
       const data = await authFetchJson(
         '/api/account/settings',
@@ -217,9 +263,17 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
         'Failed to save settings.'
       );
       setSettings(data.settings);
+      if (data?.settings) {
+        hydrateAppearance({
+          colorMode: data.settings.color_mode,
+          highContrast: data.settings.high_contrast_mode,
+          accentPreset: data.settings.accent_preset,
+          customAccentHex: data.settings.custom_accent_hex,
+        });
+      }
       return data.settings;
     },
-    [authFetchJson]
+    [authFetchJson, hydrateAppearance]
   );
 
   const reauthenticate = useCallback(

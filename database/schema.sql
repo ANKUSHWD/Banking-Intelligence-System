@@ -293,6 +293,14 @@ CREATE TABLE IF NOT EXISTS user_settings (
         CHECK (default_response_language IN ('auto', 'English', 'Hindi', 'Hinglish')),
     save_chat_history BOOLEAN NOT NULL DEFAULT TRUE,
     auto_generate_titles BOOLEAN NOT NULL DEFAULT TRUE,
+    color_mode TEXT NOT NULL DEFAULT 'dark'
+        CHECK (color_mode IN ('system', 'light', 'dark')),
+    high_contrast_mode TEXT NOT NULL DEFAULT 'off'
+        CHECK (high_contrast_mode IN ('system', 'on', 'off')),
+    accent_preset TEXT NOT NULL DEFAULT 'default'
+        CHECK (accent_preset IN ('default', 'indigo', 'emerald', 'violet', 'rose', 'amber', 'teal', 'custom')),
+    custom_accent_hex TEXT NOT NULL DEFAULT '#0284c7'
+        CHECK (custom_accent_hex ~ '^#[0-9a-f]{6}$'),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

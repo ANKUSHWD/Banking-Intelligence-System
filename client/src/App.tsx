@@ -6,7 +6,8 @@ import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
 import type { LegalSection } from './components/LegalPage.js';
 import { AuthProvider, useAuth } from './contexts/AuthContext.js';
-import { AccountProvider, type AccountSection } from './contexts/AccountContext.js';
+import { AccountProvider, useAccount, type AccountSection } from './contexts/AccountContext.js';
+import { AppearanceProvider, useAppearance } from './contexts/AppearanceContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
 
 const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
@@ -141,28 +142,16 @@ function AuthenticatedApp() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    try {
-      const saved = localStorage.getItem('bankiq-theme');
-      return saved === 'light' || saved === 'dark' ? saved : 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  const { resolvedColorMode: theme, setColorMode } = useAppearance();
+  const { updateSettings } = useAccount();
 
-  useEffect(() => {
-    try {
-      const root = document.documentElement;
-      if (theme === 'dark') {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-      localStorage.setItem('bankiq-theme', theme);
-    } catch (e) {
-      console.warn('Failed to persist theme:', e);
+  const toggleTheme = useCallback(() => {
+    const nextMode = theme === 'dark' ? 'light' : 'dark';
+    setColorMode(nextMode);
+    if (user) {
+      void updateSettings({ color_mode: nextMode }).catch(() => {});
     }
-  }, [theme]);
+  }, [theme, setColorMode, user, updateSettings]);
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -210,10 +199,6 @@ function AuthenticatedApp() {
       existingDynamic.remove();
     }
   }, [activeTab, selectedCardId, legalPage, accountSection, cardPageContext, isNotFound, user, loading, passwordRecoveryMode]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
 
   const handleOpenCard = (cardId: string) => {
     const nextPath = `/cards/${encodeURIComponent(cardId)}`;
@@ -505,11 +490,13 @@ function AuthenticatedApp() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AccountProvider>
-        <AuthenticatedApp />
-      </AccountProvider>
-    </AuthProvider>
+    <AppearanceProvider>
+      <AuthProvider>
+        <AccountProvider>
+          <AuthenticatedApp />
+        </AccountProvider>
+      </AuthProvider>
+    </AppearanceProvider>
   );
 }
 

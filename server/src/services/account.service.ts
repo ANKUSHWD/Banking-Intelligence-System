@@ -4,6 +4,17 @@ import { createStatelessAnonClient, supabase } from '../config/supabase.js';
 import { validateUploadSecurity } from '../utils/upload-security.js';
 
 export type ResponseLanguagePreference = 'auto' | 'English' | 'Hindi' | 'Hinglish';
+export type ColorModePreference = 'system' | 'light' | 'dark';
+export type HighContrastPreference = 'system' | 'on' | 'off';
+export type AccentPreset =
+  | 'default'
+  | 'indigo'
+  | 'emerald'
+  | 'violet'
+  | 'rose'
+  | 'amber'
+  | 'teal'
+  | 'custom';
 
 export const VALID_RESPONSE_LANGUAGES = new Set<ResponseLanguagePreference>([
   'auto',
@@ -11,6 +22,33 @@ export const VALID_RESPONSE_LANGUAGES = new Set<ResponseLanguagePreference>([
   'Hindi',
   'Hinglish',
 ]);
+export const VALID_COLOR_MODES = new Set<ColorModePreference>(['system', 'light', 'dark']);
+export const VALID_HIGH_CONTRAST_MODES = new Set<HighContrastPreference>(['system', 'on', 'off']);
+export const VALID_ACCENT_PRESETS = new Set<AccentPreset>([
+  'default',
+  'indigo',
+  'emerald',
+  'violet',
+  'rose',
+  'amber',
+  'teal',
+  'custom',
+]);
+
+const USER_SETTINGS_COLUMNS =
+  'user_id, default_response_language, save_chat_history, auto_generate_titles, color_mode, high_contrast_mode, accent_preset, custom_accent_hex, created_at, updated_at';
+
+function normalizeHexColor(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  const shortMatch = /^#?([0-9a-f]{3})$/i.exec(trimmed);
+  if (shortMatch) {
+    const [r, g, b] = shortMatch[1].split('');
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  const fullMatch = /^#?([0-9a-f]{6})$/i.exec(trimmed);
+  return fullMatch ? `#${fullMatch[1].toLowerCase()}` : null;
+}
 
 export const MAX_AVATAR_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -34,6 +72,10 @@ export interface UserSettingsRecord {
   default_response_language: ResponseLanguagePreference;
   save_chat_history: boolean;
   auto_generate_titles: boolean;
+  color_mode: ColorModePreference;
+  high_contrast_mode: HighContrastPreference;
+  accent_preset: AccentPreset;
+  custom_accent_hex: string;
   created_at: string;
   updated_at: string;
 }
@@ -174,7 +216,7 @@ export class AccountService {
   ): Promise<UserSettingsRecord> {
     const { data, error } = await db
       .from('user_settings')
-      .select('user_id, default_response_language, save_chat_history, auto_generate_titles, created_at, updated_at')
+      .select(USER_SETTINGS_COLUMNS)
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -188,6 +230,10 @@ export class AccountService {
       default_response_language: 'auto',
       save_chat_history: true,
       auto_generate_titles: true,
+      color_mode: 'dark',
+      high_contrast_mode: 'off',
+      accent_preset: 'default',
+      custom_accent_hex: '#0284c7',
       created_at: now,
       updated_at: now,
     };
@@ -204,12 +250,16 @@ export class AccountService {
           default_response_language: 'auto',
           save_chat_history: true,
           auto_generate_titles: true,
+          color_mode: 'dark',
+          high_contrast_mode: 'off',
+          accent_preset: 'default',
+          custom_accent_hex: '#0284c7',
           created_at: now,
           updated_at: now,
         },
         { onConflict: 'user_id' }
       )
-      .select('user_id, default_response_language, save_chat_history, auto_generate_titles, created_at, updated_at')
+      .select(USER_SETTINGS_COLUMNS)
       .single();
 
     if (insErr || !inserted) {
@@ -399,6 +449,39 @@ export class AccountService {
       throw new AccountError('Field `auto_generate_titles` must be a boolean.');
     }
 
+    const colorMode = body.color_mode !== undefined ? body.color_mode : current.color_mode;
+    if (typeof colorMode !== 'string' || !VALID_COLOR_MODES.has(colorMode as ColorModePreference)) {
+      throw new AccountError(
+        `Invalid \`color_mode\`. Allowed values: ${Array.from(VALID_COLOR_MODES).join(', ')}.`
+      );
+    }
+
+    const highContrastMode =
+      body.high_contrast_mode !== undefined ? body.high_contrast_mode : current.high_contrast_mode;
+    if (
+      typeof highContrastMode !== 'string' ||
+      !VALID_HIGH_CONTRAST_MODES.has(highContrastMode as HighContrastPreference)
+    ) {
+      throw new AccountError(
+        `Invalid \`high_contrast_mode\`. Allowed values: ${Array.from(VALID_HIGH_CONTRAST_MODES).join(', ')}.`
+      );
+    }
+
+    const accentPreset = body.accent_preset !== undefined ? body.accent_preset : current.accent_preset;
+    if (typeof accentPreset !== 'string' || !VALID_ACCENT_PRESETS.has(accentPreset as AccentPreset)) {
+      throw new AccountError(
+        `Invalid \`accent_preset\`. Allowed values: ${Array.from(VALID_ACCENT_PRESETS).join(', ')}.`
+      );
+    }
+
+    const customAccentHex =
+      body.custom_accent_hex !== undefined
+        ? normalizeHexColor(body.custom_accent_hex)
+        : current.custom_accent_hex || '#0284c7';
+    if (!customAccentHex) {
+      throw new AccountError('Field `custom_accent_hex` must be a valid 3- or 6-digit hex color.');
+    }
+
     const now = new Date().toISOString();
     const { data, error } = await db
       .from('user_settings')
@@ -408,11 +491,15 @@ export class AccountService {
           default_response_language: nextLanguage,
           save_chat_history: saveChatHistory,
           auto_generate_titles: autoGenerateTitles,
+          color_mode: colorMode,
+          high_contrast_mode: highContrastMode,
+          accent_preset: accentPreset,
+          custom_accent_hex: customAccentHex,
           updated_at: now,
         },
         { onConflict: 'user_id' }
       )
-      .select('user_id, default_response_language, save_chat_history, auto_generate_titles, created_at, updated_at')
+      .select(USER_SETTINGS_COLUMNS)
       .single();
 
     if (error || !data) {

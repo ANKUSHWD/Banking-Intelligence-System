@@ -2,6 +2,12 @@ import assert from 'assert';
 import { safeHttpUrl } from '../src/lib/url.js';
 import { getRouteSeoMeta } from '../src/lib/seo.js';
 import { safeReadJson, formatApiError, isNetworkError } from '../src/lib/http.js';
+import {
+  ACCENT_OPTIONS,
+  buildAccentScale,
+  getActiveAccentHex,
+  normalizeHexColor,
+} from '../src/lib/appearance.js';
 
 async function runClientUnitTests() {
   console.log('=== BankIQ Client Deterministic Unit Test Suite ===\n');
@@ -95,6 +101,21 @@ async function runClientUnitTests() {
   assert.strictEqual(isNetworkError(new TypeError('Failed to fetch')), true);
   assert.strictEqual(isNetworkError(new Error('Validation failed')), false);
   console.log('✅ Client HTTP helper unit tests passed');
+
+  // 4. Appearance color normalization & accent palette generation
+  assert.strictEqual(normalizeHexColor('#abc'), '#aabbcc');
+  assert.strictEqual(normalizeHexColor('  #0284C7 '), '#0284c7');
+  assert.strictEqual(normalizeHexColor('not-hex'), null);
+  assert.strictEqual(getActiveAccentHex('default', '#ff0000'), '#0284c7');
+  assert.strictEqual(getActiveAccentHex('custom', '#10b981'), '#10b981');
+  assert.ok(ACCENT_OPTIONS.some((opt) => opt.value === 'custom'));
+
+  const defaultScale = buildAccentScale('#0284c7');
+  assert.strictEqual(defaultScale['600'], '2 132 199');
+  const customScale = buildAccentScale('#4f46e5');
+  assert.strictEqual(customScale['500'], '79 70 229');
+  assert.strictEqual(Object.keys(customScale).length, 11);
+  console.log('✅ Client appearance utility tests passed');
 
   console.log('\n🎉 All client unit tests passed!');
 }
