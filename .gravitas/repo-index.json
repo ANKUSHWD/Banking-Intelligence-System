@@ -215,11 +215,11 @@
    "line_count": 17641,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/AccountPages-DIdFIlfV.js",
-    "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-D-X_SVFy.js",
-    "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-Co506RnO.js",
-    "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-DhpK7lfw.js",
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/AccountPages-Bnm9Dk3m.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-zAtsGM-R.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-BAXni6nw.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-RyRU0jxn.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js",
     "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js",
     "client/src/components/AuthPages.tsx",
@@ -385,7 +385,7 @@
     "client/src/main.tsx"
    ],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js",
     "client/src/components/CardDetailPage.tsx",
     "client/src/main.tsx",
@@ -406,9 +406,9 @@
     "client/src/components/FloatingAskBankIQ.tsx",
     "client/src/contexts/AuthContext.tsx",
     "client/src/components/LoanCalculator.tsx",
+    "client/src/components/Navbar.tsx",
     "client/src/index.css",
-    "client/src/lib/seo.ts",
-    "client/worker/index.ts"
+    "client/src/lib/seo.ts"
    ]
   },
   "client/src/components/account/DataPrivacySection.tsx": {
@@ -742,10 +742,10 @@
    ],
    "test": false,
    "fingerprint": [
-    1798228837036692700,
-    74239
+    1798383265225557100,
+    74228
    ],
-   "content_sha256": "8e5a8680205e96bfbe36d9f0de5f7028ae44183c04023ccbc115e350e36359d2",
+   "content_sha256": "e3c32e30be89805f8d011e183ee8fb56e13a1cbd43ad31e422e6eecf5691502c",
    "line_count": 1747,
    "imported_by": [],
    "callers": [
@@ -826,7 +826,7 @@
    "line_count": 61,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/src/App.tsx"
    ],
    "tested_by": [],
@@ -996,14 +996,14 @@
    "co_changed": [
     "client/src/App.tsx",
     "client/src/components/ChatAssistant.tsx",
+    ".gravitas/repo-index.json",
     "client/src/components/AuthPages.tsx",
     "client/src/components/CardDetailPage.tsx",
     "client/src/components/CardExplorer.tsx",
     "client/src/components/DocumentAnalyzer.tsx",
     "client/src/components/FloatingAskBankIQ.tsx",
     "client/src/components/LoanCalculator.tsx",
-    "client/src/contexts/AuthContext.tsx",
-    "client/src/index.css"
+    "client/src/contexts/AuthContext.tsx"
    ]
   },
   "client/src/components/ProfileDropdown.tsx": {
@@ -1066,7 +1066,7 @@
    "line_count": 420,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/src/App.tsx",
     "client/src/components/AccountPages.tsx",
     "client/src/components/ChatAssistant.tsx",
@@ -1115,7 +1115,7 @@
    "line_count": 171,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/src/components/account/SettingsSection.tsx",
     "client/src/contexts/AccountContext.tsx"
    ],
@@ -1156,7 +1156,7 @@
    "line_count": 419,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/src/App.tsx",
     "client/src/components/AuthPages.tsx",
     "client/src/components/CardDetailPage.tsx",
@@ -1798,7 +1798,7 @@
    "line_count": 115,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js",
     "client/.cloudflare/types/index.d.ts",
     "client/src/App.tsx",
@@ -1892,7 +1892,7 @@
    "line_count": 193,
    "imported_by": [],
    "callers": [
-    "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js",
+    "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js",
     "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js",
     "client/.cloudflare/types/index.d.ts",
     "client/src/App.tsx",
@@ -4162,11 +4162,31 @@
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382971006788600,
+    1798383294424396000,
     1197273
    ],
    "content_sha256": null,
    "line_count": null,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-BAXni6nw.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299402248700,
+    87296
+   ],
+   "content_sha256": "f6fa2cf41f81cbf46ad33c7b2ecaad24532161a45e01d06954304ae700c73433",
+   "line_count": 1,
    "imported_by": [],
    "callers": [],
    "tested_by": [],
@@ -4197,16 +4217,96 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/CardDetailPage-Co506RnO.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-zAtsGM-R.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977003676000,
-    87296
+    1798383299407002200,
+    38041
    ],
-   "content_sha256": "9aeb65d4ed18068f47233c2b2976edac8d898df7599d29e488e8aaaaff9d4f02",
+   "content_sha256": "2228e5630f3ba2f24cb7243021d668d3761715632b130565a946f1b00ec6c940",
    "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/index-jHk2XcIp.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299399355900,
+    85973
+   ],
+   "content_sha256": "12f1fed69783304eb09f8710caeded8b36332ae89776305959d9db6d4e2dd56f",
+   "line_count": 17,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299396644800,
+    229371
+   ],
+   "content_sha256": "56f945950895c43a4a1d0a9ee3efdd5dbb9d780f1465d936e5b8a3396fd2edb1",
+   "line_count": 29,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/LoanCalculator-D5ewCDU3.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299398617600,
+    46066
+   ],
+   "content_sha256": "2159551663cae8794f86885a6a6edecaa12cc9cbb37638e6f2b2f961302f9543",
+   "line_count": 1,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299399355900,
+    285062
+   ],
+   "content_sha256": "b6602248b147f729f25d3c5734e6eac4891958274cea02c0aafa9358b428c02c",
+   "line_count": 123,
    "imported_by": [],
    "callers": [],
    "tested_by": [],
@@ -4224,7 +4324,7 @@
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977002174100,
+    1798383299396644800,
     44194
    ],
    "content_sha256": "cc4390b1444c4c5388f02b6c9563f31c1bf895ac31fec56622ce2e77e8db3b5e",
@@ -4242,115 +4342,15 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/DocumentAnalyzer-DOPQxTpc.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/AccountPages-Bnm9Dk3m.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977003676000,
-    55714
-   ],
-   "content_sha256": "37475a346c89cfb372d0c253ba0f3ad6dc85d29078fe5d963c2d4ac6bad79a62",
-   "line_count": 1,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-DhpK7lfw.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977004978700,
-    24541
-   ],
-   "content_sha256": "778bc9dd31653ec9476b3783fc17fb71f1b0b6cb3a4605f715f54904e6bc6600",
-   "line_count": 1,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/FloatingAskBankIQ-CCNkDy_8.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977003676000,
-    16908
-   ],
-   "content_sha256": "9011c2d789df5fe4c58136e7dbbf8fed4ce1fa4db2028fe1ffc2e09f2255d4c1",
-   "line_count": 3,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/AuthPages-D-X_SVFy.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977003676000,
-    38041
-   ],
-   "content_sha256": "0453cc5b114327e7f3f7b3cfa27ec36ceb4b65689913a3fdb57bc2333365f229",
-   "line_count": 1,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-react-2GugJNJz.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977003676000,
-    285062
-   ],
-   "content_sha256": "b6602248b147f729f25d3c5734e6eac4891958274cea02c0aafa9358b428c02c",
-   "line_count": 123,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/AccountPages-DIdFIlfV.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977003676000,
+    1798383299409950400,
     123361
    ],
-   "content_sha256": "1ecf39888f000e5735cdf575c2e11ca93fa80d63278686bf52998d1c1a922cf7",
+   "content_sha256": "316de93c134e59f2f82c4a84367ab28e0978ec7a560340a3849ec2bbd0dc3570",
    "line_count": 1,
    "imported_by": [],
    "callers": [],
@@ -4362,15 +4362,15 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/LoanCalculator-DRUyUFna.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/LegalPage-RyRU0jxn.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977003676000,
-    46066
+    1798383299409420000,
+    24541
    ],
-   "content_sha256": "044acadfcd3cd696484b54a4078ffee33f40014735d6d4931d80ca38a3e203bc",
+   "content_sha256": "786e21590ba9c7abd9fd95ce82b8e77cf5ef9ad183a6732ceef3ed20a11b96bd",
    "line_count": 1,
    "imported_by": [],
    "callers": [],
@@ -4382,35 +4382,15 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/index-DkMNNnpa.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/ChatAssistant-DHTb71om.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977002174100,
-    85973
+    1798383299396644800,
+    62691
    ],
-   "content_sha256": "6fb604e78315c5b7e82b19abf0ab5275f6123c209aa50ad62322f3bb5f2e277f",
-   "line_count": 17,
-   "imported_by": [],
-   "callers": [],
-   "tested_by": [],
-   "configured_by": [
-    "client/package.json",
-    "client/tsconfig.json",
-    "package.json"
-   ],
-   "co_changed": []
-  },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/ChatAssistant-BV8lPdHr.js": {
-   "symbols": [],
-   "imports": [],
-   "test": false,
-   "fingerprint": [
-    1798382977003676000,
-    62702
-   ],
-   "content_sha256": "70c8fe8960b31d403f4f5d77e55edf5823f2a7b5d308ab11f64521fd180e9da6",
+   "content_sha256": "74a7c9fa5ac71a91df6d694aeb731fe2efe5e95c26f6fd338ff25b61c0016fc3",
    "line_count": 2,
    "imported_by": [],
    "callers": [],
@@ -4422,15 +4402,15 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/CardExplorer-nlcAptFO.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/CardExplorer-BGovOldu.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977003676000,
+    1798383299399997900,
     42077
    ],
-   "content_sha256": "bcae79c7590d8a641d4858e45dd4b4d41c8137f9c7533f5481ba6af31f97d053",
+   "content_sha256": "0503466050299fe0c464b2dba28811789cd5c2112738381f33b00c5b272891c6",
    "line_count": 1,
    "imported_by": [],
    "callers": [],
@@ -4442,16 +4422,36 @@
    ],
    "co_changed": []
   },
-  "client/.cloudflare/output/v1/workers/default/assets/assets/vendor-supabase-YkQwlufn.js": {
+  "client/.cloudflare/output/v1/workers/default/assets/assets/FloatingAskBankIQ-GNI-obhH.js": {
    "symbols": [],
    "imports": [],
    "test": false,
    "fingerprint": [
-    1798382977002174100,
-    229371
+    1798383299402976100,
+    16908
    ],
-   "content_sha256": "56f945950895c43a4a1d0a9ee3efdd5dbb9d780f1465d936e5b8a3396fd2edb1",
-   "line_count": 29,
+   "content_sha256": "f2fc614f6c0d5fd734211fc39aed7ae7075ed869cc4a1a2c912774cb51a62ca0",
+   "line_count": 3,
+   "imported_by": [],
+   "callers": [],
+   "tested_by": [],
+   "configured_by": [
+    "client/package.json",
+    "client/tsconfig.json",
+    "package.json"
+   ],
+   "co_changed": []
+  },
+  "client/.cloudflare/output/v1/workers/default/assets/assets/DocumentAnalyzer-BF0K75FO.js": {
+   "symbols": [],
+   "imports": [],
+   "test": false,
+   "fingerprint": [
+    1798383299401544000,
+    55714
+   ],
+   "content_sha256": "f13af77aad80c221ca31e45ac2c70ed22e8243613170fabace3143adb3855e58",
+   "line_count": 1,
    "imported_by": [],
    "callers": [],
    "tested_by": [],
