@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, CreditCard, Calculator, FileText, Landmark, Sun, Moon } from 'lucide-react';
+import { Bot, CreditCard, Calculator, FileText, Landmark } from 'lucide-react';
 import { ProfileDropdown } from './ProfileDropdown.js';
 import type { AccountSection } from '../contexts/AccountContext.js';
 
@@ -9,16 +9,12 @@ interface NavbarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAccount?: (section: AccountSection) => void;
-  theme?: 'dark' | 'light';
-  onToggleTheme?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
   onOpenAccount,
-  theme = 'dark',
-  onToggleTheme,
 }) => {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md transition-colors duration-150">
@@ -99,24 +95,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Theme Toggle & User Profile */}
+        {/* User Profile */}
         <div className="flex items-center space-x-2.5">
-          {onToggleTheme && (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-pressed={theme === 'dark'}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-sm"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
-              ) : (
-                <Moon className="w-4 h-4 text-sky-600" aria-hidden="true" />
-              )}
-            </button>
-          )}
           {onOpenAccount && (
             <ProfileDropdown onSelectAccountSection={onOpenAccount} direction="down" variant="navbar" />
           )}

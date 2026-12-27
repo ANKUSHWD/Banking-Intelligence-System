@@ -6,8 +6,8 @@ import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
 import type { LegalSection } from './components/LegalPage.js';
 import { AuthProvider, useAuth } from './contexts/AuthContext.js';
-import { AccountProvider, useAccount, type AccountSection } from './contexts/AccountContext.js';
-import { AppearanceProvider, useAppearance } from './contexts/AppearanceContext.js';
+import { AccountProvider, type AccountSection } from './contexts/AccountContext.js';
+import { AppearanceProvider } from './contexts/AppearanceContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
 
 const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
@@ -141,17 +141,6 @@ function AuthenticatedApp() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-
-  const { resolvedColorMode: theme, setColorMode } = useAppearance();
-  const { updateSettings } = useAccount();
-
-  const toggleTheme = useCallback(() => {
-    const nextMode = theme === 'dark' ? 'light' : 'dark';
-    setColorMode(nextMode);
-    if (user) {
-      void updateSettings({ color_mode: nextMode }).catch(() => {});
-    }
-  }, [theme, setColorMode, user, updateSettings]);
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -297,8 +286,6 @@ function AuthenticatedApp() {
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
             onOpenAccount={handleOpenAccount}
-            theme={theme}
-            onToggleTheme={toggleTheme}
           />
         )}
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
@@ -355,8 +342,6 @@ function AuthenticatedApp() {
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         onOpenAccount={handleOpenAccount}
-        theme={theme}
-        onToggleTheme={toggleTheme}
       />
 
       {!isOnline && (
