@@ -3,6 +3,10 @@ import { getEnv } from '../config/runtime-env.js';
 import { geminiEmbeddingBreaker } from '../utils/circuit-breaker.js';
 
 let embeddingDailyCooldownUntil = 0;
+let cachedEmbeddingKey = '';
+let cachedEmbeddingModel: ReturnType<GoogleGenerativeAI['getGenerativeModel']> | null = null;
+const MAX_QUERY_EMBEDDING_CACHE = 250;
+const queryEmbeddingCache = new Map<string, number[]>();
 
 function getEmbeddingModel() {
   const apiKey = getEnv('GEMINI_API_KEY');
@@ -11,35 +15,54 @@ function getEmbeddingModel() {
       'Gemini API Key missing. Please set GEMINI_API_KEY in your environment to generate embeddings.'
     );
   }
-  const genAI = new GoogleGenerativeAI(apiKey);
-  return genAI.getGenerativeModel({ model: 'gemini-embedding-001' });
+  if (!cachedEmbeddingModel || cachedEmbeddingKey !== apiKey) {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    cachedEmbeddingModel = genAI.getGenerativeModel({ model: 'gemini-embedding-001' });
+    cachedEmbeddingKey = apiKey;
+  }
+  return cachedEmbeddingModel;
 }
 
 export class EmbeddingService {
   /**
-   * Generates a 768-dimensional dense vector for a single search query or chunk
+   * Generates a 768-dimensional dense vector for a single search query or chunk (with in-memory LRU cache)
    */
   static async embedText(text: string): Promise<number[]> {
     if (Date.now() < embeddingDailyCooldownUntil) {
       throw new Error('Gemini Embedding daily quota cooldown active.');
     }
-    const embeddingModel = getEmbeddingModel();
 
     const cleanInput = text.trim();
     if (!cleanInput) {
       throw new Error('Cannot embed empty text.');
     }
 
-    let retries = 4;
-    let delayMs = 1500;
+    const cacheKey = cleanInput.toLowerCase();
+    const cachedVec = queryEmbeddingCache.get(cacheKey);
+    if (cachedVec) {
+      // Refresh LRU order cleanly
+      queryEmbeddingCache.delete(cacheKey);
+      queryEmbeddingCache.set(cacheKey, cachedVec);
+      return cachedVec;
+    }
+
+    const embeddingModel = getEmbeddingModel();
+
+    let retries = 2;
+    let delayMs = 600;
 
     return geminiEmbeddingBreaker.execute(async () => {
       while (retries > 0) {
         try {
-          const result = await (embeddingModel as any).embedContent({
-            content: { parts: [{ text: cleanInput }] },
-            outputDimensionality: 768,
-          });
+          const result = await Promise.race([
+            (embeddingModel as any).embedContent({
+              content: { parts: [{ text: cleanInput }] },
+              outputDimensionality: 768,
+            }),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error('Embedding API timeout (6s)')), 6000)
+            ),
+          ]);
           const values = result.embedding?.values;
 
           if (!values || values.length !== 768) {
@@ -48,6 +71,11 @@ export class EmbeddingService {
             );
           }
 
+          if (queryEmbeddingCache.size >= MAX_QUERY_EMBEDDING_CACHE) {
+            const oldestKey = queryEmbeddingCache.keys().next().value;
+            if (oldestKey !== undefined) queryEmbeddingCache.delete(oldestKey);
+          }
+          queryEmbeddingCache.set(cacheKey, values);
           return values;
         } catch (err: any) {
           const msg = String(err?.message || '');
@@ -60,7 +88,7 @@ export class EmbeddingService {
             throw new Error(`Gemini Embedding API failed: ${msg}`);
           }
           const retryMatch = msg.match(/retry in (\d+(?:\.\d+)?)s/i);
-          const waitMs = Math.min(65000, retryMatch ? Math.ceil(Number(retryMatch[1]) * 1000) + 1500 : delayMs);
+          const waitMs = Math.min(3500, retryMatch ? Math.ceil(Number(retryMatch[1]) * 1000) + 400 : delayMs);
           console.warn(`[EmbeddingService] Rate limit or transient error, retrying in ${waitMs}ms...`);
           await new Promise((resolve) => setTimeout(resolve, waitMs));
           delayMs *= 2;

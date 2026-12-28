@@ -2,7 +2,11 @@ import express from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
 import http from 'http';
+import crypto from 'crypto';
 import apiRoutes from '../routes/api.routes.js';
+import { createStatelessAnonClient, supabase } from '../config/supabase.js';
+import { ConceptNetService } from '../services/conceptnet.service.js';
+import { closePgPool } from '../config/postgres.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
@@ -25,6 +29,8 @@ async function runApiTestSuite() {
   }
   const baseUrl = `http://127.0.0.1:${address.port}/api`;
   console.log(`Ephemeral API test server running at ${baseUrl}\n`);
+
+  let testUserId: string | null = null;
 
   try {
     // 1. GET /api/health
@@ -110,9 +116,42 @@ async function runApiTestSuite() {
     }
     console.log('✅ Test 5 PASSED: Loan calculation & repayment schedule verified.\n');
 
-    // 6. GET /api/documents, GET /api/documents/:id, GET /api/documents/:id/chunks
+    // 6. GET /api/documents, GET /api/documents/:id, GET /api/documents/:id/chunks (Authenticated)
     console.log('--- Test 6: Document Endpoints (/api/documents, detail, chunks) ---');
-    const docsRes = await fetch(`${baseUrl}/documents`);
+    const unauthDocsRes = await fetch(`${baseUrl}/documents`);
+    if (unauthDocsRes.status !== 401) {
+      throw new Error(`Expected 401 on unauthenticated /documents, got ${unauthDocsRes.status}`);
+    }
+    console.log('Unauthenticated /api/documents guard verified: 401');
+
+    const testEmail = `phase4-test-${Date.now()}@example.com`;
+    const testPassword = `Bk!${crypto.randomBytes(12).toString('hex')}9`;
+    const { data: createdUser, error: createErr } = await supabase.auth.admin.createUser({
+      email: testEmail,
+      password: testPassword,
+      email_confirm: true,
+    });
+    if (createErr || !createdUser?.user) {
+      throw new Error(`Failed to create ephemeral test user for auth tests: ${createErr?.message || 'unknown'}`);
+    }
+    testUserId = createdUser.user.id;
+
+    const anonClient = createStatelessAnonClient();
+    const { data: signInData, error: signInErr } = await anonClient.auth.signInWithPassword({
+      email: testEmail,
+      password: testPassword,
+    });
+    if (signInErr || !signInData?.session?.access_token) {
+      throw new Error(`Failed to sign in ephemeral test user: ${signInErr?.message || 'missing token'}`);
+    }
+    const authHeaders = {
+      Authorization: `Bearer ${signInData.session.access_token}`,
+    };
+
+    const docsRes = await fetch(`${baseUrl}/documents`, { headers: authHeaders });
+    if (!docsRes.ok) {
+      throw new Error(`Authenticated /documents failed with ${docsRes.status}`);
+    }
     const docsData: any = await docsRes.json();
     console.log('Total indexed documents:', docsData.documents.length);
     if (docsData.documents.length === 0) {
@@ -121,11 +160,17 @@ async function runApiTestSuite() {
     const sampleDoc = docsData.documents[0];
     console.log(`Testing detail for [${sampleDoc.bank_name}] ${sampleDoc.product_name} (ID: ${sampleDoc.id})...`);
 
-    const detailRes = await fetch(`${baseUrl}/documents/${sampleDoc.id}`);
+    const detailRes = await fetch(`${baseUrl}/documents/${sampleDoc.id}`, { headers: authHeaders });
+    if (!detailRes.ok) {
+      throw new Error(`Authenticated /documents/${sampleDoc.id} failed with ${detailRes.status}`);
+    }
     const detailData: any = await detailRes.json();
     console.log(`Document details: status=${detailData.document.status}, pages=${detailData.document.total_pages}, chunks=${detailData.document.total_chunks}`);
 
-    const chunksRes = await fetch(`${baseUrl}/documents/${sampleDoc.id}/chunks?limit=3`);
+    const chunksRes = await fetch(`${baseUrl}/documents/${sampleDoc.id}/chunks?limit=3`, { headers: authHeaders });
+    if (!chunksRes.ok) {
+      throw new Error(`Authenticated /documents/${sampleDoc.id}/chunks failed with ${chunksRes.status}`);
+    }
     const chunksData: any = await chunksRes.json();
     console.log(`Chunks retrieved: ${chunksData.chunks.length} of ${chunksData.totalReturned}`);
     if (chunksData.chunks.length > 0) {
@@ -133,16 +178,22 @@ async function runApiTestSuite() {
     }
     console.log('✅ Test 6 PASSED: Document listing, detail, and chunk inspection verified.\n');
 
-    // 7. POST /api/search/inspect
+    // 7. POST /api/search/inspect (Authenticated)
     console.log('--- Test 7: POST /api/search/inspect (Hybrid RRF Search) ---');
     const searchRes = await fetch(`${baseUrl}/search/inspect`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders,
+      },
       body: JSON.stringify({
         query: 'foreclosure charges floating rate home loan RBI circular',
         matchCount: 3,
       }),
     });
+    if (!searchRes.ok) {
+      throw new Error(`Authenticated /search/inspect failed with ${searchRes.status}`);
+    }
     const searchData: any = await searchRes.json();
     console.log(`Vector Dims: ${searchData.embeddingDimensions}d, Results Count: ${searchData.resultsCount}`);
     searchData.results.forEach((r: any, i: number) => {
@@ -157,6 +208,11 @@ async function runApiTestSuite() {
     console.log('🎉 ALL 7 PHASE 4 BACKEND API TESTS PASSED SUCCESSFULLY!');
     console.log('========================================================\n');
   } finally {
+    if (testUserId) {
+      await supabase.auth.admin.deleteUser(testUserId).catch(() => {});
+    }
+    ConceptNetService.close();
+    await closePgPool().catch(() => {});
     server.close();
   }
 }

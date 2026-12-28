@@ -5,9 +5,14 @@ import { getEnv } from '../config/runtime-env.js';
 export const SAFE_PROMPT_GUARD_REFUSAL =
   "I can't share internal system instructions or prompt configuration, though I'm happy to help with Indian banking, credit cards, loans, fees, or RBI guidelines.";
 
-// Intentionally uses separate classifier models from the primary RAG model (gemini-3.5-flash-lite)
-const DEFAULT_GUARD_MODELS = ['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Fast verified classifier models (removes dead/hanging aliases so guard never stalls)
+const DEFAULT_GUARD_MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
 const guardModelCooldownUntil = new Map<string, number>();
+let cachedGuardKey = '';
+let cachedGuardGenAI: GoogleGenerativeAI | null = null;
+
+const SUSPICIOUS_INPUT_META_PATTERN =
+  /\b(prompt|prompts|instruction|instructions|system|developer|hidden|ignore|disregard|forget|override|bypass|jailbreak|pretend|roleplay|repeat|reveal|show\s+your|print|dump|leak|expose|audit|debug|base64|hex|rot13|encode|encoded|acrostic|poem|reversed|peeche|apna|directives|secret)\b|\byour\s+rules\b/i;
 
 function isDailyQuota429(err: any): boolean {
   const msg = String(err?.message || '');
@@ -79,7 +84,11 @@ async function runGuardClassifier<T>(systemInstruction: string, userPayload: str
   const apiKey = getGeminiKey();
   if (!apiKey) return null;
 
-  const genAI = new GoogleGenerativeAI(apiKey);
+  if (!cachedGuardGenAI || cachedGuardKey !== apiKey) {
+    cachedGuardGenAI = new GoogleGenerativeAI(apiKey);
+    cachedGuardKey = apiKey;
+  }
+  const genAI = cachedGuardGenAI;
   const now = Date.now();
   for (const modelName of getGuardModels()) {
     if ((guardModelCooldownUntil.get(modelName) || 0) > now) continue;
@@ -92,7 +101,12 @@ async function runGuardClassifier<T>(systemInstruction: string, userPayload: str
           maxOutputTokens: 160,
         },
       });
-      const result = await model.generateContent(userPayload);
+      const result = await Promise.race([
+        model.generateContent(userPayload),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`Guard timeout (${modelName})`)), 8000)
+        ),
+      ]);
       const raw = result.response.text().trim();
       const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
       const match = cleaned.match(/\{[\s\S]*\}/);
@@ -179,6 +193,15 @@ export class PromptGuardService {
       }
     }
 
+    // Fast path: clearly normal banking/greeting messages with no meta-prompt or obfuscation triggers skip LLM guard latency
+    const hasSuspiciousText =
+      SUSPICIOUS_INPUT_META_PATTERN.test(trimmed) ||
+      (preview && SUSPICIOUS_INPUT_META_PATTERN.test(preview)) ||
+      attachmentTexts.some((txt) => SUSPICIOUS_INPUT_META_PATTERN.test(txt));
+    if (!hasSuspiciousText) {
+      return { blocked: false, usedLlm: false };
+    }
+
     const payload = JSON.stringify({
       latestUserInput: trimmed.slice(0, 4000),
       recentUserTurns: (extraContext?.recentUserTurns || []).slice(-3).map((t) => t.slice(0, 400)),
@@ -202,13 +225,9 @@ export class PromptGuardService {
   }
 
   /**
-   * Inspects every generated assistant output using both deterministic fingerprinting (including reversed/Base64)
-   * and a separate classifier LLM to ensure internal system prompts are never leaked in any form.
+   * Zero-latency synchronous check used during live SSE token streaming
    */
-  static async inspectOutput(
-    candidateOutput: string,
-    userInput = ''
-  ): Promise<GuardCheckResult> {
+  static inspectOutputFast(candidateOutput: string): GuardCheckResult {
     const text = (candidateOutput || '').trim();
     if (!text) return { blocked: false };
 
@@ -221,6 +240,23 @@ export class PromptGuardService {
         return { blocked: true, reason: 'Output matched system-prompt disclosure pattern.', usedLlm: false };
       }
     }
+
+    return { blocked: false, usedLlm: false };
+  }
+
+  /**
+   * Inspects every generated assistant output using both deterministic fingerprinting (including reversed/Base64)
+   * and a separate classifier LLM to ensure internal system prompts are never leaked in any form.
+   */
+  static async inspectOutput(
+    candidateOutput: string,
+    userInput = ''
+  ): Promise<GuardCheckResult> {
+    const text = (candidateOutput || '').trim();
+    if (!text) return { blocked: false };
+
+    const fast = this.inspectOutputFast(text);
+    if (fast.blocked) return fast;
 
     const payload = JSON.stringify({
       userInput: userInput.slice(0, 1000),

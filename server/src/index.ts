@@ -7,6 +7,7 @@ import apiRoutes from './routes/api.routes.js';
 import { closePgPool } from './config/postgres.js';
 import { validateStartupEnv } from './config/runtime-env.js';
 import { ConceptNetService } from './services/conceptnet.service.js';
+import { RetrievalService } from './services/retrieval.service.js';
 import {
   exportOtlpSpan,
   httpLatencyTracker,
@@ -351,6 +352,13 @@ for (const warning of envAudit.warnings) {
 }
 
 const server = app.listen(PORT, () => {
+  // Warm up local KB & ConceptNet connection once at startup so first user query stays fast
+  try {
+    ConceptNetService.getStatus();
+    RetrievalService.warmup();
+  } catch {
+    // non-fatal warmup
+  }
   console.log(`\n==================================================`);
   console.log(`🚀 BankIQ Server running on port ${PORT} (${envAudit.environment})`);
   console.log(`📡 URL: http://localhost:${PORT}`);

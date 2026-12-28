@@ -74,6 +74,13 @@ function loadLocalKbEntries(): LocalKbEntry[] {
 
 export class RetrievalService {
   /**
+   * Pre-loads local fallback KB into RAM once at server startup so queries incur zero disk I/O delay
+   */
+  static warmup(): number {
+    return loadLocalKbEntries().length;
+  }
+
+  /**
    * Executes Hybrid Search (Reciprocal Rank Fusion of Cosine Vector + BM25 FTS)
    */
   static async searchHybrid(
