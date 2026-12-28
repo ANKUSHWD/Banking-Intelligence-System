@@ -623,10 +623,10 @@
     "client/src/App.tsx",
     "client/src/components/CardDetailPage.tsx",
     "client/src/components/DocumentAnalyzer.tsx",
+    "client/src/components/Navbar.tsx",
     "client/src/lib/supabase.ts",
     "client/worker/index.ts",
-    "server/src/middleware/auth.middleware.ts",
-    "server/src/scripts/test-backend-audit.ts"
+    "server/src/middleware/auth.middleware.ts"
    ]
   },
   "client/src/components/CardDetailPage.tsx": {
@@ -935,10 +935,10 @@
    ],
    "test": false,
    "fingerprint": [
-    1798201591695538600,
-    30836
+    1798468555750263600,
+    31324
    ],
-   "content_sha256": "2171daa5242487dbd755aa7ecc4d8f109f1a08dd58dc0493db05f3de3acb7ddd",
+   "content_sha256": "24ef56b54d3cf0c5fef41b5f3513381db3e9b3a9438978f072f85694e4525ea8",
    "line_count": 572,
    "imported_by": [],
    "callers": [
@@ -995,15 +995,15 @@
    ],
    "co_changed": [
     "client/src/App.tsx",
-    "client/src/components/ChatAssistant.tsx",
     ".gravitas/repo-index.json",
     "client/src/components/AuthPages.tsx",
+    "client/src/components/ChatAssistant.tsx",
+    ".gravitas/sessions/conversation-c916bf4418ead8e800df83f2/evidence.jsonl",
+    ".gravitas/sessions/conversation-c916bf4418ead8e800df83f2/state.json",
+    "client/public/favicon.svg",
+    "client/public/logo.svg",
     "client/src/components/CardDetailPage.tsx",
-    "client/src/components/CardExplorer.tsx",
-    "client/src/components/DocumentAnalyzer.tsx",
-    "client/src/components/FloatingAskBankIQ.tsx",
-    "client/src/components/LoanCalculator.tsx",
-    "client/src/contexts/AuthContext.tsx"
+    "client/src/components/CardExplorer.tsx"
    ]
   },
   "client/src/components/ProfileDropdown.tsx": {

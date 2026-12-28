@@ -506,10 +506,10 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
                 const question = `Maine ₹${(loanAmount / 100000).toFixed(1)} Lakh ka loan ${interestRate}% interest rate par ${tenureYears} saal ke liye calculate kiya hai. Iske ${structureType === 'step_up' ? `${stepUpPercentage}% step-up structure` : structureType === 'balloon' ? `${balloonPercentage}% balloon payment` : `${frequency} frequency`} aur RBI rules ke regarding mujhe guide karo.`;
                 onAskAboutLoan(question);
               }}
-              className="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
+              className="mt-4 w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
             >
               <Bot className="w-4 h-4" />
-              <span>Ask BankIQ AI Assistant About This Loan</span>
+              <span>Ask BankIQ</span>
             </button>
           )}
         </div>

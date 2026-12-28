@@ -18,6 +18,7 @@
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\AuthPages.tsx",
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\ChatAssistant.tsx",
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\FloatingAskBankIQ.tsx",
+    "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\LoanCalculator.tsx",
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\Navbar.tsx",
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\ProfileDropdown.tsx",
     "C:\\Users\\Abhishek Gangwar\\Desktop\\BankIQ\\client\\src\\components\\account\\MyProfileSection.tsx",
@@ -315,10 +316,10 @@
         "client/src/App.tsx",
         "client/src/components/CardDetailPage.tsx",
         "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/Navbar.tsx",
         "client/src/lib/supabase.ts",
         "client/worker/index.ts",
-        "server/src/middleware/auth.middleware.ts",
-        "server/src/scripts/test-backend-audit.ts"
+        "server/src/middleware/auth.middleware.ts"
       ]
     },
     "client/src/components/ChatAssistant.tsx": {
@@ -393,6 +394,39 @@
         "client/index.html"
       ]
     },
+    "client/src/components/LoanCalculator.tsx": {
+      "callers": [
+        "client/worker/index.ts",
+        "server/src/routes/api.routes.ts",
+        "server/src/utils/financial-math.ts",
+        "server/src/utils/indian-number-parser.ts"
+      ],
+      "tests": [],
+      "config": [
+        "client/package.json",
+        "client/tsconfig.json",
+        "package.json"
+      ],
+      "importers": [],
+      "symbols": [
+        "AmortizationRow",
+        "YearlySchedule",
+        "RepaymentFrequency",
+        "LoanCalculatorProps"
+      ],
+      "co_changed": [
+        "client/src/App.tsx",
+        "client/src/components/CardDetailPage.tsx",
+        "client/src/components/CardExplorer.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        "client/src/components/DocumentAnalyzer.tsx",
+        "client/src/components/FloatingAskBankIQ.tsx",
+        "client/src/contexts/AuthContext.tsx",
+        "client/src/index.css",
+        "server/src/index.ts",
+        "client/index.html"
+      ]
+    },
     "client/src/components/Navbar.tsx": {
       "callers": [
         "client/src/App.tsx",
@@ -411,15 +445,15 @@
       ],
       "co_changed": [
         "client/src/App.tsx",
-        "client/src/components/ChatAssistant.tsx",
         ".gravitas/repo-index.json",
         "client/src/components/AuthPages.tsx",
+        "client/src/components/ChatAssistant.tsx",
+        ".gravitas/sessions/conversation-c916bf4418ead8e800df83f2/evidence.jsonl",
+        ".gravitas/sessions/conversation-c916bf4418ead8e800df83f2/state.json",
+        "client/public/favicon.svg",
+        "client/public/logo.svg",
         "client/src/components/CardDetailPage.tsx",
-        "client/src/components/CardExplorer.tsx",
-        "client/src/components/DocumentAnalyzer.tsx",
-        "client/src/components/FloatingAskBankIQ.tsx",
-        "client/src/components/LoanCalculator.tsx",
-        "client/src/contexts/AuthContext.tsx"
+        "client/src/components/CardExplorer.tsx"
       ]
     },
     "client/src/components/ProfileDropdown.tsx": {
@@ -964,7 +998,7 @@
   "last_successful_action": null,
   "next_action": "Begin reconnaissance; formalize criteria for strict verification",
   "created_at": "2026-12-27T14:05:09.664180+00:00",
-  "last_updated": "2026-12-28T14:35:05.085701+00:00",
+  "last_updated": "2026-12-28T14:36:00.384895+00:00",
   "verification_targets": [
     "client/package.json",
     "client/tests/lib.test.ts",
