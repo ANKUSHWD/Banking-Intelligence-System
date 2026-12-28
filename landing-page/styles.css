@@ -321,18 +321,6 @@ button {
   text-align: left;
 }
 
-.slide-tag {
-  width: fit-content;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #e0f2fe;
-}
-
 .slide-panel-content h2 {
   margin: 0;
   font-size: clamp(1.45rem, 2.5vw, 1.95rem);
