@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Bot,
   ExternalLink,
   Loader2,
   Minimize2,
@@ -249,7 +248,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
 
   return (
     <div
-      className={`fixed right-4 sm:right-5 z-40 flex flex-col items-end ${
+      className={`fixed right-4 sm:right-5 z-50 flex flex-col items-end ${
         pageContext.view === 'chat' ? 'bottom-24' : 'bottom-5'
       }`}
     >
@@ -257,7 +256,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
         <div
           role="dialog"
           aria-label="Ask BankIQ Context Assistant"
-          className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[78vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+          className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(480px,calc(100dvh-11rem))] sm:h-[520px] sm:max-h-[78vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Popup Header */}
           <div className="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
@@ -295,7 +294,6 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
             {messages.length === 0 ? (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                  <Bot className="w-4 h-4 text-blue-600 dark:text-sky-400" />
                   Context-Aware Banking Assistant
                 </div>
                 <p className="leading-relaxed">

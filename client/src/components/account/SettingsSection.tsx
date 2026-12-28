@@ -118,7 +118,7 @@ function VerticalSlideSelect<T extends string>({
   };
 
   return (
-    <div ref={containerRef} className="relative w-48 sm:w-52">
+    <div ref={containerRef} className="relative w-full sm:w-56">
       <button
         type="button"
         aria-label={label}
@@ -506,7 +506,7 @@ export const SettingsSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex-shrink-0">
+            <div className="w-full sm:w-auto flex-shrink-0">
               <VerticalSlideSelect
                 label="High Contrast Mode"
                 value={highContrast}
@@ -533,7 +533,7 @@ export const SettingsSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex flex-col items-start sm:items-end gap-2.5 flex-shrink-0">
+            <div className="w-full sm:w-auto flex flex-col items-start sm:items-end gap-2.5 flex-shrink-0">
               <VerticalSlideSelect
                 label="Accent"
                 value={accentPreset}

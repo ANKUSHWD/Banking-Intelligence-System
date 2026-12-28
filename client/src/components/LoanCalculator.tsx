@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calculator, ShieldCheck, TrendingUp, Layers, Award, ArrowDownRight, AlertTriangle, Bot } from 'lucide-react';
+import { Calculator, ShieldCheck, TrendingUp, Layers, Award, ArrowDownRight, AlertTriangle } from 'lucide-react';
 import { safeReadJson } from '../lib/http.js';
 
 interface AmortizationRow {
@@ -506,9 +506,8 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
                 const question = `Maine ₹${(loanAmount / 100000).toFixed(1)} Lakh ka loan ${interestRate}% interest rate par ${tenureYears} saal ke liye calculate kiya hai. Iske ${structureType === 'step_up' ? `${stepUpPercentage}% step-up structure` : structureType === 'balloon' ? `${balloonPercentage}% balloon payment` : `${frequency} frequency`} aur RBI rules ke regarding mujhe guide karo.`;
                 onAskAboutLoan(question);
               }}
-              className="mt-4 w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
+              className="mt-4 w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs flex items-center justify-center shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
             >
-              <Bot className="w-4 h-4" />
               <span>Ask BankIQ</span>
             </button>
           )}

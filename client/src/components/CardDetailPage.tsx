@@ -524,17 +524,17 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-full pb-24 transition-colors duration-150">
       {/* Top sticky breadcrumb & section jump strip docked cleanly below Navbar */}
-      <div className="sticky top-[106px] lg:top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div className="sticky top-[112px] lg:top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer self-start"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Card Explorer
           </button>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-1.5 overflow-x-auto max-w-full whitespace-nowrap pb-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">
             {[
               ['sec-benefits', 'Benefits'],
               ['sec-variants', 'Variants'],

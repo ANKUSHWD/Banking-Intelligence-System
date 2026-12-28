@@ -1176,13 +1176,13 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
     'sm:hidden absolute right-3 z-20 w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-b from-sky-400 via-sky-500 to-sky-600 text-white border-t border-white/40 border-b-4 border-b-sky-800 dark:border-b-sky-900 shadow-[0_8px_18px_-3px_rgba(2,132,199,0.55),0_3px_6px_rgba(0,0,0,0.25)] active:translate-y-[2px] active:border-b-2 active:shadow-[0_3px_8px_rgba(2,132,199,0.45)] transition-all duration-150 cursor-pointer';
 
   return (
-    <div className="relative flex h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-65px)] w-full overflow-hidden">
+    <div className="relative flex h-[calc(100dvh-113px)] lg:h-[calc(100dvh-65px)] w-full overflow-hidden">
       {/* Mobile backdrop for narrow (<768px) drawer */}
       {sidebarOpen && (
         <div
           aria-hidden="true"
           onClick={() => setSidebarOpen(false)}
-          className="md:hidden fixed inset-0 top-[7.5rem] z-30 bg-black/50 backdrop-blur-[1px]"
+          className="md:hidden absolute inset-0 z-30 bg-black/50 backdrop-blur-[1px]"
         />
       )}
 
@@ -1190,7 +1190,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       {sidebarOpen && (
         <aside
           aria-label="Chat History"
-          className="fixed top-[7.5rem] bottom-0 left-0 z-40 w-72 md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-visible"
+          className="absolute inset-y-0 left-0 z-40 w-72 max-w-[85vw] md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-visible shadow-2xl md:shadow-none"
         >
           {/* Sidebar Header */}
           <div className="px-3 pt-3 pb-2 flex items-center justify-between">
@@ -1404,7 +1404,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
 
         {isFreshView ? (
           /* Centered Empty / New Chat Architecture */
-          <div className="relative flex-1 flex flex-col items-center justify-center px-4 pb-16 sm:pb-12 overflow-y-auto">
+          <div className="relative flex-1 flex flex-col items-center justify-start sm:justify-center px-4 pt-4 sm:pt-0 pb-20 sm:pb-12 overflow-y-auto">
             <div className="w-full max-w-2xl flex flex-col items-center">
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white text-center mb-6">
                 Ready to explore Indian banking?

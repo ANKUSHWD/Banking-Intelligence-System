@@ -1,12 +1,12 @@
 import React from 'react';
-import { Bot, CreditCard, Calculator, FileText, Landmark } from 'lucide-react';
+import { MessageSquare, CreditCard, Calculator, FileText, Landmark } from 'lucide-react';
 import { ProfileDropdown } from './ProfileDropdown.js';
 import type { AccountSection } from '../contexts/AccountContext.js';
 
 export type ActiveTab = 'chat' | 'cards' | 'loans' | 'documents';
 
 interface NavbarProps {
-  activeTab: ActiveTab;
+  activeTab: ActiveTab | null;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAccount?: (section: AccountSection) => void;
 }
@@ -29,11 +29,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="w-10 h-10 rounded-xl bg-black border border-neutral-800 flex items-center justify-center shadow-lg shadow-black/20">
             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center space-x-2">
-              <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Bank<span className="text-sky-500 dark:text-sky-400">IQ</span></span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">Bank<span className="text-sky-500 dark:text-sky-400">IQ</span></span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Indian Banking Intelligence Platform</p>
+            <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium truncate max-w-[148px] min-[375px]:max-w-[195px] sm:max-w-none leading-tight">
+              Indian Banking Intelligence Platform
+            </p>
           </div>
         </button>
 
@@ -113,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             activeTab === 'chat' ? 'text-sky-600 dark:text-sky-400 font-bold' : 'text-slate-600 dark:text-slate-400'
           }`}
         >
-          <Bot className="w-4 h-4 mb-0.5" aria-hidden="true" />
+          <MessageSquare className="w-4 h-4 mb-0.5" aria-hidden="true" />
           <span>Assistant</span>
         </button>
 

@@ -339,7 +339,7 @@ function AuthenticatedApp() {
         Skip to main content
       </a>
       <Navbar
-        activeTab={activeTab}
+        activeTab={accountSection || legalPage || isNotFound ? null : activeTab}
         onSelectTab={handleSelectTab}
         onOpenAccount={handleOpenAccount}
       />
