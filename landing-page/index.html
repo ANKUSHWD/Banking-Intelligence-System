@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BankIQ | Indian Banking Intelligence Platform</title>
+    <meta
+      name="description"
+      content="Explore Indian credit cards, loans, banking documents, and RBI rules with AI-powered answers and verified citations."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Top Navigation -->
+    <header class="site-header" id="top">
+      <div class="container nav-inner">
+        <a href="#top" class="brand" aria-label="BankIQ Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="9" fill="url(#navGrad)" />
+              <path d="M7.5 13L16 8L24.5 13H7.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M10.5 13V21M14.2 13V21M17.8 13V21M21.5 13V21" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M7 22.5H25" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="navGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0284c7" />
+                  <stop offset="1" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">Bank<span>IQ</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#coverage">Coverage</a>
+          <a href="#faq">FAQ</a>
+          <button type="button" class="nav-btn-link" data-modal="about">About</button>
+          <button type="button" class="nav-btn-link" data-modal="contact">Contact</button>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-modal="login">Log in</button>
+          <button type="button" class="btn btn-primary btn-sm" data-modal="get-started">
+            Get Started
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div class="mobile-nav" id="mobileNav" hidden>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#faq">FAQ</a>
+        <button type="button" class="mobile-nav-link" data-modal="about">About</button>
+        <button type="button" class="mobile-nav-link" data-modal="contact">Contact</button>
+        <div class="mobile-nav-actions">
+          <button type="button" class="btn btn-outline" data-modal="login">Log in</button>
+          <button type="button" class="btn btn-primary" data-modal="get-started">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. FIRST PAGE: HERO WITH SLIDING TOP FEATURE SCREEN -->
+      <section class="hero-section">
+        <div class="hero-bg-glow" aria-hidden="true"></div>
+        <div class="container hero-container">
+          <!-- Full-Card Looping Spotlight Banner (Zero Emojis) -->
+          <div class="top-slider-shell" id="topSliderShell" aria-label="BankIQ Feature Spotlight">
+            <div class="top-slider-viewport" id="topSliderViewport">
+              <div class="top-slider-track" id="topSliderTrack">
+                <!-- Slide 1: AI Assistant -->
+                <div class="top-slide-panel slide-theme-ai" data-slide="0">
+                  <div class="slide-panel-content">
+                    <span class="slide-tag">Feature 01</span>
+                    <h2>AI Assistant</h2>
+                    <div class="slide-meta">RAG Grounded &bull; English, Hindi &amp; Hinglish &bull; Source Citations</div>
+                    <p>Ask anything about Indian credit cards, loan rules, or bank fees and get verified answers linked to official clauses.</p>
+                    <div class="slide-actions">
+                      <button type="button" class="btn btn-slide-cta" data-jump-feature="0">
+                        Explore AI Assistant
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="slide-panel-visual" aria-hidden="true">
+                    <div class="spot-card">
+                      <span class="spot-pill">Verified Citation</span>
+                      <strong>[HDFC Bank, Regalia Gold MITC]</strong>
+                      <p>Forex markup: 2% on foreign currency transactions. Zero-guess policy active.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 2: Credit Cards -->
+                <div class="top-slide-panel slide-theme-cards" data-slide="1">
+                  <div class="slide-panel-content">
+                    <span class="slide-tag">Feature 02</span>
+                    <h2>Credit Cards</h2>
+                    <div class="slide-meta">20 Issuing Banks &bull; Side-by-Side Matrix &bull; MITC Verified</div>
+                    <p>Compare annual fees, spend-based waivers, forex markups, lounge access, and reward exclusions side by side.</p>
+                    <div class="slide-actions">
+                      <button type="button" class="btn btn-slide-cta" data-jump-feature="1">
+                        Explore Credit Cards
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="slide-panel-visual" aria-hidden="true">
+                    <div class="spot-card">
+                      <span class="spot-pill">Card Comparison</span>
+                      <strong>Regalia Gold vs. SimplyCLICK</strong>
+                      <p>Fees, lounge limits, reward rate, and non-accrual exclusions in one view.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 3: Loan Intelligence -->
+                <div class="top-slide-panel slide-theme-loans" data-slide="2">
+                  <div class="slide-panel-content">
+                    <span class="slide-tag">Feature 03</span>
+                    <h2>Loan Intelligence</h2>
+                    <div class="slide-meta">41 Loan Pages &bull; Standard, Step-Up &amp; Balloon &bull; RBI Rules</div>
+                    <p>Simulate monthly or bi-weekly EMIs, inspect 12-month amortization schedules, and verify prepayment guidelines.</p>
+                    <div class="slide-actions">
+                      <button type="button" class="btn btn-slide-cta" data-jump-feature="2">
+                        Explore Loan Intelligence
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="slide-panel-visual" aria-hidden="true">
+                    <div class="spot-card">
+                      <span class="spot-pill">Deterministic Math</span>
+                      <strong>Rs. 30,00,000 @ 8.75% p.a.</strong>
+                      <p>Monthly EMI: Rs. 26,511 across 20 years with full interest breakdown.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 4: Document Analyzer -->
+                <div class="top-slide-panel slide-theme-docs" data-slide="3">
+                  <div class="slide-panel-content">
+                    <span class="slide-tag">Feature 04</span>
+                    <h2>Document Analyzer</h2>
+                    <div class="slide-meta">Digital &amp; Scanned PDFs &bull; OCR Pipeline &bull; SHA-256</div>
+                    <p>Upload official bank PDFs or scanned circulars to extract clauses, detect duplicates, and inspect search chunks.</p>
+                    <div class="slide-actions">
+                      <button type="button" class="btn btn-slide-cta" data-jump-feature="3">
+                        Explore Document Analyzer
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="slide-panel-visual" aria-hidden="true">
+                    <div class="spot-card">
+                      <span class="spot-pill">OCR + Hybrid Index</span>
+                      <strong>PDF &amp; Scanned Circulars</strong>
+                      <p>Page-level chunking with automatic SHA-256 deduplication and versioning.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hover-Reveal Left & Right Circular Arrows -->
+            <button type="button" class="top-side-arrow top-side-prev" id="topSliderPrev" aria-label="Previous feature slide">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12.5 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="top-side-arrow top-side-next" id="topSliderNext" aria-label="Next feature slide">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <!-- Bottom-Center 4 Thick White Dots -->
+            <div class="top-slide-dots" role="tablist" aria-label="Feature slides">
+              <button type="button" class="top-slide-dot is-active" data-slide="0" aria-label="AI Assistant"></button>
+              <button type="button" class="top-slide-dot" data-slide="1" aria-label="Credit Cards"></button>
+              <button type="button" class="top-slide-dot" data-slide="2" aria-label="Loan Intelligence"></button>
+              <button type="button" class="top-slide-dot" data-slide="3" aria-label="Document Analyzer"></button>
+            </div>
+          </div>
+
+          <!-- Hero Copy & CTAs -->
+          <div class="hero-copy">
+            <h1>Explore Indian credit cards, debit cards, loans and banking rules by BankIQ.</h1>
+            <p class="hero-subtitle">
+              Source-grounded answers across 21 Indian banks and official RBI circulars, backed by deterministic EMI math and MITC clause citations.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary btn-lg" data-modal="get-started">
+                Get Started
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <a href="#features" class="btn btn-outline btn-lg" data-jump-feature="1">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+                  <path d="M2.5 8.5h15" />
+                </svg>
+                Explore Cards
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Question Bar -->
+          <form class="hero-search-bar" id="heroSearchForm">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="heroSearchInput"
+              placeholder="Ask about credit cards, loans or banking rules..."
+              aria-label="Ask about credit cards, loans or banking rules"
+            />
+            <button type="submit" class="search-submit-btn" aria-label="Preview question">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+          <div class="hero-search-feedback" id="heroSearchFeedback" hidden></div>
+
+          <!-- Center Bank Hub Stage -->
+          <div class="hero-stage" aria-label="BankIQ Core Capabilities">
+            <div class="stage-orbit" aria-hidden="true"></div>
+
+            <div class="stage-pill pill-tl">
+              <span class="pill-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
+                </svg>
+              </span>
+              <span>Get assisted by AI</span>
+            </div>
+
+            <div class="stage-pill pill-tr">
+              <span class="pill-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 5L5 19" stroke-linecap="round" />
+                  <circle cx="7.5" cy="7.5" r="2" />
+                  <circle cx="16.5" cy="16.5" r="2" />
+                </svg>
+              </span>
+              <span>Check loan eligibility</span>
+            </div>
+
+            <div class="stage-pill pill-bl">
+              <span class="pill-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
+                  <path d="M14 3v5h5M9 13h6M9 17h4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span>Analyze documents</span>
+            </div>
+
+            <div class="stage-pill pill-br">
+              <span class="pill-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+                  <path d="M2.5 10h19" />
+                </svg>
+              </span>
+              <span>Explore cards</span>
+            </div>
+
+            <!-- Architectural Bank Pedestal Graphic -->
+            <div class="bank-pedestal" aria-hidden="true">
+              <svg viewBox="0 0 360 240" fill="none" class="bank-svg">
+                <defs>
+                  <linearGradient id="blueFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#60a5fa" />
+                    <stop offset="100%" stop-color="#1d4ed8" />
+                  </linearGradient>
+                  <linearGradient id="blueLight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#dbeafe" />
+                    <stop offset="100%" stop-color="#93c5fd" />
+                  </linearGradient>
+                  <linearGradient id="pedestalGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#93c5fd" />
+                    <stop offset="50%" stop-color="#3b82f6" />
+                    <stop offset="100%" stop-color="#93c5fd" />
+                  </linearGradient>
+                </defs>
+                <!-- Pedestal Rings -->
+                <ellipse cx="180" cy="206" rx="150" ry="22" fill="#bfdbfe" opacity="0.7" />
+                <ellipse cx="180" cy="197" rx="132" ry="18" fill="url(#pedestalGrad)" />
+                <ellipse cx="180" cy="191" rx="126" ry="15" fill="#eff6ff" stroke="#38bdf8" stroke-width="2" />
+                <!-- Base Steps -->
+                <rect x="78" y="170" width="204" height="14" rx="4" fill="#2563eb" />
+                <rect x="92" y="158" width="176" height="12" rx="3" fill="#3b82f6" />
+                <!-- Temple Backdrop -->
+                <rect x="104" y="88" width="152" height="70" fill="#1e40af" opacity="0.18" />
+                <!-- 4 Columns -->
+                <rect x="110" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
+                <rect x="148" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
+                <rect x="194" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
+                <rect x="232" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
+                <!-- Architrave -->
+                <rect x="94" y="80" width="172" height="14" rx="3" fill="url(#blueFront)" />
+                <!-- Pediment Roof -->
+                <path d="M84 80L180 28L276 80H84Z" fill="url(#blueFront)" />
+                <path d="M104 76L180 37L256 76H104Z" fill="#dbeafe" />
+                <!-- Center Emblem -->
+                <circle cx="180" cy="60" r="11" fill="#2563eb" />
+                <path d="M174 62l6-4 6 4M176 62v4M180 62v4M184 62v4M174 66h12" stroke="#fff" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FEATURE SHOWCASE SECTION (5 PAGES AS IN 2ND IMAGE) -->
+      <section class="features-section" id="features">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">Platform Tour</span>
+            <h2>Everything you need for smarter Indian banking decisions</h2>
+            <p>Navigate through the five core modules of BankIQ.</p>
+          </div>
+
+          <div class="feature-deck-toolbar">
+            <div class="feature-tabs" role="tablist" aria-label="Feature pages">
+              <button type="button" class="feature-tab is-active" data-feature-index="0">1. About BankIQ</button>
+              <button type="button" class="feature-tab" data-feature-index="1">2. Credit Card Explorer</button>
+              <button type="button" class="feature-tab" data-feature-index="2">3. Loan Intelligence</button>
+              <button type="button" class="feature-tab" data-feature-index="3">4. Document Analyzer</button>
+              <button type="button" class="feature-tab" data-feature-index="4">5. RBI Policy Grounding</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleAllFeaturesBtn">
+              View All 5 Pages
+            </button>
+          </div>
+
+          <!-- Deck Wrapper (switches between single-page slider & 5-page grid/stack) -->
+          <div class="feature-deck" id="featureDeck">
+            <div class="feature-track" id="featureTrack">
+              <!-- Page 1/5 -->
+              <article class="feature-page-card" data-page="0">
+                <div class="feature-page-left">
+                  <span class="page-counter">1 / 5</span>
+                  <h3>About <span>BankIQ</span></h3>
+                  <p class="feature-lead">
+                    Your AI-powered banking intelligence platform, built to make banking simpler, smarter and more accessible.
+                  </p>
+                  <p class="feature-desc">
+                    BankIQ combines hybrid semantic search, verified Indian bank MITCs, and deterministic calculators so you can explore credit cards, check loans, and inspect documents in one place.
+                  </p>
+                  <button type="button" class="btn btn-primary" data-jump-feature="1">
+                    Explore Features
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="feature-page-right">
+                  <div class="ui-mockup">
+                    <div class="mockup-topbar">
+                      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                      <span class="mockup-url">BankIQ Workspace</span>
+                    </div>
+                    <div class="mockup-body">
+                      <aside class="mockup-sidebar">
+                        <span class="active-item">Dashboard</span>
+                        <span>Cards</span>
+                        <span>Loans</span>
+                        <span>Documents</span>
+                        <span>Insights</span>
+                      </aside>
+                      <div class="mockup-main">
+                        <div class="mockup-welcome">
+                          <strong>Welcome to BankIQ</strong>
+                          <span>Your Smart Banking Companion</span>
+                        </div>
+                        <div class="mockup-search">Ask anything about banking...</div>
+                        <div class="mockup-tiles">
+                          <div>Explore Cards</div>
+                          <div>Loan Intelligence</div>
+                          <div>Document Analyzer</div>
+                          <div>Bank Insights</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="floating-badge badge-bottom-right">Powered by AI</span>
+                </div>
+              </article>
+
+              <!-- Page 2/5 -->
+              <article class="feature-page-card" data-page="1">
+                <div class="feature-page-left">
+                  <span class="page-counter">2 / 5</span>
+                  <h3>Credit Card <span>Explorer</span></h3>
+                  <p class="feature-lead">
+                    Find the perfect credit card that fits your lifestyle and spending habits.
+                  </p>
+                  <ul class="check-list">
+                    <li>Compare top credit cards side-by-side</li>
+                    <li>Inspect annual fees, waivers &amp; forex markups</li>
+                    <li>Check lounge limits &amp; non-accrual exclusions</li>
+                    <li>Launch one-click AI questions per card</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary" data-modal="get-started">
+                    Explore Cards
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="feature-page-right">
+                  <span class="floating-badge badge-top-left">Rewards &amp; Benefits</span>
+                  <span class="floating-badge badge-top-right">Compare Cards</span>
+                  <div class="cards-stack-visual" aria-hidden="true">
+                    <div class="visual-card card-back-2"></div>
+                    <div class="visual-card card-back-1"></div>
+                    <div class="visual-card card-front">
+                      <div class="vc-top">
+                        <span>BankIQ</span>
+                        <span class="vc-chip"></span>
+                      </div>
+                      <div class="vc-num">4321 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 1234</div>
+                      <div class="vc-meta">
+                        <span>Verified MITC</span>
+                        <strong>2.67% Reward</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="floating-badge badge-bottom-right">Best Deals</span>
+                </div>
+              </article>
+
+              <!-- Page 3/5 -->
+              <article class="feature-page-card" data-page="2">
+                <div class="feature-page-left">
+                  <span class="page-counter">3 / 5</span>
+                  <h3>Loan <span>Intelligence</span></h3>
+                  <p class="feature-lead">
+                    Get instant insights on your loan EMI options, repayment schedules, and RBI rules.
+                  </p>
+                  <ul class="check-list">
+                    <li>Deterministic Standard, Step-Up &amp; Balloon EMI math</li>
+                    <li>Compare monthly, bi-weekly &amp; weekly schedules</li>
+                    <li>Preview 12-month principal vs. interest amortization</li>
+                    <li>Review RBI floating-rate prepayment rules</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary" data-modal="get-started">
+                    Check Eligibility
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="feature-page-right">
+                  <span class="floating-badge badge-top-right">Loan Eligibility</span>
+                  <div class="loan-visual" aria-hidden="true">
+                    <div class="loan-summary-card">
+                      <span class="loan-tag">LOAN SIMULATOR</span>
+                      <strong>Rs. 30,00,000</strong>
+                      <div class="loan-rows">
+                        <div><span>Interest Rate</span><b>8.75% p.a.</b></div>
+                        <div><span>Tenure</span><b>20 Years</b></div>
+                        <div><span>Monthly EMI</span><b>Rs. 26,511</b></div>
+                      </div>
+                      <div class="loan-bar"><span style="width: 62%"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Page 4/5 -->
+              <article class="feature-page-card" data-page="3">
+                <div class="feature-page-left">
+                  <span class="page-counter">4 / 5</span>
+                  <h3>Document <span>Analyzer</span></h3>
+                  <p class="feature-lead">
+                    Upload and analyze your banking documents with AI for quick and accurate insights.
+                  </p>
+                  <ul class="check-list">
+                    <li>Read digital and scanned image-only PDFs via OCR</li>
+                    <li>Extract key clauses with page-level chunking</li>
+                    <li>Automatic SHA-256 deduplication &amp; versioning</li>
+                    <li>Inspect hybrid vector + keyword search matches</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary" data-modal="get-started">
+                    Analyze Documents
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="feature-page-right">
+                  <span class="floating-badge badge-top-right">Smart Analysis</span>
+                  <div class="doc-visual" aria-hidden="true">
+                    <div class="doc-sheet">
+                      <span class="pdf-badge">PDF</span>
+                      <div class="doc-lines">
+                        <span></span><span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <div class="doc-folder">
+                      <span>Verified MITC &amp; Circulars</span>
+                      <small>OCR + Vector Indexed</small>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Page 5/5 -->
+              <article class="feature-page-card" data-page="4">
+                <div class="feature-page-left">
+                  <span class="page-counter">5 / 5</span>
+                  <h3>RBI Policy <span>Grounding</span></h3>
+                  <p class="feature-lead">
+                    Stay aligned with official Reserve Bank of India directions and customer protection norms.
+                  </p>
+                  <ul class="check-list">
+                    <li>Grounded in RBI 2025 Master Directions &amp; circulars</li>
+                    <li>Covers Key Fact Statements (KFS) &amp; KYC norms</li>
+                    <li>Explains Ombudsman &amp; grievance escalation paths</li>
+                    <li>Zero-guess policy when verified sources are absent</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary" data-modal="get-started">
+                    Explore Rules
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="feature-page-right">
+                  <span class="floating-badge badge-top-right">RBI Grounded</span>
+                  <div class="rbi-visual" aria-hidden="true">
+                    <div class="rbi-card">
+                      <strong>Citation Verification</strong>
+                      <p>Every response maps back to official RBI &amp; bank policy clauses.</p>
+                      <div class="rbi-tags">
+                        <span>Credit Cards 2025</span>
+                        <span>Credit Facilities</span>
+                        <span>KYC Directions</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Bottom Pill Navigator (Matching 2nd Image) -->
+          <div class="feature-pill-nav" id="featurePillNav">
+            <button type="button" class="pill-arrow" id="featurePrevBtn" aria-label="Previous feature page">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12.5 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="pill-dots" id="featureDots">
+              <button type="button" class="pill-dot is-active" data-feature-index="0" aria-label="Page 1"></button>
+              <button type="button" class="pill-dot" data-feature-index="1" aria-label="Page 2"></button>
+              <button type="button" class="pill-dot" data-feature-index="2" aria-label="Page 3"></button>
+              <button type="button" class="pill-dot" data-feature-index="3" aria-label="Page 4"></button>
+              <button type="button" class="pill-dot" data-feature-index="4" aria-label="Page 5"></button>
+            </div>
+            <span class="pill-caption">Explore more features of BankIQ</span>
+            <button type="button" class="pill-arrow" id="featureNextBtn" aria-label="Next feature page">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TRUST SECTIONS -->
+      <section class="trust-strip" aria-label="Trust and Verification Highlights">
+        <div class="container trust-grid">
+          <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3z" />
+                <path d="M9.5 12l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>Zero-Guess Grounding</strong>
+              <p>Declines to guess when a clause is missing from verified records.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M9 12h6M9 16h6M7 4h10l3 3v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>Official Source Citations</strong>
+              <p>Backed by bank MITCs, tariff sheets, and RBI Master Directions.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M8 9h8M8 13h3M13 13h3M8 17h3M13 17h3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>Deterministic Math Engine</strong>
+              <p>EMI, APR, and reward conversions computed by formula, not guesswork.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>DPDP Act 2023 Aligned</strong>
+              <p>No behavioral ad cookies; full user export and deletion controls.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.1 HOW BANKIQ WORKS -->
+      <section class="section-block" id="how-it-works">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">How BankIQ Works</span>
+            <h2>From question to verified banking clarity in three steps</h2>
+            <p>Built on Retrieval-Augmented Generation (RAG) so every answer stays anchored in real documentation.</p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card">
+              <span class="step-num">01</span>
+              <h3>Ask a banking question</h3>
+              <p>
+                Ask naturally in English, Hindi, or Hinglish about credit card fees, loan foreclosure rules, KYC, or deposit terms.
+              </p>
+              <div class="step-example">"Which HDFC or SBI card fits online shopping with low annual fees?"</div>
+            </article>
+
+            <article class="step-card">
+              <span class="step-num">02</span>
+              <h3>BankIQ retrieves relevant information</h3>
+              <p>
+                Hybrid search fuses semantic vector similarity with full-text keyword matching across indexed bank MITCs and RBI circulars.
+              </p>
+              <div class="step-example">Hybrid Search (768d Vectors + Full-Text RRF)</div>
+            </article>
+
+            <article class="step-card">
+              <span class="step-num">03</span>
+              <h3>Get an AI-powered answer with supporting sources</h3>
+              <p>
+                Receive a structured explanation with deterministic calculations and clickable source references pointing to the underlying bank or RBI record.
+              </p>
+              <div class="step-example">Cited: [Bank, Product] + Effective Date</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.2 WHY CHOOSE BANKIQ -->
+      <section class="section-block section-tinted" id="why-bankiq">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">Why Choose BankIQ</span>
+            <h2>Built specifically for clarity in Indian retail banking</h2>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <h4>Verified Banking Sources</h4>
+              <p>Grounded strictly in official bank MITCs, fee schedules, and Reserve Bank of India regulatory circulars.</p>
+            </article>
+            <article class="pillar-card">
+              <h4>AI-Powered Hybrid Search</h4>
+              <p>Combines dense semantic embeddings and exact keyword search via Reciprocal Rank Fusion for high recall.</p>
+            </article>
+            <article class="pillar-card">
+              <h4>Transparent Explanations</h4>
+              <p>Shows supporting sources, effective dates, and exact fee or exclusion rules instead of vague summaries.</p>
+            </article>
+            <article class="pillar-card">
+              <h4>Indian Banking Focus</h4>
+              <p>Covers Indian public &amp; private sector banks, INR fee structures, RuPay/Visa/Mastercard rules, and Hindi/Hinglish queries.</p>
+            </article>
+            <article class="pillar-card">
+              <h4>Regularly Updated Information</h4>
+              <p>Tracks document versions, effective dates, and SHA-256 deduplicated uploads as banks and RBI revise policies.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.3 BANKING COVERAGE (ACTUAL SUPPORTED DATA ONLY) -->
+      <section class="section-block" id="coverage">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">Banking Coverage</span>
+            <h2>Actual verified data indexed in BankIQ</h2>
+            <p>Every bank, card category, loan type, and regulatory topic below reflects the live BankIQ knowledge base.</p>
+          </div>
+
+          <div class="coverage-stats">
+            <div class="stat-box"><strong>21</strong><span>Indian Banks Indexed</span></div>
+            <div class="stat-box"><strong>8+</strong><span>RBI 2025 Master Directions</span></div>
+            <div class="stat-box"><strong>41</strong><span>Loan Pages Mapped</span></div>
+            <div class="stat-box"><strong>20</strong><span>Card Issuing Banks</span></div>
+          </div>
+
+          <div class="coverage-tabs" role="tablist" aria-label="Coverage categories">
+            <button type="button" class="cov-tab is-active" data-cov="banks">Supported Banks (21)</button>
+            <button type="button" class="cov-tab" data-cov="cards">Credit Card Providers</button>
+            <button type="button" class="cov-tab" data-cov="loans">Loan Categories</button>
+            <button type="button" class="cov-tab" data-cov="topics">Banking Topics</button>
+          </div>
+
+          <div class="coverage-panel is-active" data-cov-panel="banks">
+            <div class="cov-two-col">
+              <div class="cov-group">
+                <h4>Public Sector Banks (10)</h4>
+                <div class="tag-cloud">
+                  <span>State Bank of India</span>
+                  <span>Bank of Baroda</span>
+                  <span>Canara Bank</span>
+                  <span>Union Bank of India</span>
+                  <span>Indian Bank</span>
+                  <span>Bank of Maharashtra</span>
+                  <span>Central Bank of India</span>
+                  <span>Indian Overseas Bank</span>
+                  <span>UCO Bank</span>
+                  <span>Punjab &amp; Sind Bank</span>
+                </div>
+              </div>
+              <div class="cov-group">
+                <h4>Private Sector Banks (11)</h4>
+                <div class="tag-cloud">
+                  <span>HDFC Bank</span>
+                  <span>ICICI Bank</span>
+                  <span>Axis Bank</span>
+                  <span>Kotak Mahindra Bank</span>
+                  <span>IDFC FIRST Bank</span>
+                  <span>IndusInd Bank</span>
+                  <span>RBL Bank</span>
+                  <span>Bandhan Bank</span>
+                  <span>IDBI Bank</span>
+                  <span>Karnataka Bank</span>
+                  <span>City Union Bank</span>
+                </div>
+              </div>
+            </div>
+            <p class="cov-footnote">
+              Plus regulatory directives from the <strong>Reserve Bank of India (RBI)</strong> and the <strong>Department of Financial Services (DFS)</strong>.
+            </p>
+          </div>
+
+          <div class="coverage-panel" data-cov-panel="cards" hidden>
+            <div class="cov-two-col">
+              <div class="cov-group">
+                <h4>Verified Structured Comparison Cards</h4>
+                <ul class="cov-list">
+                  <li><strong>HDFC Bank</strong> — Regalia Gold Credit Card (Travel &amp; Lifestyle)</li>
+                  <li><strong>State Bank of India</strong> — SimplyCLICK Credit Card (Shopping &amp; Cashback)</li>
+                  <li><strong>ICICI Bank</strong> — Amazon Pay ICICI Credit Card (Cashback)</li>
+                  <li><strong>Axis Bank</strong> — Catalog &amp; Debit Card Fees / Offers Coverage</li>
+                </ul>
+              </div>
+              <div class="cov-group">
+                <h4>All 20 Banks with Credit Card Pages Indexed</h4>
+                <div class="tag-cloud">
+                  <span>State Bank of India</span><span>HDFC Bank</span><span>ICICI Bank</span><span>Axis Bank</span>
+                  <span>Kotak Mahindra Bank</span><span>IDFC FIRST Bank</span><span>IndusInd Bank</span><span>RBL Bank</span>
+                  <span>Bank of Baroda</span><span>Canara Bank</span><span>Union Bank of India</span><span>Indian Bank</span>
+                  <span>Bank of Maharashtra</span><span>Central Bank of India</span><span>Indian Overseas Bank</span><span>UCO Bank</span>
+                  <span>Punjab &amp; Sind Bank</span><span>IDBI Bank</span><span>Karnataka Bank</span><span>City Union Bank</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="coverage-panel" data-cov-panel="loans" hidden>
+            <div class="cov-two-col">
+              <div class="cov-group">
+                <h4>Indexed Loan Categories</h4>
+                <ul class="cov-list">
+                  <li><strong>Home &amp; Housing Loans</strong> — Standard, NRI Home Loans &amp; Green Home Loans (SBI, BoB, Canara, Indian Bank, BoM, Central Bank, P&amp;S, HDFC, ICICI, Karnataka, CUB)</li>
+                  <li><strong>Personal &amp; Pension Loans</strong> — Salaried, pre-qualified &amp; pensioner schemes (SBI, HDFC, ICICI, Kotak, IDFC FIRST, IndusInd, CUB)</li>
+                  <li><strong>Vehicle &amp; Auto Loans</strong> — Car &amp; two-wheeler schemes (Indian Bank, Bank of Maharashtra, IDBI Bank)</li>
+                  <li><strong>Gold, Education &amp; MSME Loans</strong> — Gold loans (Union Bank), Education loans (P&amp;S, IDBI), MSME &amp; Business loans (Union Bank, IndusInd, Bandhan)</li>
+                  <li><strong>Loans Against FD &amp; Securities</strong> — 24x7 OD against FD (Axis Bank) &amp; Loan Against Securities (RBL Bank)</li>
+                </ul>
+              </div>
+              <div class="cov-group">
+                <h4>Supported EMI &amp; Schedule Modes</h4>
+                <div class="tag-cloud">
+                  <span>Standard Fixed EMI</span>
+                  <span>Step-Up Escalating EMI</span>
+                  <span>Balloon Repayment</span>
+                  <span>Monthly Frequency</span>
+                  <span>Bi-Weekly &amp; Accelerated</span>
+                  <span>Weekly Repayment</span>
+                  <span>12-Month Amortization Preview</span>
+                  <span>RBI Floating-Rate Prepayment Rules</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="coverage-panel" data-cov-panel="topics" hidden>
+            <div class="cov-group">
+              <h4>Indexed Banking &amp; Regulatory Topics</h4>
+              <div class="tag-cloud">
+                <span>RBI Credit &amp; Debit Cards Directions (2025)</span>
+                <span>RBI Credit Facilities &amp; Digital Lending Directions</span>
+                <span>Key Fact Statement (KFS) Transparency</span>
+                <span>RBI Responsible Business Conduct &amp; Fair Practices</span>
+                <span>RBI KYC &amp; Video-KYC Directions (2025)</span>
+                <span>Credit Information Reporting Directions</span>
+                <span>Interest Rates on Advances &amp; Deposits</span>
+                <span>Internal Ombudsman &amp; Grievance Redressal</span>
+                <span>Fixed &amp; Recurring Deposit Rates</span>
+                <span>Savings Accounts &amp; Minimum Balance Rules</span>
+                <span>Forex Markup, Card Tokenisation (CoFT) &amp; Exclusions</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.4 FREQUENTLY ASKED QUESTIONS -->
+      <section class="section-block section-tinted" id="faq">
+        <div class="container faq-container">
+          <div class="section-heading">
+            <span class="eyebrow">Frequently Asked Questions</span>
+            <h2>Clear answers before you start</h2>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="true">
+                <span>How accurate is BankIQ's AI, and does it hallucinate numbers?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body">
+                <p>
+                  BankIQ answers strictly from verified banking documents indexed in its database. If the required rule or product term is missing, the assistant declines to guess. Financial calculations such as loan EMIs, APR, and reward point conversions are computed by deterministic math formulas rather than generated by the language model.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Where do BankIQ's sources and citations come from?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  Sources come from official public and private bank pages, Most Important Terms &amp; Conditions (MITC) PDFs, tariff schedules, and Reserve Bank of India (RBI) notifications. Every response attributes claims with source tags so you can inspect the exact origin.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>How does BankIQ protect my account privacy and data?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  BankIQ operates in alignment with India's Digital Personal Data Protection Act, 2023. It uses zero advertising or third-party tracking cookies, isolates user conversations per account, and provides in-app controls to export or permanently delete chats and account data. Never share sensitive credentials like card numbers, CVV, PINs, OTPs, or Aadhaar/PAN details.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>How do credit card comparisons work?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  You can filter cards by category or bank sector and select up to three cards to compare side-by-side across annual fees, spend-based fee waivers, foreign currency markups, domestic and international lounge limits, reward rates, and non-accrual exclusions.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>What can I check with Loan Intelligence and eligibility tools?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  You can test principal amounts, interest rates, and tenures across Standard, Step-Up, and Balloon repayment structures, inspect 12-month amortization schedules, explore indexed bank loan schemes, and review RBI rules on floating-rate prepayment and penal charges.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Can I upload scanned PDFs in the Document Analyzer?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  Yes. Digital text PDFs are parsed directly, and scanned or image-only banking PDFs are automatically processed through an OCR pipeline. Uploads are SHA-256 deduplicated, tagged with bank and effective date metadata, and indexed for hybrid retrieval.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.5 FINAL CTA -->
+      <section class="final-cta-section">
+        <div class="container">
+          <div class="final-cta-card">
+            <span class="eyebrow eyebrow-light">Ready to Explore</span>
+            <h2>Your smarter banking journey starts here.</h2>
+            <p>
+              Compare verified Indian banking products, run accurate EMI projections, and verify RBI rules with confidence.
+            </p>
+            <div class="final-cta-actions">
+              <button type="button" class="btn btn-white btn-lg" data-modal="get-started">
+                Get Started
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" class="btn btn-glass btn-lg" data-modal="login">Log in</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a href="#top" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="9" fill="#0f172a" />
+                <path d="M7.5 13L16 8L24.5 13H7.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M10.5 13V21M14.2 13V21M17.8 13V21M21.5 13V21" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M7 22.5H25" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="brand-text">Bank<span>IQ</span></span>
+          </a>
+          <p>
+            Indian Banking Intelligence Platform. Informational research tool only — not a bank, NBFC, or licensed financial adviser. Always verify final terms with your issuing bank's MITC.
+          </p>
+        </div>
+
+        <div class="footer-links-grid">
+          <div>
+            <h5>Platform</h5>
+            <ul>
+              <li><button type="button" data-modal="get-started">Get Started</button></li>
+              <li><button type="button" data-modal="login">Login</button></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#coverage">Banking Coverage</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Company &amp; Legal</h5>
+            <ul>
+              <li><button type="button" data-modal="about">About</button></li>
+              <li><button type="button" data-modal="contact">Contact</button></li>
+              <li><button type="button" data-modal="privacy">Privacy Policy</button></li>
+              <li><button type="button" data-modal="terms">Terms</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>&copy; 2026 BankIQ. Standalone Landing Page Preview.</span>
+        <span>Built for Indian Banking Clarity</span>
+      </div>
+    </footer>
+
+    <!-- Lightweight Standalone Info Modal -->
+    <div class="modal-backdrop" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalTitle">BankIQ</h3>
+          <button type="button" class="circle-nav-btn" id="closeModalBtn" aria-label="Close modal">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
