@@ -74,4 +74,6 @@ database/backups/
 *.log
 .DS_Store
 Thumbs.db
-n# Local agent runtime staten.gravitas/
+
+# Local agent runtime state
+.gravitas/
