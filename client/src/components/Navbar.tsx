@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="BankIQ home"
           className="flex items-center space-x-3 text-left cursor-pointer rounded-xl p-1 -ml-1"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <div className="w-10 h-10 rounded-xl bg-black border border-neutral-800 flex items-center justify-center shadow-lg shadow-black/20">
             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <div>

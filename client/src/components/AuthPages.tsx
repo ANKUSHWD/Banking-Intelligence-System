@@ -266,7 +266,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
       <div className="w-full max-w-md bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6 sm:p-8">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-black border border-neutral-800 flex items-center justify-center shadow-lg shadow-black/25 mb-3">
             <Landmark className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
