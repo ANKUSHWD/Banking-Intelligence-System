@@ -1190,7 +1190,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
       {sidebarOpen && (
         <aside
           aria-label="Chat History"
-          className="fixed top-[7.5rem] bottom-0 left-0 z-40 w-72 md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-[#0b0f17] border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-visible"
+          className="fixed top-[7.5rem] bottom-0 left-0 z-40 w-72 md:static md:w-64 flex-shrink-0 bg-white dark:bg-slate-950 md:bg-slate-50/90 md:dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 flex flex-col overflow-visible"
         >
           {/* Sidebar Header */}
           <div className="px-3 pt-3 pb-2 flex items-center justify-between">
@@ -1229,7 +1229,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search chats..."
                 aria-label="Search chat history"
-                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:border-sky-500"
               />
               {searchQuery && (
                 <button
@@ -1264,7 +1264,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
 
                 return (
                   <div key={groupLabel} className="space-y-0.5">
-                    <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">
                       {groupLabel}
                     </p>
                     {groupItems.map((session) => {
@@ -1285,7 +1285,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
                           className={`group flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                             isSelected
                               ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 font-medium'
-                              : 'hover:bg-slate-200/60 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+                              : 'hover:bg-slate-200/60 dark:hover:bg-slate-800/70 text-slate-700 dark:text-white'
                           }`}
                         >
                           <div className="min-w-0 flex-1 flex items-center space-x-2">
@@ -1350,7 +1350,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({
 
           {/* User Account Footer (shown only when signed in) */}
           {user && (
-            <div className="p-2 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/50 space-y-1.5">
+            <div className="p-2 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-950 space-y-1.5">
               {!settings.save_chat_history && (
                 <p className="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[10px] font-medium text-amber-700 dark:text-amber-300">
                   Chat history saving paused in Settings
