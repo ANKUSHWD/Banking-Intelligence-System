@@ -571,7 +571,7 @@ export const SettingsSection: React.FC = () => {
                     aria-label="Custom accent hex code"
                     value={hexDraft}
                     onChange={(e) => handleHexInputChange(e.target.value)}
-                    placeholder="#0284c7"
+                    placeholder="#e11d48"
                     maxLength={7}
                     className="w-24 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-800 dark:text-slate-100 focus:border-sky-500"
                   />

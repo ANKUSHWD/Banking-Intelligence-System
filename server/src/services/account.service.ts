@@ -8,6 +8,7 @@ export type ColorModePreference = 'system' | 'light' | 'dark';
 export type HighContrastPreference = 'system' | 'on' | 'off';
 export type AccentPreset =
   | 'default'
+  | 'sky'
   | 'indigo'
   | 'emerald'
   | 'violet'
@@ -26,6 +27,7 @@ export const VALID_COLOR_MODES = new Set<ColorModePreference>(['system', 'light'
 export const VALID_HIGH_CONTRAST_MODES = new Set<HighContrastPreference>(['system', 'on', 'off']);
 export const VALID_ACCENT_PRESETS = new Set<AccentPreset>([
   'default',
+  'sky',
   'indigo',
   'emerald',
   'violet',
@@ -233,7 +235,7 @@ export class AccountService {
       color_mode: 'dark',
       high_contrast_mode: 'off',
       accent_preset: 'default',
-      custom_accent_hex: '#0284c7',
+      custom_accent_hex: '#e11d48',
       created_at: now,
       updated_at: now,
     };
@@ -253,7 +255,7 @@ export class AccountService {
           color_mode: 'dark',
           high_contrast_mode: 'off',
           accent_preset: 'default',
-          custom_accent_hex: '#0284c7',
+          custom_accent_hex: '#e11d48',
           created_at: now,
           updated_at: now,
         },
@@ -477,7 +479,7 @@ export class AccountService {
     const customAccentHex =
       body.custom_accent_hex !== undefined
         ? normalizeHexColor(body.custom_accent_hex)
-        : current.custom_accent_hex || '#0284c7';
+        : current.custom_accent_hex || '#e11d48';
     if (!customAccentHex) {
       throw new AccountError('Field `custom_accent_hex` must be a valid 3- or 6-digit hex color.');
     }

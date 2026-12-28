@@ -91,7 +91,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   color_mode: 'dark',
   high_contrast_mode: 'off',
   accent_preset: 'default',
-  custom_accent_hex: '#0284c7',
+  custom_accent_hex: '#e11d48',
 };
 
 const AccountContext = createContext<AccountContextValue | null>(null);

@@ -4,18 +4,18 @@
 
 :root {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --accent-50: 240 249 255;
-  --accent-100: 224 242 254;
-  --accent-200: 186 230 253;
-  --accent-300: 125 211 252;
-  --accent-400: 56 189 248;
-  --accent-500: 14 165 233;
-  --accent-600: 2 132 199;
-  --accent-700: 3 105 161;
-  --accent-800: 7 89 133;
-  --accent-900: 12 74 110;
-  --accent-950: 8 47 73;
-  --accent-hex: #0284c7;
+  --accent-50: 255 241 242;
+  --accent-100: 255 228 230;
+  --accent-200: 254 205 211;
+  --accent-300: 253 164 175;
+  --accent-400: 251 113 133;
+  --accent-500: 244 63 94;
+  --accent-600: 225 29 72;
+  --accent-700: 190 18 60;
+  --accent-800: 159 18 57;
+  --accent-900: 136 19 55;
+  --accent-950: 76 5 25;
+  --accent-hex: #e11d48;
   --slate-50: 248 250 252;
   --slate-100: 241 245 249;
   --slate-200: 226 232 240;

@@ -114,7 +114,7 @@ async function runTests() {
     assert.strictEqual(acctJson.settings.color_mode, 'dark');
     assert.strictEqual(acctJson.settings.high_contrast_mode, 'off');
     assert.strictEqual(acctJson.settings.accent_preset, 'default');
-    assert.strictEqual(acctJson.settings.custom_accent_hex, '#0284c7');
+    assert.strictEqual(acctJson.settings.custom_accent_hex, '#e11d48');
     assert.strictEqual(acctJson.authMeta.email, emailA);
     assert.strictEqual(acctJson.authMeta.emailVerified, true);
     assert.strictEqual(acctJson.authMeta.hasPasswordIdentity, true);

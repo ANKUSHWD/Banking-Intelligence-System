@@ -298,8 +298,8 @@ CREATE TABLE IF NOT EXISTS user_settings (
     high_contrast_mode TEXT NOT NULL DEFAULT 'off'
         CHECK (high_contrast_mode IN ('system', 'on', 'off')),
     accent_preset TEXT NOT NULL DEFAULT 'default'
-        CHECK (accent_preset IN ('default', 'indigo', 'emerald', 'violet', 'rose', 'amber', 'teal', 'custom')),
-    custom_accent_hex TEXT NOT NULL DEFAULT '#0284c7'
+        CHECK (accent_preset IN ('default', 'sky', 'indigo', 'emerald', 'violet', 'rose', 'amber', 'teal', 'custom')),
+    custom_accent_hex TEXT NOT NULL DEFAULT '#e11d48'
         CHECK (custom_accent_hex ~ '^#[0-9a-f]{6}$'),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

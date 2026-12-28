@@ -2,6 +2,7 @@ export type ColorModePreference = 'system' | 'light' | 'dark';
 export type HighContrastPreference = 'system' | 'on' | 'off';
 export type AccentPreset =
   | 'default'
+  | 'sky'
   | 'indigo'
   | 'emerald'
   | 'violet'
@@ -28,21 +29,35 @@ export const HIGH_CONTRAST_STORAGE_KEY = 'bankiq-high-contrast';
 export const ACCENT_STORAGE_KEY = 'bankiq-accent';
 export const ACCENT_VARS_STORAGE_KEY = 'bankiq-accent-vars';
 
-export const DEFAULT_ACCENT_HEX = '#0284c7';
+export const DEFAULT_ACCENT_HEX = '#e11d48';
 
 export const ACCENT_OPTIONS: AccentOption[] = [
-  { value: 'default', label: 'Default (Sky)', hex: '#0284c7' },
+  { value: 'default', label: 'Default (Rose)', hex: '#e11d48' },
+  { value: 'sky', label: 'Sky', hex: '#0284c7' },
   { value: 'indigo', label: 'Indigo', hex: '#4f46e5' },
   { value: 'emerald', label: 'Emerald', hex: '#059669' },
   { value: 'violet', label: 'Violet', hex: '#7c3aed' },
-  { value: 'rose', label: 'Rose', hex: '#e11d48' },
   { value: 'amber', label: 'Amber', hex: '#d97706' },
   { value: 'teal', label: 'Teal', hex: '#0d9488' },
-  { value: 'custom', label: 'Custom', hex: '#0284c7' },
+  { value: 'custom', label: 'Custom', hex: '#e11d48' },
 ];
 
-// Exact Tailwind `sky` RGB triplets so `default` stays pixel-identical to BankIQ's baseline palette.
-const DEFAULT_SKY_SCALE: Record<string, string> = {
+// Exact Tailwind `rose` RGB triplets so `default` renders crisp Rose across all shades.
+const DEFAULT_ROSE_SCALE: Record<string, string> = {
+  '50': '255 241 242',
+  '100': '255 228 230',
+  '200': '254 205 211',
+  '300': '253 164 175',
+  '400': '251 113 133',
+  '500': '244 63 94',
+  '600': '225 29 72',
+  '700': '190 18 60',
+  '800': '159 18 57',
+  '900': '136 19 55',
+  '950': '76 5 25',
+};
+
+const SKY_PRESET_SCALE: Record<string, string> = {
   '50': '240 249 255',
   '100': '224 242 254',
   '200': '186 230 253',
@@ -93,7 +108,10 @@ function mixRgb(
 export function buildAccentScale(hex: string): Record<string, string> {
   const normalized = normalizeHexColor(hex) || DEFAULT_ACCENT_HEX;
   if (normalized === DEFAULT_ACCENT_HEX) {
-    return { ...DEFAULT_SKY_SCALE };
+    return { ...DEFAULT_ROSE_SCALE };
+  }
+  if (normalized === '#0284c7') {
+    return { ...SKY_PRESET_SCALE };
   }
   const base = hexToRgb(normalized);
   const white: [number, number, number] = [255, 255, 255];
@@ -128,6 +146,9 @@ export function buildAccentScale(hex: string): Record<string, string> {
 export function getActiveAccentHex(preset: AccentPreset, customHex: string): string {
   if (preset === 'custom') {
     return normalizeHexColor(customHex) || DEFAULT_ACCENT_HEX;
+  }
+  if (preset === 'rose') {
+    return DEFAULT_ACCENT_HEX;
   }
   const match = ACCENT_OPTIONS.find((opt) => opt.value === preset);
   return match?.hex || DEFAULT_ACCENT_HEX;
