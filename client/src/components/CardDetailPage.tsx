@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
 import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
+import { useTranslation } from '../lib/i18n.js';
 
 export interface PageContextInfo {
   view: 'chat' | 'cards' | 'card_detail' | 'loans' | 'documents';
@@ -207,6 +208,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
   onContextUpdate,
 }) => {
   const { getAccessToken } = useAuth();
+  const { t, lang } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [card, setCard] = useState<CardRecord | null>(null);
@@ -314,7 +316,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
   }, [cardId]);
 
   const handleViewConditions = async (benefitTitle: string) => {
-    const cacheKey = `${cardId}|${benefitTitle}`;
+    const cacheKey = `${cardId}|${benefitTitle}|${lang}`;
     const cached = conditionCacheRef.current.get(cacheKey);
     if (cached) {
       setConditionModal({ open: true, loading: false, benefitTitle, data: cached });
@@ -334,7 +336,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
       const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/benefit-conditions`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ benefitTitle }),
+        body: JSON.stringify({ benefitTitle, lang }),
       });
       const json = await safeReadJson(res);
       if (!res.ok) {
@@ -508,7 +510,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white mb-4 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Card Explorer
+          {t.cardDetail.backToExplorer}
         </button>
         <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-2xl p-6 text-red-800 dark:text-red-300">
           <p className="font-semibold mb-1">Could not open Card Detail Page</p>
@@ -531,19 +533,19 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer self-start"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Card Explorer
+            {t.cardDetail.backToExplorer}
           </button>
 
           <div className="flex items-center gap-1.5 overflow-x-auto max-w-full whitespace-nowrap pb-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">
             {[
-              ['sec-benefits', 'Benefits'],
-              ['sec-variants', 'Variants'],
-              ['sec-fees', 'Fees A-Z'],
-              ['sec-mitc', 'Terms & MITC'],
-              ['sec-eligibility', 'Eligibility'],
-              ['sec-gallery', 'Gallery'],
-              ['sec-calculator', 'Calculator'],
-              ['sec-library', 'Sources'],
+              ['sec-benefits', t.cardDetail.tabs.benefits],
+              ['sec-variants', t.cardDetail.tabs.variants],
+              ['sec-fees', t.cardDetail.tabs.fees],
+              ['sec-mitc', t.cardDetail.tabs.mitc],
+              ['sec-eligibility', t.cardDetail.tabs.eligibility],
+              ['sec-gallery', t.cardDetail.tabs.gallery],
+              ['sec-calculator', t.cardDetail.tabs.calculator],
+              ['sec-library', t.cardDetail.tabs.sources],
             ].map(([id, label]) => (
               <button
                 key={id}
@@ -590,27 +592,27 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
               {/* Key numbers grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Joining Fee</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.cardDetail.joiningFee}</div>
                   <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 leading-snug break-words" title={profile.hero.joiningFee}>
                     {profile.hero.joiningFee}
                   </div>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Annual Fee</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.cardDetail.annualFee}</div>
                   <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 leading-snug break-words" title={profile.hero.annualFee}>
                     {profile.hero.annualFee}
                   </div>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Reward Rate</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.cardDetail.rewardRate}</div>
                   <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
                     {card.reward_rate_percentage !== null && card.reward_rate_percentage !== undefined
                       ? `${card.reward_rate_percentage}%`
-                      : 'Check conditions'}
+                      : t.cardDetail.checkConditions}
                   </div>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Forex Markup</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.cardDetail.forexMarkup}</div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                     {card.forex_markup_percent !== null && card.forex_markup_percent !== undefined
                       ? `${card.forex_markup_percent}%`
@@ -627,25 +629,29 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold shadow-sm transition-colors"
                   >
-                    Official Apply Now
+                    {t.cardDetail.applyNow}
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-medium">
-                    Official bank URL not stored for this product
+                    {t.common.notSpecified}
                   </span>
                 )}
 
                 <button
                   onClick={() =>
                     onAskCardAi(
-                      `Summarize the key fees, reward conditions, exclusions, and eligibility for ${card.bank_name} ${card.product_name}.`
+                      lang === 'Hindi'
+                        ? `${card.bank_name} ${card.product_name} के मुख्य शुल्क, रिवॉर्ड शर्तें, अपवाद और पात्रता संक्षेप में बताएं।`
+                        : lang === 'Hinglish'
+                        ? `${card.bank_name} ${card.product_name} ke key fees, reward conditions, exclusions aur eligibility summarize karein.`
+                        : `Summarize the key fees, reward conditions, exclusions, and eligibility for ${card.bank_name} ${card.product_name}.`
                     )
                   }
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Ask BankIQ AI
+                  {t.cardDetail.askAiBtn}
                 </button>
               </div>
             </div>
@@ -711,9 +717,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         <section id="sec-benefits" className="space-y-4 scroll-mt-16">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">All Benefits &amp; Rewards</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.benefitsTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Each benefit card reflects verified database &amp; RAG records. Click &ldquo;View Conditions&rdquo; for exact rules.
+                {t.cardDetail.benefitsSub}
               </p>
             </div>
           </div>
@@ -739,7 +745,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      {b.hasKnowledge ? 'Ingested' : 'No Data'}
+                      {b.hasKnowledge ? t.cardDetail.ingested : t.cardDetail.noData}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">{b.summary}</p>
@@ -753,7 +759,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                     onClick={() => handleViewConditions(b.title)}
                     className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-sky-500/15 hover:bg-blue-100 dark:hover:bg-sky-500/25 text-blue-700 dark:text-sky-300 transition-colors cursor-pointer"
                   >
-                    View Conditions
+                    {t.cardDetail.viewConditions}
                   </button>
                 </div>
               </div>
@@ -766,9 +772,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-blue-600 dark:text-sky-400" />
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Card Variants &amp; Product Family</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.variantsTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Each variant is stored as an independent product record in Layer 1 (`banking_products`). Switch tabs to inspect separate fees, rewards, conditions &amp; eligibility.
+                {t.cardDetail.variantsSub}
               </p>
             </div>
           </div>
@@ -788,10 +794,10 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                 >
                   <div className="text-xs font-bold">{v.product_name}</div>
                   <div className={`text-[11px] mt-0.5 ${active ? 'text-slate-300 dark:text-sky-100' : 'text-slate-500 dark:text-slate-400'}`}>
-                    Annual Fee: {formatINR(v.annual_fee)} · Reward:{' '}
+                    {t.cardDetail.annualFee}: {formatINR(v.annual_fee)} · {t.cardDetail.rewardRate}:{' '}
                     {v.reward_rate_percentage !== null && v.reward_rate_percentage !== undefined
                       ? `${v.reward_rate_percentage}%`
-                      : 'Varies'}
+                      : '—'}
                   </div>
                 </button>
               );
@@ -802,9 +808,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         {/* SECTION 4: Fees & Charges (A-to-Z) */}
         <section id="sec-fees" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 scroll-mt-16">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Fees &amp; Charges (A-to-Z Schedule)</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.feesTitle}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Complete fee breakdown extracted strictly from Layer 1 &amp; ingested Fee Schedule / MITC documents.
+              {t.cardDetail.feesSub}
             </p>
           </div>
 
@@ -812,8 +818,8 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <th className="py-3 px-4 w-56">Charge Type</th>
-                  <th className="py-3 px-4">Fee / Condition Details</th>
+                  <th className="py-3 px-4 w-56">{t.cardDetail.chargeType}</th>
+                  <th className="py-3 px-4">{t.cardDetail.feeDetails}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm">
@@ -836,9 +842,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
         <section id="sec-mitc" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 scroll-mt-16">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Terms &amp; Conditions / MITC Clauses</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.mitcTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Readable plain-English explanations paired with original bank wording, page citations, and optional Hinglish summary.
+                {t.cardDetail.mitcSub}
               </p>
             </div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25">
@@ -850,7 +856,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           <div className="space-y-3">
             {profile.mitcClauses.map((clause, idx) => {
               const showOriginal = Boolean(expandedOriginals[idx]);
-              const showHinglish = Boolean(expandedHinglish[idx]);
+              const showHinglish = lang === 'Hinglish' || Boolean(expandedHinglish[idx]);
               return (
                 <div
                   key={idx}
@@ -875,10 +881,10 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Primary Simple English Explanation */}
+                  {/* Primary Simple Explanation */}
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400 mb-1">
-                      Simple English Explanation
+                      {t.cardDetail.simpleEnglishLabel}
                     </div>
                     <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                       {clause.simpleEnglishExplanation}
@@ -893,7 +899,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                       className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                     >
                       {showOriginal ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                      Original Clause
+                      {t.cardDetail.originalClause}
                     </button>
                     <button
                       onClick={() =>
@@ -902,20 +908,20 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                       className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                     >
                       {showHinglish ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                      Hinglish Explanation
+                      {t.cardDetail.hinglishExplanation}
                     </button>
                   </div>
 
                   {showOriginal && (
                     <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
-                      <span className="font-semibold block mb-1 text-slate-900 dark:text-white">Original Clause Text:</span>
+                      <span className="font-semibold block mb-1 text-slate-900 dark:text-white">{t.cardDetail.originalClause}:</span>
                       {clause.originalClause}
                     </div>
                   )}
 
                   {showHinglish && (
                     <div className="bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/25 rounded-xl p-3 text-xs text-indigo-950 dark:text-indigo-200">
-                      <span className="font-semibold block mb-1">Hinglish Explanation:</span>
+                      <span className="font-semibold block mb-1">{t.cardDetail.hinglishExplanation}:</span>
                       {clause.hinglishExplanation}
                     </div>
                   )}
@@ -930,9 +936,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           <div className="flex items-center gap-2">
             <UserCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Eligibility &amp; Application Process</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.eligibilityTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Only officially disclosed eligibility criteria are shown; unpublished income or credit-score cutoffs are never fabricated.
+                {t.cardDetail.eligibilitySub}
               </p>
             </div>
           </div>
@@ -961,9 +967,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           <div className="flex items-center gap-2">
             <ImageIcon className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Card Images &amp; Media Provenance</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.galleryTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Authorized bank product assets only, with source URL &amp; usage rights recorded.
+                {t.cardDetail.gallerySub}
               </p>
             </div>
           </div>
@@ -1020,15 +1026,15 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
               <Calculator className="w-5 h-5 text-blue-600 dark:text-sky-400" />
               <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Estimated Card Reward Calculator
+                  {t.cardDetail.calcTitle}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Calibrated to {card.product_name}&apos;s earning rate, fee waiver threshold, exclusions, and rounding rules.
+                  {card.product_name}
                 </p>
               </div>
             </div>
             <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25">
-              Estimated rewards only — not a bank guarantee
+              {t.cardDetail.calcBadge}
             </span>
           </div>
 
@@ -1148,9 +1154,9 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-blue-600 dark:text-sky-400" />
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Official Documents &amp; Source Library</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.cardDetail.sourcesTitle}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Verify every figure directly against ingested source documents or official bank portals.
+                {t.cardDetail.sourcesSub}
               </p>
             </div>
           </div>
@@ -1159,11 +1165,11 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <th className="py-3 px-4">Document Type</th>
-                  <th className="py-3 px-4">Title</th>
-                  <th className="py-3 px-4">Effective Date</th>
-                  <th className="py-3 px-4">Last Verified</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                  <th className="py-3 px-4">{t.cardDetail.docTypeCol}</th>
+                  <th className="py-3 px-4">{t.cardDetail.docTitleCol}</th>
+                  <th className="py-3 px-4">{t.cardDetail.effectiveCol}</th>
+                  <th className="py-3 px-4">{t.cardDetail.verifiedCol}</th>
+                  <th className="py-3 px-4 text-right">{t.cardDetail.actionCol}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm">
@@ -1176,8 +1182,8 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                         <span className="ml-2 text-[11px] text-slate-400 dark:text-slate-500">({doc.totalPages} pages)</span>
                       ) : null}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{doc.effectiveDate || 'Not specified'}</td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{doc.lastVerifiedDate || 'Recently verified'}</td>
+                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{doc.effectiveDate || t.common.notSpecified}</td>
+                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{doc.lastVerifiedDate || '—'}</td>
                     <td className="py-3 px-4 text-right">
                       {doc.actionType === 'view_pdf' && doc.documentId ? (
                         <button
@@ -1185,7 +1191,7 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-sky-500/15 hover:bg-blue-100 dark:hover:bg-sky-500/25 text-blue-700 dark:text-sky-300 text-xs font-semibold cursor-pointer"
                         >
                           <FileText className="w-3.5 h-3.5" />
-                          View PDF
+                          {t.cardDetail.viewPdf}
                         </button>
                       ) : safeHttpUrl(doc.url) ? (
                         <a
@@ -1194,11 +1200,11 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold"
                         >
-                          Open official website
+                          {t.cardDetail.openWebsite}
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       ) : (
-                        <span className="text-xs text-slate-400 dark:text-slate-500">Unavailable</span>
+                        <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
                       )}
                     </td>
                   </tr>

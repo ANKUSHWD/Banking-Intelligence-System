@@ -2,6 +2,7 @@ import React from 'react';
 import { MessageSquare, CreditCard, Calculator, FileText, Landmark } from 'lucide-react';
 import { ProfileDropdown } from './ProfileDropdown.js';
 import type { AccountSection } from '../contexts/AccountContext.js';
+import { useTranslation } from '../lib/i18n.js';
 
 export type ActiveTab = 'chat' | 'cards' | 'loans' | 'documents';
 
@@ -16,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectTab,
   onOpenAccount,
 }) => {
+  const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md transition-colors duration-150">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -34,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">Bank<span className="text-sky-500 dark:text-sky-400">IQ</span></span>
             </div>
             <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium truncate max-w-[148px] min-[375px]:max-w-[195px] sm:max-w-none leading-tight">
-              Indian Banking Intelligence Platform
+              {t.navbar.subtitle}
             </p>
           </div>
         </button>
@@ -51,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
             }`}
           >
-            <span>Banking Assistant</span>
+            <span>{t.navbar.assistant}</span>
           </button>
 
           <button
@@ -65,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <CreditCard className="w-4 h-4" aria-hidden="true" />
-            <span>Card Explorer</span>
+            <span>{t.navbar.cards}</span>
           </button>
 
           <button
@@ -79,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Calculator className="w-4 h-4" aria-hidden="true" />
-            <span>Loan Intelligence</span>
+            <span>{t.navbar.loans}</span>
           </button>
 
           <button
@@ -93,7 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
-            <span>Document Analyzer</span>
+            <span>{t.navbar.docs}</span>
           </button>
         </nav>
 
@@ -116,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           <MessageSquare className="w-4 h-4 mb-0.5" aria-hidden="true" />
-          <span>Assistant</span>
+          <span>{t.navbar.mobileAssistant}</span>
         </button>
 
         <button
@@ -128,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           <CreditCard className="w-4 h-4 mb-0.5" aria-hidden="true" />
-          <span>Cards</span>
+          <span>{t.navbar.mobileCards}</span>
         </button>
 
         <button
@@ -140,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           <Calculator className="w-4 h-4 mb-0.5" aria-hidden="true" />
-          <span>Loans</span>
+          <span>{t.navbar.mobileLoans}</span>
         </button>
 
         <button
@@ -152,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           <FileText className="w-4 h-4 mb-0.5" aria-hidden="true" />
-          <span>Docs</span>
+          <span>{t.navbar.mobileDocs}</span>
         </button>
       </nav>
     </header>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, Database, RefreshCw, Layers, Eye, Trash2, Search, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
 import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
+import { useTranslation } from '../lib/i18n.js';
 
 interface IndexedDoc {
   id: string;
@@ -17,6 +18,7 @@ interface IndexedDoc {
 
 export const DocumentAnalyzer: React.FC = () => {
   const { getAccessToken } = useAuth();
+  const { t } = useTranslation();
   const [file, setFile] = useState<File | null>(null);
   const [bankName, setBankName] = useState('HDFC Bank');
   const [productName, setProductName] = useState('Regalia Gold Credit Card');
@@ -237,10 +239,10 @@ export const DocumentAnalyzer: React.FC = () => {
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
           <Database className="w-6 h-6 text-sky-500 dark:text-sky-400" />
-          <span>Banking Document Intelligence & Ingestion Portal</span>
+          <span>{t.docs.title}</span>
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Upload official banking PDFs (MITC, fee schedules, policy circulars) for automated recursive text chunking, Gemini 768d vector embeddings, and pgvector storage.
+          {t.docs.subtitle}
         </p>
       </div>
 
@@ -249,7 +251,7 @@ export const DocumentAnalyzer: React.FC = () => {
         <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2">
             <UploadCloud className="w-5 h-5 text-sky-500 dark:text-sky-400" />
-            <span>Ingest Official Banking Document</span>
+            <span>{t.docs.uploadHeading}</span>
           </h2>
 
           <form onSubmit={handleUpload} className="space-y-4 text-xs">

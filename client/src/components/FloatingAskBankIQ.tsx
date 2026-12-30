@@ -12,6 +12,7 @@ import { PageContextInfo } from './CardDetailPage';
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
 import { formatApiError, isNetworkError, safeReadJson } from '../lib/http.js';
+import { useTranslation } from '../lib/i18n.js';
 
 interface PopupCitation {
   bankName: string;
@@ -37,6 +38,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
   openSignal,
 }) => {
   const { getAccessToken } = useAuth();
+  const { t, lang, preference } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -127,6 +129,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
       history,
       pageContext,
       persist: false,
+      preferredLanguage: preference,
     };
 
     const token = await getAccessToken();
@@ -263,17 +266,17 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-sm font-bold">
                 <Sparkles className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>Ask BankIQ</span>
+                <span>{t.popup.askBankIQ}</span>
               </div>
               <p className="text-[11px] text-slate-300 truncate mt-0.5" title={contextLabel}>
-                Scanned: {contextLabel}
+                {t.popup.scanned} {contextLabel}
               </p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {messages.length > 0 && (
                 <button
                   onClick={() => setMessages([])}
-                  title="Reset popup conversation"
+                  title={t.common.cancel}
                   className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -281,7 +284,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                title="Minimize"
+                title={t.common.close}
                 className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
               >
                 <Minimize2 className="w-4 h-4" />
@@ -294,31 +297,38 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
             {messages.length === 0 ? (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                  Context-Aware Banking Assistant
+                  {t.popup.introTitle}
                 </div>
                 <p className="leading-relaxed">
-                  I&apos;ve scanned your active screen (<strong>{contextLabel}</strong>). Ask anything — I&apos;ll answer from verified bank documents and clearly distinguish bank terms from general RBI rules.
+                  {lang === 'Hindi' ? (
+                    <>आपकी सक्रिय स्क्रीन (<strong>{contextLabel}</strong>) स्कैन कर ली गई है। कोई भी प्रश्न पूछें — मैं सत्यापित बैंक दस्तावेज़ों और आरबीआई नियमों के अनुसार उत्तर दूंगा।</>
+                  ) : lang === 'Hinglish' ? (
+                    <>Maine aapki active screen (<strong>{contextLabel}</strong>) scan kar li hai. Kuch bhi poochhein — main verified bank docs aur RBI rules ke hisaab se jawab doonga.</>
+                  ) : (
+                    <>I&apos;ve scanned your active screen (<strong>{contextLabel}</strong>). Ask anything — I&apos;ll answer from verified bank documents and clearly distinguish bank terms from general RBI rules.</>
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {(pageContext.productName
-                    ? [
-                        `Explain ${pageContext.productName} key fees & exclusions`,
-                        `Check RBI liability rules vs bank terms`,
-                        `Who is eligible for this card?`,
-                      ]
-                    : pageContext.view === 'loans'
-                    ? [
-                        `Explain what's on this screen`,
-                        `Explain RBI floating rate foreclosure fee ban`,
-                      ]
-                    : pageContext.view === 'documents'
-                    ? [
-                        `How does BankIQ RAG index uploaded PDFs?`,
-                        `What document types give best card accuracy?`,
-                      ]
+                    ? lang === 'Hindi'
+                      ? [
+                          `${pageContext.productName} के मुख्य शुल्क और अपवाद समझाएं`,
+                          `बैंक की शर्तों बनाम आरबीआई नियमों की जांच करें`,
+                          `इस कार्ड के लिए कौन पात्र है?`,
+                        ]
+                      : lang === 'Hinglish'
+                      ? [
+                          `${pageContext.productName} ke key fees aur exclusions batayein`,
+                          `RBI liability rules vs bank terms check karein`,
+                          `Is card ke liye eligibility kya hai?`,
+                        ]
+                      : [
+                          `Explain ${pageContext.productName} key fees & exclusions`,
+                          `Check RBI liability rules vs bank terms`,
+                          `Who is eligible for this card?`,
+                        ]
                     : [
-                        `Explain what's on this screen`,
-                        `Compare RBI card closure & billing rules`,
+                        lang === 'Hindi' ? 'इस स्क्रीन की मुख्य जानकारी समझाएं' : lang === 'Hinglish' ? 'Is screen ki jankari explain karein' : `Explain what's on this screen`,
                       ]
                   ).map((q) => (
                     <button
@@ -371,7 +381,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                     ) : (
                       <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                        Checking official docs &amp; RBI rules...
+                        {t.popup.checkingDocs}
                       </span>
                     )}
 
@@ -428,21 +438,21 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
                 maxLength={4000}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                aria-label="Ask a follow-up question about this page"
-                placeholder="Ask a follow-up about this page..."
+                aria-label={t.popup.placeholder}
+                placeholder={t.popup.placeholder}
                 className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 className="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white transition-colors"
-                aria-label="Send popup question"
+                aria-label={t.popup.askBankIQ}
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>
             </form>
             <p className="text-[10px] text-slate-600 dark:text-slate-400 text-center leading-tight">
-              AI can make mistakes. Verify important banking terms against official MITC documents.
+              {t.popup.footerDisclaimer}
             </p>
           </div>
         </div>
@@ -452,7 +462,7 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close Ask BankIQ assistant' : 'Open Ask BankIQ assistant'}
+        aria-label={isOpen ? t.popup.closeBankIQ : t.popup.askBankIQ}
         onClick={() => {
           setIsOpen((prev) => !prev);
           if (!isOpen) requestAnimationFrame(() => inputRef.current?.focus());
@@ -462,12 +472,12 @@ export const FloatingAskBankIQ: React.FC<FloatingAskBankIQProps> = ({
         {isOpen ? (
           <>
             <X className="w-4 h-4 text-slate-300" />
-            <span>Close BankIQ</span>
+            <span>{t.popup.closeBankIQ}</span>
           </>
         ) : (
           <>
             <Sparkles className="w-4 h-4 text-blue-400" />
-            <span>Ask BankIQ</span>
+            <span>{t.popup.askBankIQ}</span>
           </>
         )}
       </button>

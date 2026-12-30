@@ -3,6 +3,7 @@ import { ChevronDown, Database, LogOut, Settings, Shield, User } from 'lucide-re
 import { useAuth } from '../contexts/AuthContext.js';
 import { AccountSection, useAccount } from '../contexts/AccountContext.js';
 import { safeHttpUrl } from '../lib/url.js';
+import { useTranslation } from '../lib/i18n.js';
 
 export const UserAvatar: React.FC<{
   avatarUrl?: string | null;
@@ -56,6 +57,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
 }) => {
   const { user, signOut } = useAuth();
   const { profile, authMeta } = useAccount();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -189,7 +191,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
             >
               <User className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              <span>My Profile</span>
+              <span>{t.profileMenu.myProfile}</span>
             </button>
 
             <button
@@ -199,7 +201,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
             >
               <Settings className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              <span>Settings</span>
+              <span>{t.profileMenu.settings}</span>
             </button>
 
             <button
@@ -209,7 +211,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
             >
               <Shield className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              <span>Security</span>
+              <span>{t.profileMenu.security}</span>
             </button>
 
             <button
@@ -219,7 +221,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
             >
               <Database className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              <span>Data &amp; Privacy</span>
+              <span>{t.profileMenu.dataPrivacy}</span>
             </button>
           </div>
 
@@ -233,7 +235,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer text-left"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
-              <span>Logout</span>
+              <span>{t.profileMenu.logout}</span>
             </button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { MyProfileSection } from './account/MyProfileSection.js';
 import { SettingsSection } from './account/SettingsSection.js';
 import { SecuritySection } from './account/SecuritySection.js';
 import { DataPrivacySection } from './account/DataPrivacySection.js';
+import { useTranslation } from '../lib/i18n.js';
 
 interface AccountPagesProps {
   section: AccountSection;
@@ -12,25 +13,26 @@ interface AccountPagesProps {
   onBack: () => void;
 }
 
-const SECTION_META: Array<{
-  id: AccountSection;
-  label: string;
-  title: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'profile', label: 'My Profile', title: 'My Profile', icon: User },
-  { id: 'settings', label: 'Settings', title: 'Account Settings', icon: Settings },
-  { id: 'security', label: 'Security', title: 'Security & Sessions', icon: Shield },
-  { id: 'privacy', label: 'Data & Privacy', title: 'Data & Privacy', icon: Database },
-];
-
 export const AccountPages: React.FC<AccountPagesProps> = ({
   section,
   onSelectSection,
   onBack,
 }) => {
   const { loadingAccount, accountError } = useAccount();
-  const activeMeta = SECTION_META.find((s) => s.id === section) || SECTION_META[0];
+  const { t } = useTranslation();
+
+  const sectionMeta: Array<{
+    id: AccountSection;
+    label: string;
+    title: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'profile', label: t.account.nav.profile, title: t.account.titles.profile, icon: User },
+    { id: 'settings', label: t.account.nav.settings, title: t.account.titles.settings, icon: Settings },
+    { id: 'security', label: t.account.nav.security, title: t.account.titles.security, icon: Shield },
+    { id: 'privacy', label: t.account.nav.privacy, title: t.account.titles.privacy, icon: Database },
+  ];
+  const activeMeta = sectionMeta.find((s) => s.id === section) || sectionMeta[0];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -41,11 +43,11 @@ export const AccountPages: React.FC<AccountPagesProps> = ({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Back to BankIQ
+          {t.common.backToBankIQ}
         </button>
 
         <nav aria-label="Account sections" className="flex flex-wrap gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1">
-          {SECTION_META.map((item) => {
+          {sectionMeta.map((item) => {
             const Icon = item.icon;
             const active = item.id === section;
             return (
@@ -73,7 +75,7 @@ export const AccountPages: React.FC<AccountPagesProps> = ({
         {loadingAccount && (
           <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-500" />
-            <span>Syncing...</span>
+            <span>{t.common.syncing}</span>
           </span>
         )}
       </header>

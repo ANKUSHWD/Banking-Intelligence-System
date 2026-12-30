@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.js';
 import { safeHttpUrl } from '../lib/url.js';
+import { useTranslation } from '../lib/i18n.js';
 
 export type AuthViewMode = 'login' | 'signup' | 'forgot_password' | 'update_password';
 
@@ -32,6 +33,7 @@ function isValidEmail(value: string): boolean {
 }
 
 export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onOpenLegal }) => {
+  const { t } = useTranslation();
   const {
     signIn,
     signUp,
@@ -80,12 +82,12 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     const now = Date.now();
     if (now < loginLockedUntil) {
       const waitSec = Math.ceil((loginLockedUntil - now) / 1000);
-      setErrorMsg(`Too many failed login attempts. Please wait ${waitSec}s before trying again.`);
+      setErrorMsg(`${t.auth.tooManyAttemptsWaitPrefix} ${waitSec}${t.auth.tooManyAttemptsWaitSuffix}`);
       return;
     }
 
     if (!isValidEmail(email) || !password || password.length > 128) {
-      setErrorMsg('Please enter a valid email address and password.');
+      setErrorMsg(t.auth.invalidCredentialsInput);
       return;
     }
 
@@ -95,20 +97,20 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
       setFailedLoginCount(0);
       setLoginLockedUntil(0);
     } catch (err: any) {
-      const msg = String(err?.message || 'Sign in failed. Please check your credentials.');
+      const msg = String(err?.message || t.auth.signInFailedFallback);
       if (/email not confirmed/i.test(msg)) {
         setPendingVerificationEmail(email.trim());
-        setInfoMsg('Your email address is not verified yet. Please check your inbox or resend the verification email below.');
+        setInfoMsg(t.auth.unverifiedEmailInfo);
       } else if (/rate limit|too many requests|429/i.test(msg)) {
         setLoginLockedUntil(Date.now() + LOGIN_LOCKOUT_MS);
-        setErrorMsg('Too many sign-in attempts. Please wait 30 seconds before trying again.');
+        setErrorMsg(t.auth.rateLimitError);
       } else {
         const nextCount = failedLoginCount + 1;
         setFailedLoginCount(nextCount);
         if (nextCount >= MAX_LOGIN_FAILURES) {
           setLoginLockedUntil(Date.now() + LOGIN_LOCKOUT_MS);
           setFailedLoginCount(0);
-          setErrorMsg('Too many failed sign-in attempts. Please wait 30 seconds before retrying.');
+          setErrorMsg(t.auth.lockoutError);
         } else {
           setErrorMsg(msg);
         }
@@ -125,19 +127,19 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
     const cleanName = fullName.trim();
     if (cleanName.length < 2 || cleanName.length > 100) {
-      setErrorMsg('Full name must be between 2 and 100 characters.');
+      setErrorMsg(t.auth.invalidFullName);
       return;
     }
     if (!isValidEmail(email)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg(t.auth.invalidEmail);
       return;
     }
     if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('Password must be 8–128 characters and include a letter and a number.');
+      setErrorMsg(t.auth.passwordRuleError);
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
+      setErrorMsg(t.auth.passwordsMismatch);
       return;
     }
 
@@ -147,11 +149,11 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
       if (needsEmailVerification) {
         setPendingVerificationEmail(email.trim());
         setInfoMsg(
-          `Verification link sent to ${email.trim()}. Please verify your email before signing in.`
+          `${t.auth.verificationSentPrefix} ${email.trim()}${t.auth.verificationSentSuffix}`
         );
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Registration failed.');
+      setErrorMsg(err.message || t.auth.registrationFailed);
     } finally {
       setSubmitting(false);
     }
@@ -162,16 +164,16 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isValidEmail(email)) {
-      setErrorMsg('Please enter a valid account email address.');
+      setErrorMsg(t.auth.invalidAccountEmail);
       return;
     }
 
     setSubmitting(true);
     try {
       await sendPasswordReset(email);
-      setInfoMsg(`If an account exists for ${email.trim()}, a password reset link has been sent. Check your inbox.`);
+      setInfoMsg(`${t.auth.resetSentPrefix} ${email.trim()}${t.auth.resetSentSuffix}`);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not send password reset email.');
+      setErrorMsg(err.message || t.auth.resetFailed);
     } finally {
       setSubmitting(false);
     }
@@ -182,23 +184,23 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     setErrorMsg(null);
     setInfoMsg(null);
     if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setErrorMsg('New password must be 8–128 characters and include a letter and a number.');
+      setErrorMsg(t.auth.newPasswordRuleError);
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
+      setErrorMsg(t.auth.passwordsMismatch);
       return;
     }
 
     setSubmitting(true);
     try {
       await updatePassword(password);
-      setInfoMsg('Password updated successfully.');
+      setInfoMsg(t.auth.passwordUpdatedMsg);
       setPassword('');
       setConfirmPassword('');
       switchMode('login');
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not update password.');
+      setErrorMsg(err.message || t.auth.passwordUpdateFailed);
     } finally {
       setSubmitting(false);
     }
@@ -213,9 +215,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     // Prevent endless frozen spinner if an embedded pane delays or blocks cross-origin OAuth redirect
     const stallTimer = window.setTimeout(() => {
       setGoogleSubmitting(false);
-      setInfoMsg(
-        'Google Sign-In redirect did not complete inside this pane. Click "Open Google Sign-In in Browser" below or retry.'
-      );
+      setInfoMsg(t.auth.googleStallMsg);
     }, 3500);
 
     try {
@@ -223,7 +223,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
       if (url) setGoogleOAuthUrl(url);
     } catch (err: any) {
       window.clearTimeout(stallTimer);
-      setErrorMsg(err.message || 'Google sign-in failed.');
+      setErrorMsg(err.message || t.auth.googleFailed);
       setGoogleSubmitting(false);
     }
   };
@@ -235,7 +235,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     try {
       await signInWithGithub();
     } catch (err: any) {
-      setErrorMsg(err.message || 'GitHub sign-in failed.');
+      setErrorMsg(err.message || t.auth.githubFailed);
       setGithubSubmitting(false);
     }
   };
@@ -245,7 +245,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     const now = Date.now();
     if (now < resendCooldownUntil) {
       const waitSec = Math.ceil((resendCooldownUntil - now) / 1000);
-      setErrorMsg(`Please wait ${waitSec}s before resending the verification email.`);
+      setErrorMsg(`${t.auth.resendWaitPrefix} ${waitSec}${t.auth.resendWaitSuffix}`);
       return;
     }
     setErrorMsg(null);
@@ -253,9 +253,9 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     try {
       await resendVerification(pendingVerificationEmail);
       setResendCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
-      setInfoMsg(`Verification email re-sent to ${pendingVerificationEmail}.`);
+      setInfoMsg(`${t.auth.resendSuccessPrefix} ${pendingVerificationEmail}.`);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not resend verification email.');
+      setErrorMsg(err.message || t.auth.resendFailed);
     } finally {
       setSubmitting(false);
     }
@@ -273,10 +273,10 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
             Bank<span className="text-sky-500 dark:text-sky-400">IQ</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {mode === 'login' && 'Sign in to access your persistent banking conversations'}
-            {mode === 'signup' && 'Create your BankIQ account'}
-            {mode === 'forgot_password' && 'Reset your password via email'}
-            {mode === 'update_password' && 'Set a new password for your account'}
+            {mode === 'login' && t.auth.subtitleLogin}
+            {mode === 'signup' && t.auth.subtitleSignup}
+            {mode === 'forgot_password' && t.auth.subtitleForgot}
+            {mode === 'update_password' && t.auth.subtitleUpdate}
           </p>
         </div>
 
@@ -300,7 +300,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                 disabled={submitting}
                 className="self-start text-sky-600 dark:text-sky-400 font-medium hover:underline cursor-pointer"
               >
-                Resend verification email
+                {t.auth.resendVerificationBtn}
               </button>
             )}
           </div>
@@ -310,7 +310,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="auth-login-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Email
+                {t.auth.emailLabel}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -321,7 +321,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={t.auth.emailPlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -330,14 +330,14 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label htmlFor="auth-login-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Password
+                  {t.auth.passwordLabel}
                 </label>
                 <button
                   type="button"
                   onClick={() => switchMode('forgot_password')}
                   className="text-xs text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
                 >
-                  Forgot password?
+                  {t.auth.forgotPasswordLink}
                 </button>
               </div>
               <div className="relative">
@@ -349,13 +349,13 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t.auth.enterPasswordPlaceholder}
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t.auth.hidePasswordAria : t.auth.showPasswordAria}
                   className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -370,7 +370,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                 onChange={(e) => setRememberSession(e.target.checked)}
                 className="rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-500"
               />
-              <span>Remember session</span>
+              <span>{t.auth.rememberSession}</span>
             </label>
 
             <button
@@ -379,7 +379,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors flex items-center justify-center space-x-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Sign In</span>
+              <span>{t.auth.signInBtn}</span>
             </button>
 
             {(googleOAuthEnabled || githubOAuthEnabled) && (
@@ -387,7 +387,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                 <div className="relative my-3 flex items-center justify-center">
                   <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
                   <span className="bg-white dark:bg-slate-900 px-2.5 text-[11px] text-slate-400 uppercase">
-                    or
+                    {t.auth.orDivider}
                   </span>
                   <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
                 </div>
@@ -402,7 +402,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                     {googleSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-                        <span>Connecting to Google...</span>
+                        <span>{t.auth.connectingGoogle}</span>
                       </>
                     ) : (
                       <>
@@ -424,7 +424,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                             d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                           />
                         </svg>
-                        <span>Continue with Google</span>
+                        <span>{t.auth.continueGoogle}</span>
                       </>
                     )}
                   </button>
@@ -440,10 +440,10 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                     {githubSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-                        <span>Connecting to GitHub...</span>
+                        <span>{t.auth.connectingGithub}</span>
                       </>
                     ) : (
-                      <span>Continue with GitHub</span>
+                      <span>{t.auth.continueGithub}</span>
                     )}
                   </button>
                 )}
@@ -455,20 +455,20 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                     rel="noopener noreferrer"
                     className="w-full py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-600 dark:text-sky-400 text-xs font-semibold transition-colors flex items-center justify-center"
                   >
-                    Open Google Sign-In in Browser Window &rarr;
+                    {t.auth.openGoogleNewWindow}
                   </a>
                 )}
               </>
             )}
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2">
-              Don&apos;t have an account?{' '}
+              {t.auth.noAccountPrompt}{' '}
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
                 className="text-sky-600 dark:text-sky-400 font-semibold hover:underline cursor-pointer"
               >
-                Create account
+                {t.auth.createAccountLink}
               </button>
             </p>
           </form>
@@ -478,7 +478,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
               <label htmlFor="auth-signup-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Full Name
+                {t.auth.fullNameLabel}
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -489,7 +489,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t.auth.fullNamePlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -497,7 +497,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
             <div>
               <label htmlFor="auth-signup-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Email
+                {t.auth.emailLabel}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -508,7 +508,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={t.auth.emailPlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -516,7 +516,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
             <div>
               <label htmlFor="auth-signup-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Password
+                {t.auth.passwordLabel}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -527,13 +527,13 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 chars (letter + number)"
+                  placeholder={t.auth.passwordInputHint}
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t.auth.hidePasswordAria : t.auth.showPasswordAria}
                   className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -543,7 +543,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
             <div>
               <label htmlFor="auth-signup-confirm" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Confirm Password
+                {t.auth.confirmPasswordLabel}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -554,7 +554,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
+                  placeholder={t.auth.confirmPasswordPlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -566,17 +566,17 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors flex items-center justify-center space-x-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Create Account</span>
+              <span>{t.auth.createAccountBtn}</span>
             </button>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2">
-              Already have an account?{' '}
+              {t.auth.alreadyHaveAccountPrompt}{' '}
               <button
                 type="button"
                 onClick={() => switchMode('login')}
                 className="text-sky-600 dark:text-sky-400 font-semibold hover:underline cursor-pointer"
               >
-                Sign in
+                {t.auth.signInLink}
               </button>
             </p>
           </form>
@@ -586,7 +586,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div>
               <label htmlFor="auth-forgot-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Account Email
+                {t.auth.accountEmailLabel}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -597,7 +597,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={t.auth.emailPlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -609,7 +609,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors flex items-center justify-center space-x-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Send Reset Link</span>
+              <span>{t.auth.sendResetLinkBtn}</span>
             </button>
 
             <button
@@ -618,7 +618,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full flex items-center justify-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white pt-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to sign in</span>
+              <span>{t.auth.backToSignIn}</span>
             </button>
           </form>
         )}
@@ -627,7 +627,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
           <form onSubmit={handleUpdatePassword} className="space-y-4">
             <div>
               <label htmlFor="auth-new-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                New Password
+                {t.auth.newPasswordLabel}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -638,13 +638,13 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 chars (letter + number)"
+                  placeholder={t.auth.passwordInputHint}
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t.auth.hidePasswordAria : t.auth.showPasswordAria}
                   className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -654,7 +654,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
             <div>
               <label htmlFor="auth-new-confirm" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Confirm New Password
+                {t.auth.confirmNewPasswordLabel}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -665,7 +665,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
+                  placeholder={t.auth.confirmNewPasswordPlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -677,7 +677,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors flex items-center justify-center space-x-2 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>Update Password</span>
+              <span>{t.auth.updatePasswordBtn}</span>
             </button>
 
             <button
@@ -689,7 +689,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
               className="w-full flex items-center justify-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white pt-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Cancel</span>
+              <span>{t.common.cancel}</span>
             </button>
           </form>
         )}
@@ -702,7 +702,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
             onClick={() => onOpenLegal?.('privacy')}
             className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
           >
-            Privacy Policy &amp; Cookie Disclosure
+            {t.auth.privacyCookieLink}
           </button>
           <span aria-hidden="true">·</span>
           <button
@@ -710,11 +710,11 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
             onClick={() => onOpenLegal?.('terms')}
             className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
           >
-            Terms of Service
+            {t.auth.termsLink}
           </button>
         </div>
         <p className="text-[10px] leading-relaxed">
-          Educational financial intelligence only — verify bank fees and MITC clauses with the issuing bank. No third-party tracking cookies.
+          {t.auth.footerNote}
         </p>
       </footer>
     </div>

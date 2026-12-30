@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Calculator, ShieldCheck, TrendingUp, Layers, Award, ArrowDownRight, AlertTriangle } from 'lucide-react';
 import { safeReadJson } from '../lib/http.js';
+import { useTranslation } from '../lib/i18n.js';
 
 interface AmortizationRow {
   period?: number;
@@ -25,6 +26,7 @@ interface LoanCalculatorProps {
 }
 
 export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }) => {
+  const { t } = useTranslation();
   const [loanAmount, setLoanAmount] = useState<number>(3000000); // 30 Lakhs
   const [interestRate, setInterestRate] = useState<number>(8.75); // 8.75%
   const [tenureYears, setTenureYears] = useState<number>(20); // 20 years
@@ -159,10 +161,10 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
           <Calculator className="w-6 h-6 text-sky-500 dark:text-sky-400" />
-          <span>Loan Intelligence & Advanced Amortization Engine</span>
+          <span>{t.loans.title}</span>
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Calculate standard reducing EMI, Step-Up (SBI FlexiPay graduated EMIs), and Balloon (bullet repayment) structures with RBI regulatory compliance.
+          {t.loans.subtitle}
         </p>
       </div>
 
@@ -177,7 +179,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Standard Fixed EMI</span>
+          <span>{t.loans.standardMode}</span>
         </button>
 
         <button
@@ -189,7 +191,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>Step-Up EMI (SBI FlexiPay)</span>
+          <span>{t.loans.stepUpMode}</span>
         </button>
 
         <button
@@ -201,7 +203,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>Balloon EMI (Bullet Repayment)</span>
+          <span>{t.loans.balloonMode}</span>
         </button>
       </div>
 
@@ -209,7 +211,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
         {/* Sliders & Inputs (7 Columns) */}
         <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">Loan Parameters</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t.loans.loanParameters}</h2>
             <span className="text-xs text-sky-600 dark:text-sky-400 font-mono">
               {structureType === 'standard' && 'Reducing Balance'}
               {structureType === 'step_up' && `Step-Up: ${stepUpPercentage}%/yr`}
@@ -220,7 +222,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {/* Loan Amount */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
-              <label htmlFor="loan-amount-slider" className="text-slate-600 dark:text-slate-400">Loan Principal</label>
+              <label htmlFor="loan-amount-slider" className="text-slate-600 dark:text-slate-400">{t.loans.loanPrincipal}</label>
               <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">₹{loanAmount.toLocaleString('en-IN')}</span>
             </div>
             <input
@@ -244,7 +246,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({ onAskAboutLoan }
           {/* Interest Rate */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-sm">
-              <label htmlFor="interest-rate-slider" className="text-slate-600 dark:text-slate-400">Annual Interest Rate</label>
+              <label htmlFor="interest-rate-slider" className="text-slate-600 dark:text-slate-400">{t.loans.annualInterestRate}</label>
               <span className="font-bold text-sky-600 dark:text-sky-400 text-base tabular-nums">{interestRate}% p.a.</span>
             </div>
             <input

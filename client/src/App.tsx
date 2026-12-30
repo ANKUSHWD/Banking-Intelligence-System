@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext.js';
 import { AccountProvider, type AccountSection } from './contexts/AccountContext.js';
 import { AppearanceProvider } from './contexts/AppearanceContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
+import { useTranslation } from './lib/i18n.js';
 
 const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
 const CardExplorer = lazy(() => import('./components/CardExplorer.js').then((m) => ({ default: m.CardExplorer })));
@@ -96,6 +97,7 @@ function resolveRouteState(rawPath: string): {
 
 function AuthenticatedApp() {
   const { user, loading, passwordRecoveryMode } = useAuth();
+  const { t } = useTranslation();
   const initialRoute = resolveRouteState(
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
@@ -447,12 +449,10 @@ function AuthenticatedApp() {
               onClick={() => handleOpenAccount('privacy')}
               className="hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 cursor-pointer"
             >
-              Data &amp; Privacy
+              {t.account.nav.privacy}
             </button>
           </div>
-          <p>
-            Educational banking intelligence only — not licensed financial advice. Verify terms against official RBI circulars &amp; bank MITC documents.
-          </p>
+          <p>{t.common.footerDisclaimer}</p>
         </footer>
       )}
 

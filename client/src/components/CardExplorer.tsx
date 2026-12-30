@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CreditCard, Search, Check, ShieldAlert, Coins, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { safeHttpUrl } from '../lib/url.js';
 import { safeReadJson } from '../lib/http.js';
+import { useTranslation } from '../lib/i18n.js';
 
 export type CardCategory = 'Travel' | 'Shopping' | 'Cashback' | 'Premium' | 'Fuel & Co-branded' | 'UPI & Secured';
 export type BankSector = 'All' | 'Private Bank' | 'Public Bank';
@@ -157,6 +158,7 @@ interface CardExplorerProps {
 }
 
 export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSelectCard }) => {
+  const { t, lang } = useTranslation();
   const [cards, setCards] = useState<CardData[]>([]);
   const [loadingCards, setLoadingCards] = useState(true);
   const [search, setSearch] = useState('');
@@ -342,7 +344,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
           <CreditCard className="w-6 h-6 text-sky-500 dark:text-sky-400" />
-          <span>Card Explorer</span>
+          <span>{t.cards.title}</span>
         </h1>
 
         <div className="flex items-center space-x-3">
@@ -351,7 +353,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
             className="flex items-center space-x-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-300 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-xl font-medium text-sm transition-all shadow-sm"
           >
             <Coins className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-            <span>Reward Value Calculator</span>
+            <span>{t.cards.rewardCalcBtn}</span>
           </button>
         </div>
       </div>
@@ -365,19 +367,19 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search credit or debit cards by name, bank, or benefit"
-              placeholder="Search credit or debit card name, bank, or benefits..."
+              aria-label={t.cards.searchPlaceholder}
+              placeholder={t.cards.searchPlaceholder}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:border-sky-500"
             />
           </div>
 
           <select
-            aria-label="Filter by Bank"
+            aria-label={t.cards.allBanks}
             value={selectedBank}
             onChange={(e) => setSelectedBank(e.target.value)}
             className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500"
           >
-            <option value="All">All Banks</option>
+            <option value="All">{t.cards.allBanks}</option>
             {bankOptions.map((bank) => (
               <option key={bank} value={bank}>
                 {bank}
@@ -386,22 +388,30 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
           </select>
         </div>
 
-        {/* Unified Single Filter Strip: [All, Private Bank, Public Bank] + [Credit Cards, Debit Cards] + Category Sections */}
+        {/* Unified Single Filter Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            {(['All', 'Private Bank', 'Public Bank'] as BankSector[]).map((sector) => (
-              <button
-                key={sector}
-                onClick={() => handleSelectSector(sector)}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
-                  selectedSector === sector
-                    ? 'bg-sky-500 text-white shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {sector}
-              </button>
-            ))}
+            {(['All', 'Private Bank', 'Public Bank'] as BankSector[]).map((sector) => {
+              const sectorLabel =
+                sector === 'All'
+                  ? t.cards.all
+                  : sector === 'Private Bank'
+                  ? t.cards.privateBank
+                  : t.cards.publicBank;
+              return (
+                <button
+                  key={sector}
+                  onClick={() => handleSelectSector(sector)}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    selectedSector === sector
+                      ? 'bg-sky-500 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {sectorLabel}
+                </button>
+              );
+            })}
 
             <span className="hidden sm:inline-block h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1" />
 
@@ -413,7 +423,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Credit Cards
+              {t.cards.creditCards}
             </button>
             <button
               onClick={() => handleToggleCardType('debit_card')}
@@ -423,12 +433,12 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Debit Cards
+              {t.cards.debitCards}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mr-1">Categories:</span>
+            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mr-1">{t.cards.categoriesLabel}</span>
             {CATEGORY_SECTIONS.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -441,7 +451,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {cat}
+                  {t.cards.categoryNames[cat] || cat}
                 </button>
               );
             })}
@@ -453,18 +463,20 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
         <span>
           {loadingCards ? (
-            'Loading verified credit & debit cards...'
+            t.common.loading
           ) : (
             <>
-              Showing <strong className="text-slate-800 dark:text-slate-200">{filteredCards.length}</strong>{' '}
+              {t.cards.showingPrefix} <strong className="text-slate-800 dark:text-slate-200">{filteredCards.length}</strong>{' '}
               {selectedCardType === 'debit_card'
-                ? `debit card${filteredCards.length === 1 ? '' : 's'}`
+                ? t.cards.debitCards
                 : selectedCardType === 'credit_card'
-                ? `credit card${filteredCards.length === 1 ? '' : 's'}`
-                : `credit & debit card${filteredCards.length === 1 ? '' : 's'}`}
-              {selectedSector !== 'All' ? ` in ${selectedSector}s` : ''}
+                ? t.cards.creditCards
+                : `${t.cards.creditCards} & ${t.cards.debitCards}`}
+              {selectedSector !== 'All'
+                ? ` · ${selectedSector === 'Private Bank' ? t.cards.privateBank : t.cards.publicBank}`
+                : ''}
               {selectedBank !== 'All' ? ` · ${selectedBank}` : ''}
-              {selectedCategory ? ` · ${selectedCategory}` : ''}
+              {selectedCategory ? ` · ${t.cards.categoryNames[selectedCategory] || selectedCategory}` : ''}
             </>
           )}
         </span>
@@ -479,7 +491,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
             }}
             className="text-sky-600 dark:text-sky-400 hover:underline font-medium"
           >
-            Reset filters
+            {t.cards.resetFilters}
           </button>
         )}
       </div>
@@ -534,24 +546,24 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
           const hasProfileId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(card.id);
           const feeLabel =
             card.annualFee === 0
-              ? 'Lifetime Free'
+              ? t.cards.lifetimeFree
               : card.annualFee !== null
               ? `₹${card.annualFee.toLocaleString('en-IN')}`
-              : card.annualFeeNote || (isDebit ? 'See Bank Tariff' : 'See Bank MITC');
+              : card.annualFeeNote || (isDebit ? t.cards.seeBankTariff : t.cards.seeBankMitc);
           const middleLabel = isDebit
-            ? card.dailyAtmLimit || card.dailyPosLimit || 'See Bank Tariff'
+            ? card.dailyAtmLimit || card.dailyPosLimit || t.cards.seeBankTariff
             : card.annualFee === 0
             ? 'N/A'
             : card.feeWaiverSpend && card.feeWaiverSpend > 0
             ? `₹${(card.feeWaiverSpend / 100000).toFixed(1)}L`
-            : 'See Terms';
+            : t.cards.seeTerms;
           const loungeLabel =
             card.loungeNote ||
             (card.domesticLoungePerQuarter >= 99
               ? 'Unlimited'
               : card.domesticLoungePerQuarter > 0
-              ? `${card.domesticLoungePerQuarter} Free`
-              : 'None');
+              ? `${card.domesticLoungePerQuarter}`
+              : t.cards.none);
 
           return (
             <div
@@ -573,7 +585,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wider">{card.bank}</span>
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                        {card.bankSector}
+                        {card.bankSector === 'Private Bank' ? t.cards.privateBank : t.cards.publicBank}
                       </span>
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
@@ -582,7 +594,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                             : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'
                         }`}
                       >
-                        {isDebit ? 'Debit Card' : 'Credit Card'}
+                        {isDebit ? t.cards.debitBadge : t.cards.creditBadge}
                       </span>
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -600,22 +612,22 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                     </h3>
                   </div>
                   <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex-shrink-0">
-                    {card.category}
+                    {t.cards.categoryNames[card.category] || card.category}
                   </span>
                 </div>
 
                 {/* Key Numbers Bar */}
                 <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 my-4 text-xs tabular-nums">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">Annual Fee</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{t.cards.annualFee}</span>
                     <span className="font-bold text-slate-900 dark:text-white text-sm">{feeLabel}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">{isDebit ? 'ATM / POS Limit' : 'Spend Waiver'}</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{isDebit ? t.cards.atmPosLimit : t.cards.spendWaiver}</span>
                     <span className="font-semibold text-slate-700 dark:text-slate-300">{middleLabel}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">Lounge / Qtr</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">{t.cards.loungeQtr}</span>
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">{loungeLabel}</span>
                   </div>
                 </div>
@@ -635,7 +647,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                   <div className="bg-red-50 dark:bg-red-500/5 border border-red-200 dark:border-red-500/15 rounded-xl p-3 text-xs mb-4">
                     <div className="flex items-center space-x-1.5 text-red-600 dark:text-red-400 font-semibold mb-1">
                       <ShieldAlert className="w-3.5 h-3.5" />
-                      <span>Non-accrual Exclusions:</span>
+                      <span>{t.cards.exclusionsHeading}</span>
                     </div>
                     <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                       {card.exclusions.join(' • ')}
@@ -655,7 +667,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                       className="flex items-center space-x-1 text-xs text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      <span>Official</span>
+                      <span>{t.cards.official}</span>
                     </a>
                   )}
                 </div>
@@ -666,13 +678,17 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                       const label = card.name.toLowerCase().startsWith(card.bank.toLowerCase())
                         ? card.name
                         : `${card.bank} ${card.name}`;
-                      onAskAboutCard(
-                        `Explain ${label} features, limits, lounge access rules and annual charges.`
-                      );
+                      const promptText =
+                        lang === 'Hindi'
+                          ? `${label} की विशेषताएँ, सीमाएँ, लाउंज एक्सेस नियम और वार्षिक शुल्क समझाएं।`
+                          : lang === 'Hinglish'
+                          ? `${label} ke features, limits, lounge access rules aur annual charges explain karein.`
+                          : `Explain ${label} features, limits, lounge access rules and annual charges.`;
+                      onAskAboutCard(promptText);
                     }}
                     className="text-xs text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-medium"
                   >
-                    Ask BankIQ
+                    {t.cards.askBankIQ}
                   </button>
                 )}
               </div>
@@ -684,8 +700,8 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
           <span className="tabular-nums">
-            Showing {(safePage - 1) * CARDS_PER_PAGE + 1}–{Math.min(safePage * CARDS_PER_PAGE, filteredCards.length)} of{' '}
-            {filteredCards.length} verified cards
+            {t.cards.showingPrefix} {(safePage - 1) * CARDS_PER_PAGE + 1}–{Math.min(safePage * CARDS_PER_PAGE, filteredCards.length)} {t.cards.showingPageOf}{' '}
+            {filteredCards.length} {t.cards.verifiedCardsLabel}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -698,10 +714,10 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 font-medium transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              Prev
+              {t.cards.prev}
             </button>
             <span className="px-2 font-semibold tabular-nums">
-              Page {safePage} of {totalPages}
+              {t.cards.pageLabel} {safePage} {t.cards.showingPageOf} {totalPages}
             </span>
             <button
               type="button"
@@ -712,7 +728,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
               disabled={safePage >= totalPages}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 font-medium transition-colors"
             >
-              Next
+              {t.cards.next}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -733,12 +749,12 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <h2 id="reward-modal-title" className="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                 <Coins className="w-5 h-5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
-                <span>Reward Point Value Calculator</span>
+                <span>{t.cards.rewardModalTitle}</span>
               </h2>
               <button
                 type="button"
                 onClick={() => setShowRewardModal(false)}
-                aria-label="Close modal"
+                aria-label={t.common.close}
                 className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 ✕
@@ -748,7 +764,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
             <div className="space-y-4 text-xs">
               <div className="space-y-1.5">
                 <label htmlFor="reward-points-input" className="text-slate-700 dark:text-slate-300 font-medium block">
-                  Total Reward Points Accumulated
+                  {t.cards.rewardPointsLabel}
                 </label>
                 <input
                   id="reward-points-input"
@@ -768,12 +784,12 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-slate-700 dark:text-slate-300 font-medium">Redemption Program & Card Category</label>
+                <label className="text-slate-700 dark:text-slate-300 font-medium">{t.cards.redemptionLabel}</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'premium_travel', label: 'Premium Travel (1.0 ₹/pt)' },
-                    { id: 'lifestyle_cashback', label: 'Cashback Credit (1.0 ₹/pt)' },
-                    { id: 'standard_rewards', label: 'Gift Vouchers (0.25 ₹/pt)' },
+                    { id: 'premium_travel', label: t.cards.redemptionTravel },
+                    { id: 'lifestyle_cashback', label: t.cards.redemptionCashback },
+                    { id: 'standard_rewards', label: t.cards.redemptionVouchers },
                   ].map((cat) => (
                     <button
                       key={cat.id}
@@ -795,22 +811,22 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
               {rewardValuation && (
                 <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500/10 to-slate-50 dark:to-slate-950 border border-amber-500/30 space-y-3">
                   <span className="text-slate-500 dark:text-slate-400 text-[11px] block uppercase tracking-wider font-semibold">
-                    Real Cash Equivalent (INR)
+                    {t.cards.realCashEquivalent}
                   </span>
                   <div className="flex items-baseline space-x-2">
                     <span className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">
                       ₹{rewardValuation.cashEquivalentInr.toLocaleString('en-IN')}
                     </span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                      (@ ₹{rewardValuation.conversionRateInr} per point)
+                      (@ ₹{rewardValuation.conversionRateInr} {t.cards.perPointLabel})
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                    <span>Redemption Category:</span>
+                    <span>{t.cards.redemptionCategoryCol}</span>
                     <span className="font-semibold text-slate-900 dark:text-white capitalize">{rewardValuation.redemptionCategory.replace(/_/g, ' ')}</span>
                   </div>
                   <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                    <span>Effective Cashback Yield:</span>
+                    <span>{t.cards.effectiveYieldCol}</span>
                     <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">~{rewardValuation.effectiveRewardRatePercentage}%</span>
                   </div>
                 </div>
@@ -822,7 +838,7 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
                 onClick={() => setShowRewardModal(false)}
                 className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-medium"
               >
-                Done
+                {t.cards.done}
               </button>
             </div>
           </div>

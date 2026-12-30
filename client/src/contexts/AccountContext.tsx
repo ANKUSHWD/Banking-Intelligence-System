@@ -83,9 +83,32 @@ interface AccountContextValue {
   deleteAccount: (params: { confirmation: string } & ReauthInput) => Promise<void>;
 }
 
+function readStoredLanguagePref(): ResponseLanguagePreference {
+  try {
+    const val = localStorage.getItem('bankiq-ui-language');
+    if (val === 'auto' || val === 'English' || val === 'Hindi' || val === 'Hinglish') {
+      return val;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'auto';
+}
+
+function syncUiLanguageDom(pref: ResponseLanguagePreference): void {
+  try {
+    localStorage.setItem('bankiq-ui-language', pref);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = pref === 'Hindi' ? 'hi' : 'en';
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const DEFAULT_SETTINGS: UserSettings = {
   user_id: '',
-  default_response_language: 'auto',
+  default_response_language: readStoredLanguagePref(),
   save_chat_history: true,
   auto_generate_titles: true,
   color_mode: 'dark',
@@ -125,7 +148,10 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const refreshAccount = useCallback(async () => {
     if (!user?.id) {
       setProfile(null);
-      setSettings(DEFAULT_SETTINGS);
+      setSettings({
+        ...DEFAULT_SETTINGS,
+        default_response_language: readStoredLanguagePref(),
+      });
       setAuthMeta(null);
       setAccountError(null);
       return;
@@ -151,6 +177,7 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...(data?.settings || {}),
       };
       setSettings(nextSettings);
+      syncUiLanguageDom(nextSettings.default_response_language);
       hydrateAppearance({
         colorMode: nextSettings.color_mode,
         highContrast: nextSettings.high_contrast_mode,
@@ -172,6 +199,10 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     void refreshAccount();
   }, [refreshAccount]);
+
+  useEffect(() => {
+    syncUiLanguageDom(settings.default_response_language);
+  }, [settings.default_response_language]);
 
   const authFetchJson = useCallback(
     async (url: string, init: RequestInit, fallbackError: string) => {
@@ -264,6 +295,7 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
       );
       setSettings(data.settings);
       if (data?.settings) {
+        syncUiLanguageDom(data.settings.default_response_language);
         hydrateAppearance({
           colorMode: data.settings.color_mode,
           highContrast: data.settings.high_contrast_mode,

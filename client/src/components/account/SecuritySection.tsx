@@ -13,12 +13,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.js';
 import { useAccount } from '../../contexts/AccountContext.js';
+import { useTranslation } from '../../lib/i18n.js';
 
-function formatDateTime(iso?: string | null): string {
-  if (!iso) return 'Not available';
+function formatDateTime(iso: string | null | undefined, notAvailable: string, locale: string): string {
+  if (!iso) return notAvailable;
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Not available';
-  return d.toLocaleString('en-IN', {
+  if (Number.isNaN(d.getTime())) return notAvailable;
+  return d.toLocaleString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -30,6 +31,8 @@ function formatDateTime(iso?: string | null): string {
 export const SecuritySection: React.FC = () => {
   const { user, resendVerification } = useAuth();
   const { authMeta, changePassword, signOutAllSessions } = useAccount();
+  const { t, lang } = useTranslation();
+  const dateLocale = lang === 'Hindi' ? 'hi-IN' : 'en-IN';
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -54,7 +57,7 @@ export const SecuritySection: React.FC = () => {
     setPwFeedback(null);
 
     if (hasPasswordIdentity && !currentPassword) {
-      setPwFeedback({ type: 'error', text: 'Please enter your current password.' });
+      setPwFeedback({ type: 'error', text: t.security.enterCurrentPasswordError });
       return;
     }
     if (
@@ -65,12 +68,12 @@ export const SecuritySection: React.FC = () => {
     ) {
       setPwFeedback({
         type: 'error',
-        text: 'New password must be 8–128 characters and include at least one letter and one number.',
+        text: t.security.passwordRuleError,
       });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPwFeedback({ type: 'error', text: 'New passwords do not match.' });
+      setPwFeedback({ type: 'error', text: t.security.passwordsMismatchError });
       return;
     }
 
@@ -80,9 +83,9 @@ export const SecuritySection: React.FC = () => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setPwFeedback({ type: 'success', text: 'Password updated securely via Supabase Auth.' });
+      setPwFeedback({ type: 'success', text: t.security.passwordUpdatedMsg });
     } catch (err: any) {
-      setPwFeedback({ type: 'error', text: err?.message || 'Failed to update password.' });
+      setPwFeedback({ type: 'error', text: err?.message || t.security.passwordChangeFailed });
     } finally {
       setSavingPw(false);
     }
@@ -94,9 +97,9 @@ export const SecuritySection: React.FC = () => {
     setResending(true);
     try {
       await resendVerification(email);
-      setVerifyFeedback({ type: 'success', text: `Verification email sent to ${email}.` });
+      setVerifyFeedback({ type: 'success', text: `${t.security.verificationSentPrefix} ${email}.` });
     } catch (err: any) {
-      setVerifyFeedback({ type: 'error', text: err?.message || 'Failed to resend verification email.' });
+      setVerifyFeedback({ type: 'error', text: err?.message || t.security.verificationFailed });
     } finally {
       setResending(false);
     }
@@ -118,7 +121,7 @@ export const SecuritySection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Account Security Overview</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.security.overviewHeading}</h2>
           </div>
 
           <span
@@ -131,12 +134,12 @@ export const SecuritySection: React.FC = () => {
             {emailVerified ? (
               <>
                 <MailCheck className="w-3.5 h-3.5" />
-                <span>Email Verified</span>
+                <span>{t.security.emailVerifiedTitle}</span>
               </>
             ) : (
               <>
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Email Unverified</span>
+                <span>{t.security.emailUnverifiedTitle}</span>
               </>
             )}
           </span>
@@ -145,7 +148,7 @@ export const SecuritySection: React.FC = () => {
         {!emailVerified && email && (
           <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-amber-900 dark:text-amber-200">
-              Your registered email (<strong>{email}</strong>) is unverified. Verify it to protect account recovery.
+              {t.security.unverifiedNoticePrefix}<strong>{email}</strong>{t.security.unverifiedNoticeSuffix}
             </span>
             <button
               type="button"
@@ -153,7 +156,7 @@ export const SecuritySection: React.FC = () => {
               onClick={handleResendVerification}
               className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer disabled:opacity-60"
             >
-              {resending ? 'Sending...' : 'Resend Verification'}
+              {resending ? t.security.sending : t.security.resendVerificationBtn}
             </button>
           </div>
         )}
@@ -174,30 +177,30 @@ export const SecuritySection: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Authentication Providers</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t.security.providersLabel}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200 capitalize">
-              {providers.length > 0 ? providers.join(', ') : 'Email'}
+              {providers.length > 0 ? providers.join(', ') : t.security.emailProviderName}
             </span>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Verification Timestamp</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t.security.verifiedTimestampLabel}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {emailVerified ? formatDateTime(authMeta?.emailVerifiedAt || user?.email_confirmed_at) : 'Unverified'}
+              {emailVerified ? formatDateTime(authMeta?.emailVerifiedAt || user?.email_confirmed_at, t.security.notAvailable, dateLocale) : t.security.unverifiedLabel}
             </span>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Last Sign-In</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t.security.lastSignInLabel}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {formatDateTime(authMeta?.lastSignInAt || user?.last_sign_in_at)}
+              {formatDateTime(authMeta?.lastSignInAt || user?.last_sign_in_at, t.security.notAvailable, dateLocale)}
             </span>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Account Created</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t.security.accountCreatedLabel}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {formatDateTime(authMeta?.createdAt || user?.created_at)}
+              {formatDateTime(authMeta?.createdAt || user?.created_at, t.security.notAvailable, dateLocale)}
             </span>
           </div>
         </div>
@@ -210,12 +213,10 @@ export const SecuritySection: React.FC = () => {
             <KeyRound className="w-5 h-5 text-sky-600 dark:text-sky-400 mt-0.5" aria-hidden="true" />
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {hasPasswordIdentity ? 'Change Password' : 'Set Account Password'}
+                {hasPasswordIdentity ? t.security.passwordHeadingChange : t.security.passwordHeadingSet}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {hasPasswordIdentity
-                  ? 'Verify your current password before setting a new password. Credentials are stored only by Supabase Auth.'
-                  : 'You currently sign in with OAuth. Optionally add a password for email/password login.'}
+                {hasPasswordIdentity ? t.security.passwordSubChange : t.security.passwordSubSet}
               </p>
             </div>
           </div>
@@ -226,7 +227,7 @@ export const SecuritySection: React.FC = () => {
             className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
           >
             {showPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            <span>{showPasswords ? 'Hide' : 'Show'}</span>
+            <span>{showPasswords ? t.security.hideBtn : t.security.showBtn}</span>
           </button>
         </div>
 
@@ -234,7 +235,7 @@ export const SecuritySection: React.FC = () => {
           {hasPasswordIdentity && (
             <div>
               <label htmlFor="sec-current-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Current Password
+                {t.security.currentPasswordLabel}
               </label>
               <input
                 id="sec-current-password"
@@ -243,7 +244,7 @@ export const SecuritySection: React.FC = () => {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder={t.security.currentPasswordPlaceholder}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
               />
             </div>
@@ -252,7 +253,7 @@ export const SecuritySection: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="sec-new-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                New Password
+                {t.security.newPasswordLabel}
               </label>
               <input
                 id="sec-new-password"
@@ -261,14 +262,14 @@ export const SecuritySection: React.FC = () => {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="8+ chars (letter + number)"
+                placeholder={t.security.newPasswordPlaceholder}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
               />
             </div>
 
             <div>
               <label htmlFor="sec-confirm-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Confirm New Password
+                {t.security.confirmNewPasswordLabel}
               </label>
               <input
                 id="sec-confirm-password"
@@ -277,7 +278,7 @@ export const SecuritySection: React.FC = () => {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter new password"
+                placeholder={t.security.confirmNewPasswordPlaceholder}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
               />
             </div>
@@ -304,7 +305,7 @@ export const SecuritySection: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
             >
               {savingPw && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{savingPw ? 'Updating...' : 'Update Password'}</span>
+              <span>{savingPw ? t.security.updatingBtn : t.security.updatePasswordBtn}</span>
             </button>
           </div>
         </form>
@@ -314,9 +315,9 @@ export const SecuritySection: React.FC = () => {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Sessions</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.security.sessionsHeading}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Revoke refresh tokens across all browsers and devices signed into your BankIQ account. Your saved chat history stays intact.
+              {t.security.sessionsSub}
             </p>
           </div>
 
@@ -327,7 +328,7 @@ export const SecuritySection: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out From All Sessions</span>
+              <span>{t.security.signOutAllBtn}</span>
             </button>
           ) : (
             <div className="flex items-center gap-2">
@@ -337,7 +338,7 @@ export const SecuritySection: React.FC = () => {
                 onClick={handleSignOutAll}
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
-                {signingOutAll ? 'Signing out...' : 'Confirm Global Sign Out'}
+                {signingOutAll ? t.security.signingOutBtn : t.security.confirmGlobalSignOutBtn}
               </button>
               <button
                 type="button"
@@ -345,7 +346,7 @@ export const SecuritySection: React.FC = () => {
                 onClick={() => setConfirmGlobalSignOut(false)}
                 className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
               >
-                Cancel
+                {t.common.cancel}
               </button>
             </div>
           )}

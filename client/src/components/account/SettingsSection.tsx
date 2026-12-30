@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ResponseLanguagePreference, useAccount } from '../../contexts/AccountContext.js';
 import { useAppearance } from '../../contexts/AppearanceContext.js';
+import { useTranslation } from '../../lib/i18n.js';
 import {
   ACCENT_OPTIONS,
   AccentPreset,
@@ -22,17 +23,10 @@ import {
   normalizeHexColor,
 } from '../../lib/appearance.js';
 
-const LANGUAGE_OPTIONS: Array<{ value: ResponseLanguagePreference; label: string; hint: string }> = [
-  { value: 'auto', label: 'Auto (Recommended)', hint: 'Matches the language of each question automatically.' },
-  { value: 'English', label: 'English', hint: 'Always respond in clear Indian financial English.' },
-  { value: 'Hindi', label: 'Hindi (हिन्दी)', hint: 'Respond in Hindi unless you explicitly ask for another language.' },
-  { value: 'Hinglish', label: 'Hinglish', hint: 'Natural conversational Hindi + English mix.' },
-];
-
-const HIGH_CONTRAST_OPTIONS: Array<{ value: HighContrastPreference; label: string }> = [
-  { value: 'system', label: 'System' },
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' },
+const HIGH_CONTRAST_OPTIONS: Array<{ value: HighContrastPreference; labelKey: 'system' | 'on' | 'off' }> = [
+  { value: 'system', labelKey: 'system' },
+  { value: 'on', labelKey: 'on' },
+  { value: 'off', labelKey: 'off' },
 ];
 
 interface VerticalSlideOption<T extends string> {
@@ -241,6 +235,7 @@ const ColorModeTilePreview: React.FC<{ variant: ColorModePreference }> = ({ vari
 
 export const SettingsSection: React.FC = () => {
   const { settings, updateSettings, exportData, deleteAllChats } = useAccount();
+  const { t, lang } = useTranslation();
   const {
     colorMode,
     resolvedColorMode,
@@ -321,20 +316,58 @@ export const SettingsSection: React.FC = () => {
     }
   };
 
+  const languageOptions: Array<{ value: ResponseLanguagePreference; label: string; hint: string }> = [
+    {
+      value: 'auto',
+      label: t.account.settings.languageOptions.autoLabel,
+      hint: t.account.settings.languageOptions.autoHint,
+    },
+    {
+      value: 'English',
+      label: t.account.settings.languageOptions.englishLabel,
+      hint: t.account.settings.languageOptions.englishHint,
+    },
+    {
+      value: 'Hindi',
+      label: t.account.settings.languageOptions.hindiLabel,
+      hint: t.account.settings.languageOptions.hindiHint,
+    },
+    {
+      value: 'Hinglish',
+      label: t.account.settings.languageOptions.hinglishLabel,
+      hint: t.account.settings.languageOptions.hinglishHint,
+    },
+  ];
+
   const colorModeCards: Array<{ value: ColorModePreference; hoverName: string }> = [
     {
       value: 'system',
-      hoverName: `System (${resolvedColorMode === 'dark' ? 'Dark' : 'Light'})`,
+      hoverName: `${t.account.settings.colorModes.system} (${
+        resolvedColorMode === 'dark' ? t.account.settings.colorModes.dark : t.account.settings.colorModes.light
+      })`,
     },
-    { value: 'light', hoverName: 'Light' },
-    { value: 'dark', hoverName: 'Dark' },
+    { value: 'light', hoverName: t.account.settings.colorModes.light },
+    { value: 'dark', hoverName: t.account.settings.colorModes.dark },
   ];
+
+  const contrastLabel = (k: 'system' | 'on' | 'off') =>
+    lang === 'Hindi'
+      ? k === 'system'
+        ? 'सिस्टम'
+        : k === 'on'
+        ? 'चालू'
+        : 'बंद'
+      : k === 'system'
+      ? 'System'
+      : k === 'on'
+      ? 'On'
+      : 'Off';
 
   const highContrastSelectOptions: VerticalSlideOption<HighContrastPreference>[] = HIGH_CONTRAST_OPTIONS.map(
     (opt) => ({
       value: opt.value,
-      label: opt.label,
-      secondaryLabel: opt.value === 'system' ? `(${resolvedHighContrast ? 'On' : 'Off'})` : undefined,
+      label: contrastLabel(opt.labelKey),
+      secondaryLabel: opt.value === 'system' ? `(${contrastLabel(resolvedHighContrast ? 'on' : 'off')})` : undefined,
     })
   );
 
@@ -391,11 +424,11 @@ export const SettingsSection: React.FC = () => {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div className="flex items-center gap-2.5">
           <Globe className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0" aria-hidden="true" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Language</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.account.settings.languageHeading}</h2>
         </div>
 
         <div className="flex flex-col gap-2.5">
-          {LANGUAGE_OPTIONS.map((opt) => {
+          {languageOptions.map((opt) => {
             const active = (settings.default_response_language || 'auto') === opt.value;
             return (
               <button
@@ -406,7 +439,7 @@ export const SettingsSection: React.FC = () => {
                   void applySetting(
                     'lang',
                     { default_response_language: opt.value },
-                    `Language set to ${opt.label}.`
+                    `${t.account.settings.languageHeading}: ${opt.label}`
                   )
                 }
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -431,9 +464,9 @@ export const SettingsSection: React.FC = () => {
         <div className="flex items-start gap-2.5">
           <Palette className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Appearance</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.account.settings.appearanceHeading}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Choose the colors and fonts you see in the app
+              {t.account.settings.appearanceSub}
             </p>
           </div>
         </div>
@@ -442,9 +475,9 @@ export const SettingsSection: React.FC = () => {
           {/* 1. Color mode */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 first:pt-1">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">Color mode</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.account.settings.colorMode}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Use light or dark colors, or follow your system setting
+                {t.account.settings.colorModeSub}
               </p>
             </div>
 
@@ -500,24 +533,23 @@ export const SettingsSection: React.FC = () => {
           {/* 2. High Contrast Mode */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">High Contrast Mode</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.account.settings.highContrast}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Make muted text, icons, and controls easier to see
+                {t.account.settings.highContrastSub}
               </p>
             </div>
 
             <div className="w-full sm:w-auto flex-shrink-0">
               <VerticalSlideSelect
-                label="High Contrast Mode"
+                label={t.account.settings.highContrast}
                 value={highContrast}
                 options={highContrastSelectOptions}
                 onChange={(next) => {
                   setHighContrast(next);
-                  const label = next === 'system' ? 'System' : next === 'on' ? 'On' : 'Off';
                   void applySetting(
                     'high_contrast_mode',
                     { high_contrast_mode: next },
-                    `High Contrast Mode set to ${label}.`
+                    `${t.account.settings.highContrast}: ${contrastLabel(next)}`
                   );
                 }}
               />
@@ -527,15 +559,15 @@ export const SettingsSection: React.FC = () => {
           {/* 3. Accent */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 py-4 last:pb-1">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">Accent</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.account.settings.accent}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Set the color for highlights and selected controls
+                {t.account.settings.accentSub}
               </p>
             </div>
 
             <div className="w-full sm:w-auto flex flex-col items-start sm:items-end gap-2.5 flex-shrink-0">
               <VerticalSlideSelect
-                label="Accent"
+                label={t.account.settings.accent}
                 value={accentPreset}
                 options={accentSelectOptions}
                 onChange={(next) => {
@@ -584,15 +616,15 @@ export const SettingsSection: React.FC = () => {
 
       {/* Chat Preferences */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Chat Preferences</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.account.settings.chatPreferences}</h2>
 
         <div className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-start gap-3">
             <History className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">Save Chat History</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.account.settings.saveChatHistory}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Persist new conversations to your account so they restore across logins. Turning this off pauses saving new chats without deleting existing history.
+                {t.account.settings.saveChatHistorySub}
               </p>
             </div>
           </div>
@@ -600,15 +632,15 @@ export const SettingsSection: React.FC = () => {
             type="button"
             role="switch"
             aria-checked={settings.save_chat_history}
-            aria-label="Toggle save chat history"
+            aria-label={t.account.settings.saveChatHistory}
             disabled={savingKey === 'history'}
             onClick={() =>
               void applySetting(
                 'history',
                 { save_chat_history: !settings.save_chat_history },
                 !settings.save_chat_history
-                  ? 'Chat history saving enabled.'
-                  : 'Chat history saving paused for new conversations.'
+                  ? `${t.account.settings.saveChatHistory} ✓`
+                  : t.chat.historyPaused
               )
             }
             className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer ${
@@ -627,9 +659,9 @@ export const SettingsSection: React.FC = () => {
           <div className="flex items-start gap-3">
             <Sparkles className="w-5 h-5 text-sky-600 dark:text-sky-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">Automatic Chat Title Generation</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.account.settings.autoTitle}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Automatically summarize your first message into a conversation title instead of keeping &ldquo;New Chat&rdquo;.
+                {t.account.settings.autoTitleSub}
               </p>
             </div>
           </div>
@@ -637,15 +669,13 @@ export const SettingsSection: React.FC = () => {
             type="button"
             role="switch"
             aria-checked={settings.auto_generate_titles}
-            aria-label="Toggle automatic chat title generation"
+            aria-label={t.account.settings.autoTitle}
             disabled={savingKey === 'titles'}
             onClick={() =>
               void applySetting(
                 'titles',
                 { auto_generate_titles: !settings.auto_generate_titles },
-                !settings.auto_generate_titles
-                  ? 'Automatic chat title generation enabled.'
-                  : 'Automatic chat title generation disabled.'
+                `${t.account.settings.autoTitle}`
               )
             }
             className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer ${
@@ -664,9 +694,9 @@ export const SettingsSection: React.FC = () => {
       {/* Data Export */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Data Export</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.account.settings.dataExport}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Download a copy of your conversations or clear all saved threads from your account.
+            {t.account.settings.dataExportSub}
           </p>
         </div>
 
@@ -678,7 +708,7 @@ export const SettingsSection: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer disabled:opacity-60"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5 text-sky-500" />}
-            <span>{exporting ? 'Exporting...' : 'Export All Conversations (JSON)'}</span>
+            <span>{exporting ? t.account.settings.exporting : t.account.settings.exportAllJson}</span>
           </button>
 
           {!confirmDeleteAll ? (
@@ -688,12 +718,12 @@ export const SettingsSection: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete All Conversations</span>
+              <span>{t.account.settings.deleteAllChats}</span>
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
               <span className="text-xs font-medium text-rose-700 dark:text-rose-300">
-                Delete all saved conversations permanently?
+                {t.account.settings.deleteConfirmPrompt}
               </span>
               <button
                 type="button"
@@ -701,7 +731,7 @@ export const SettingsSection: React.FC = () => {
                 onClick={handleDeleteAllChats}
                 className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
-                {deletingAll ? 'Deleting...' : 'Confirm Delete'}
+                {deletingAll ? t.account.settings.deleting : t.account.settings.confirmDelete}
               </button>
               <button
                 type="button"
@@ -709,7 +739,7 @@ export const SettingsSection: React.FC = () => {
                 onClick={() => setConfirmDeleteAll(false)}
                 className="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"
               >
-                Cancel
+                {t.common.cancel}
               </button>
             </div>
           )}

@@ -17,6 +17,7 @@ import { useAuth } from '../../contexts/AuthContext.js';
 import { useAccount } from '../../contexts/AccountContext.js';
 import { UserAvatar } from '../ProfileDropdown.js';
 import { safeHttpUrl } from '../../lib/url.js';
+import { useTranslation } from '../../lib/i18n.js';
 
 const MAX_AVATAR_BYTES = 1024 * 1024; // 1 MB
 const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -60,11 +61,11 @@ async function optimizeAvatarToWebP(file: File): Promise<File> {
   }
 }
 
-function formatDateTime(iso?: string | null): string {
-  if (!iso) return 'Not available';
+function formatDateTime(iso: string | null | undefined, notAvailable: string, locale: string): string {
+  if (!iso) return notAvailable;
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Not available';
-  return d.toLocaleString('en-IN', {
+  if (Number.isNaN(d.getTime())) return notAvailable;
+  return d.toLocaleString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -76,6 +77,8 @@ function formatDateTime(iso?: string | null): string {
 export const MyProfileSection: React.FC = () => {
   const { user } = useAuth();
   const { profile, authMeta, updateProfile, uploadAvatar, removeAvatar, requestEmailChange } = useAccount();
+  const { t, lang } = useTranslation();
+  const dateLocale = lang === 'Hindi' ? 'hi-IN' : 'en-IN';
 
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [phoneNumber, setPhoneNumber] = useState(profile?.phone_number || '');
@@ -126,11 +129,11 @@ export const MyProfileSection: React.FC = () => {
 
     setAvatarFeedback(null);
     if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
-      setAvatarFeedback({ type: 'error', text: 'Only PNG, JPEG, or WebP images are allowed.' });
+      setAvatarFeedback({ type: 'error', text: t.profile.imageTypeError });
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      setAvatarFeedback({ type: 'error', text: 'Profile picture must be 1 MB or smaller.' });
+      setAvatarFeedback({ type: 'error', text: t.profile.imageSizeError });
       return;
     }
 
@@ -138,9 +141,9 @@ export const MyProfileSection: React.FC = () => {
     try {
       const optimized = await optimizeAvatarToWebP(file);
       await uploadAvatar(optimized);
-      setAvatarFeedback({ type: 'success', text: 'Profile picture updated.' });
+      setAvatarFeedback({ type: 'success', text: t.profile.avatarUpdated });
     } catch (err: any) {
-      setAvatarFeedback({ type: 'error', text: err?.message || 'Failed to upload profile picture.' });
+      setAvatarFeedback({ type: 'error', text: err?.message || t.profile.avatarUploadFailed });
     } finally {
       setAvatarBusy(false);
     }
@@ -151,9 +154,9 @@ export const MyProfileSection: React.FC = () => {
     setAvatarBusy(true);
     try {
       await removeAvatar();
-      setAvatarFeedback({ type: 'success', text: 'Profile picture removed.' });
+      setAvatarFeedback({ type: 'success', text: t.profile.avatarRemoved });
     } catch (err: any) {
-      setAvatarFeedback({ type: 'error', text: err?.message || 'Failed to remove profile picture.' });
+      setAvatarFeedback({ type: 'error', text: err?.message || t.profile.avatarRemoveFailed });
     } finally {
       setAvatarBusy(false);
     }
@@ -164,14 +167,14 @@ export const MyProfileSection: React.FC = () => {
     setProfileFeedback(null);
     const trimmedName = fullName.replace(/\s+/g, ' ').trim();
     if (trimmedName.length < 2 || trimmedName.length > 100) {
-      setProfileFeedback({ type: 'error', text: 'Full name must be between 2 and 100 characters.' });
+      setProfileFeedback({ type: 'error', text: t.profile.invalidName });
       return;
     }
     const trimmedPhone = phoneNumber.trim();
     if (trimmedPhone && !/^\+?[0-9\s\-()]{7,20}$/.test(trimmedPhone)) {
       setProfileFeedback({
         type: 'error',
-        text: 'Phone number must be 7–20 characters using digits, spaces, +, -, or parentheses.',
+        text: t.profile.invalidPhone,
       });
       return;
     }
@@ -182,9 +185,9 @@ export const MyProfileSection: React.FC = () => {
         full_name: trimmedName,
         phone_number: trimmedPhone || null,
       });
-      setProfileFeedback({ type: 'success', text: 'Profile information saved.' });
+      setProfileFeedback({ type: 'success', text: t.profile.updatedSuccess });
     } catch (err: any) {
-      setProfileFeedback({ type: 'error', text: err?.message || 'Could not update profile.' });
+      setProfileFeedback({ type: 'error', text: err?.message || t.profile.updatedFailed });
     } finally {
       setSavingProfile(false);
     }
@@ -197,23 +200,23 @@ export const MyProfileSection: React.FC = () => {
     const confirmCandidate = confirmEmail.trim();
 
     if (!candidate || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(candidate)) {
-      setEmailFeedback({ type: 'error', text: 'Please enter a valid new email address.' });
+      setEmailFeedback({ type: 'error', text: t.profile.enterValidEmail });
       return;
     }
     if (candidate.toLowerCase() !== confirmCandidate.toLowerCase()) {
-      setEmailFeedback({ type: 'error', text: 'New email address and confirm email do not match.' });
+      setEmailFeedback({ type: 'error', text: t.profile.emailsMismatch });
       return;
     }
     if (candidate.toLowerCase() === currentEmail.toLowerCase()) {
-      setEmailFeedback({ type: 'error', text: 'New email must be different from your current email.' });
+      setEmailFeedback({ type: 'error', text: t.profile.emailUnchanged });
       return;
     }
     if (!reauthSecret.trim()) {
       setEmailFeedback({
         type: 'error',
         text: hasPasswordIdentity
-          ? 'Enter your current password to authorize an email change.'
-          : 'Enter your current registered email address to confirm.',
+          ? t.profile.enterCurrentPassword
+          : t.profile.enterCurrentEmail,
       });
       return;
     }
@@ -228,14 +231,14 @@ export const MyProfileSection: React.FC = () => {
       );
       setEmailFeedback({
         type: 'success',
-        text: `Verification email sent to ${candidate}. Confirm the verification link to complete the email update.`,
+        text: `${t.profile.emailCheckSentPrefix} ${candidate}. ${t.profile.emailCheckSentSuffix}`,
       });
       setNewEmail('');
       setConfirmEmail('');
       setReauthSecret('');
       setShowEmailEditor(false);
     } catch (err: any) {
-      setEmailFeedback({ type: 'error', text: err?.message || 'Could not start email change.' });
+      setEmailFeedback({ type: 'error', text: err?.message || t.profile.emailChangeFailed });
     } finally {
       setChangingEmail(false);
     }
@@ -252,8 +255,8 @@ export const MyProfileSection: React.FC = () => {
               setAvatarFeedback(null);
               setAvatarModalOpen(true);
             }}
-            aria-label="View or update profile picture"
-            title="Click to view or update profile picture"
+            aria-label={t.profile.openPicAria}
+            title={t.profile.openPicAria}
             className="group relative self-start rounded-full focus:outline-none cursor-pointer"
           >
             <UserAvatar
@@ -273,7 +276,7 @@ export const MyProfileSection: React.FC = () => {
 
           <div className="flex-1 min-w-0 space-y-1">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white truncate">
-              {profile?.full_name || 'BankIQ Member'}
+              {profile?.full_name || t.profile.memberFallback}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{currentEmail}</p>
           </div>
@@ -281,9 +284,9 @@ export const MyProfileSection: React.FC = () => {
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
           <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 max-w-xs">
-            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">Account Created</span>
+            <span className="text-slate-500 dark:text-slate-400 block mb-0.5">{t.profile.accountCreatedLabel}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {formatDateTime(createdAt)}
+              {formatDateTime(createdAt, t.profile.notAvailable, dateLocale)}
             </span>
           </div>
         </div>
@@ -291,13 +294,13 @@ export const MyProfileSection: React.FC = () => {
 
       {/* Personal Details (Full Name, Phone Number, and Registered Email) */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">Personal Details</h3>
+        <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.profile.personalDetailsHeading}</h3>
 
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="profile-full-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Full Name
+                {t.profile.fullNameLabel}
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -307,7 +310,7 @@ export const MyProfileSection: React.FC = () => {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t.profile.fullNamePlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -315,7 +318,7 @@ export const MyProfileSection: React.FC = () => {
 
             <div>
               <label htmlFor="profile-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Phone Number <span className="text-slate-400 font-normal">(optional)</span>
+                {t.profile.mobileNumberLabel} <span className="text-slate-400 font-normal">{t.profile.optionalHint}</span>
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -324,7 +327,7 @@ export const MyProfileSection: React.FC = () => {
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder={t.profile.phonePlaceholder}
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
               </div>
@@ -356,7 +359,7 @@ export const MyProfileSection: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold shadow-sm cursor-pointer"
             >
               {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
+              <span>{savingProfile ? t.profile.savingProfileBtn : t.profile.saveProfileBtn}</span>
             </button>
           </div>
         </form>
@@ -367,7 +370,7 @@ export const MyProfileSection: React.FC = () => {
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Registered Email Address
+                  {t.profile.registeredEmailLabel}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
@@ -377,13 +380,13 @@ export const MyProfileSection: React.FC = () => {
                   }`}
                 >
                   <ShieldCheck className="w-3 h-3" />
-                  {authMeta?.emailVerified ? 'Verified' : 'Unverified'}
+                  {authMeta?.emailVerified ? t.profile.verifiedBadge : t.profile.unverifiedBadge}
                 </span>
               </div>
               <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{currentEmail}</p>
               {authMeta?.pendingEmail && (
                 <p className="text-xs text-amber-600 dark:text-amber-400">
-                  Pending verification for: <strong>{authMeta.pendingEmail}</strong>
+                  {t.profile.pendingVerificationFor} <strong>{authMeta.pendingEmail}</strong>
                 </p>
               )}
             </div>
@@ -398,7 +401,7 @@ export const MyProfileSection: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5 text-sky-500" />
-                <span>Change Email</span>
+                <span>{t.profile.changeEmailBtn}</span>
               </button>
             )}
           </div>
@@ -429,7 +432,7 @@ export const MyProfileSection: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="profile-new-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                    New Email Address
+                    {t.profile.newEmailLabel}
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -447,7 +450,7 @@ export const MyProfileSection: React.FC = () => {
 
                 <div>
                   <label htmlFor="profile-confirm-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                    Confirm Email
+                    {t.profile.confirmEmailLabel}
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
@@ -457,7 +460,7 @@ export const MyProfileSection: React.FC = () => {
                       required
                       value={confirmEmail}
                       onChange={(e) => setConfirmEmail(e.target.value)}
-                      placeholder="Re-enter new email"
+                      placeholder={t.profile.confirmEmailPlaceholder}
                       className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                     />
                   </div>
@@ -466,7 +469,7 @@ export const MyProfileSection: React.FC = () => {
 
               <div>
                 <label htmlFor="profile-email-reauth" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  {hasPasswordIdentity ? 'Current Password (Reauthentication)' : 'Confirm Current Registered Email'}
+                  {hasPasswordIdentity ? t.profile.reauthPasswordLabel : t.profile.reauthEmailLabel}
                 </label>
                 <input
                   id="profile-email-reauth"
@@ -474,7 +477,7 @@ export const MyProfileSection: React.FC = () => {
                   required
                   value={reauthSecret}
                   onChange={(e) => setReauthSecret(e.target.value)}
-                  placeholder={hasPasswordIdentity ? 'Enter current password' : currentEmail}
+                  placeholder={hasPasswordIdentity ? t.profile.reauthPasswordPlaceholder : currentEmail}
                   autoComplete="off"
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:border-sky-500"
                 />
@@ -511,7 +514,7 @@ export const MyProfileSection: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
@@ -519,7 +522,7 @@ export const MyProfileSection: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                 >
                   {changingEmail && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{changingEmail ? 'Sending Verification...' : 'Send Verification'}</span>
+                  <span>{changingEmail ? t.profile.sendingVerification : t.profile.sendVerification}</span>
                 </button>
               </div>
             </form>
@@ -532,7 +535,7 @@ export const MyProfileSection: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Profile Picture"
+          aria-label={t.profile.profilePictureHeading}
           onClick={() => {
             if (!avatarBusy) setAvatarModalOpen(false);
           }}
@@ -543,12 +546,12 @@ export const MyProfileSection: React.FC = () => {
             className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
           >
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Profile Picture</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t.profile.profilePictureHeading}</h3>
               <button
                 type="button"
                 disabled={avatarBusy}
                 onClick={() => setAvatarModalOpen(false)}
-                aria-label="Close profile picture modal"
+                aria-label={t.profile.closePicModalAria}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -559,7 +562,7 @@ export const MyProfileSection: React.FC = () => {
               {safeAvatarUrl ? (
                 <img
                   src={safeAvatarUrl}
-                  alt={fullName ? `${fullName} profile picture` : 'Current profile picture'}
+                  alt={fullName ? `${fullName} ${t.profile.profilePicAltSuffix}` : t.profile.profilePictureHeading}
                   loading="lazy"
                   decoding="async"
                   className="w-48 h-48 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-md bg-slate-100 dark:bg-slate-800"
@@ -567,12 +570,12 @@ export const MyProfileSection: React.FC = () => {
               ) : (
                 <div className="w-48 h-48 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 space-y-2">
                   <User className="w-12 h-12 opacity-50" aria-hidden="true" />
-                  <span className="text-xs font-medium">No profile image</span>
+                  <span className="text-xs font-medium">{t.profile.noProfileImage}</span>
                 </div>
               )}
 
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                PNG, JPEG, or WebP · Max 1 MB
+                {t.profile.imageConstraint}
               </p>
 
               {avatarFeedback && (
@@ -600,7 +603,7 @@ export const MyProfileSection: React.FC = () => {
               accept="image/png,image/jpeg,image/webp"
               onChange={handleAvatarSelected}
               className="hidden"
-              aria-label="Choose profile picture file"
+              aria-label={t.profile.choosePicAria}
             />
 
             <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-center gap-2.5">
@@ -617,7 +620,7 @@ export const MyProfileSection: React.FC = () => {
                     ) : (
                       <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
-                    <span>Change Image</span>
+                    <span>{t.profile.changeImage}</span>
                   </button>
                   <button
                     type="button"
@@ -626,7 +629,7 @@ export const MyProfileSection: React.FC = () => {
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-semibold text-rose-600 dark:text-rose-400 disabled:opacity-60 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Remove Image</span>
+                    <span>{t.profile.removeImage}</span>
                   </button>
                 </>
               ) : (
@@ -641,7 +644,7 @@ export const MyProfileSection: React.FC = () => {
                   ) : (
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  <span>Upload Image</span>
+                  <span>{t.profile.uploadImage}</span>
                 </button>
               )}
             </div>

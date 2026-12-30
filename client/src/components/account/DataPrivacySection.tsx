@@ -14,6 +14,7 @@ import { useAuth } from '../../contexts/AuthContext.js';
 import { useAccount } from '../../contexts/AccountContext.js';
 import { formatApiError, safeReadJson } from '../../lib/http.js';
 import { PrivacyPolicyContent, TermsDisclaimersContent } from '../LegalPage.js';
+import { useTranslation } from '../../lib/i18n.js';
 
 interface SavedChatSummary {
   id: string;
@@ -52,6 +53,8 @@ export const DataPrivacySection: React.FC = () => {
 
   const hasPasswordIdentity = Boolean(authMeta?.hasPasswordIdentity);
   const currentEmail = authMeta?.email || user?.email || '';
+  const { t, lang } = useTranslation();
+  const dateLocale = lang === 'Hindi' ? 'hi-IN' : 'en-IN';
 
   const loadChats = useCallback(async () => {
     setLoadingChats(true);
@@ -83,10 +86,10 @@ export const DataPrivacySection: React.FC = () => {
       await exportData(scope);
       setActionFeedback({
         type: 'success',
-        text: scope === 'account' ? 'Account information exported.' : 'Chat history exported.',
+        text: scope === 'account' ? t.privacy.exportAccountSuccess : t.privacy.exportChatsSuccess,
       });
     } catch (err: any) {
-      setActionFeedback({ type: 'error', text: err?.message || 'Export failed.' });
+      setActionFeedback({ type: 'error', text: err?.message || t.privacy.exportFailed });
     } finally {
       setExportingScope(null);
     }
@@ -98,9 +101,9 @@ export const DataPrivacySection: React.FC = () => {
     try {
       await deleteChatById(chatId);
       setChats((prev) => prev.filter((c) => c.id !== chatId));
-      setActionFeedback({ type: 'success', text: 'Conversation deleted.' });
+      setActionFeedback({ type: 'success', text: t.privacy.chatDeletedMsg });
     } catch (err: any) {
-      setActionFeedback({ type: 'error', text: err?.message || 'Failed to delete conversation.' });
+      setActionFeedback({ type: 'error', text: err?.message || t.privacy.deleteChatFailed });
     } finally {
       setDeletingChatId(null);
     }
@@ -115,10 +118,13 @@ export const DataPrivacySection: React.FC = () => {
       setConfirmDeleteAll(false);
       setActionFeedback({
         type: 'success',
-        text: count > 0 ? `Deleted ${count} conversation${count === 1 ? '' : 's'}.` : 'All conversations cleared.',
+        text:
+          count > 0
+            ? `${t.privacy.deletedPrefix} ${count} ${count === 1 ? t.privacy.conversationSingular : t.privacy.conversationPlural}.`
+            : t.privacy.allChatsClearedMsg,
       });
     } catch (err: any) {
-      setActionFeedback({ type: 'error', text: err?.message || 'Failed to delete all conversations.' });
+      setActionFeedback({ type: 'error', text: err?.message || t.privacy.deleteAllChatsFailed });
     } finally {
       setDeletingAll(false);
     }
@@ -129,15 +135,15 @@ export const DataPrivacySection: React.FC = () => {
     setDeleteError(null);
     const enteredEmail = confirmEmail.trim();
     if (!enteredEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(enteredEmail)) {
-      setDeleteError('Please enter a valid registered email ID.');
+      setDeleteError(t.privacy.invalidEmailError);
       return;
     }
     if (!currentEmail || enteredEmail.toLowerCase() !== currentEmail.toLowerCase()) {
-      setDeleteError('Unregistered email ID. Please enter the email address registered to this account.');
+      setDeleteError(t.privacy.unregisteredEmailError);
       return;
     }
     if (hasPasswordIdentity && !reauthPassword.trim()) {
-      setDeleteError('Enter your current password to confirm account deletion.');
+      setDeleteError(t.privacy.enterCurrentPassword);
       return;
     }
 
@@ -149,7 +155,7 @@ export const DataPrivacySection: React.FC = () => {
         ...(hasPasswordIdentity ? { currentPassword: reauthPassword } : {}),
       });
     } catch (err: any) {
-      setDeleteError(err?.message || 'Failed to delete account.');
+      setDeleteError(err?.message || t.privacy.deleteAccountFailed);
       setDeletingAccount(false);
     }
   };
@@ -179,7 +185,7 @@ export const DataPrivacySection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Database className="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Personal Data</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.privacy.personalDataHeading}</h2>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -194,7 +200,7 @@ export const DataPrivacySection: React.FC = () => {
               ) : (
                 <Download className="w-3.5 h-3.5 text-sky-500" />
               )}
-              <span>Export Account Info</span>
+              <span>{t.privacy.exportAccountInfoBtn}</span>
             </button>
 
             <button
@@ -208,38 +214,40 @@ export const DataPrivacySection: React.FC = () => {
               ) : (
                 <Download className="w-3.5 h-3.5 text-sky-500" />
               )}
-              <span>Export Chat History</span>
+              <span>{t.privacy.exportChatHistoryBtn}</span>
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Full Name</span>
+            <span className="text-slate-500 dark:text-slate-400 block">{t.privacy.fullNameCol}</span>
             <span className="font-semibold text-slate-900 dark:text-white">
-              {profile?.full_name || 'Not set'}
+              {profile?.full_name || t.privacy.notSet}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Registered Email</span>
+            <span className="text-slate-500 dark:text-slate-400 block">{t.privacy.registeredEmailCol}</span>
             <span className="font-semibold text-slate-900 dark:text-white truncate block">{currentEmail}</span>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Phone Number</span>
+            <span className="text-slate-500 dark:text-slate-400 block">{t.privacy.mobileNumberCol}</span>
             <span className="font-semibold text-slate-900 dark:text-white">
-              {profile?.phone_number || 'Not provided'}
+              {profile?.phone_number || t.privacy.notProvided}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Default Response Language</span>
+            <span className="text-slate-500 dark:text-slate-400 block">{t.privacy.languagePrefCol}</span>
             <span className="font-semibold text-slate-900 dark:text-white">
-              {settings.default_response_language}
+              {settings.default_response_language === 'auto'
+                ? t.account.settings.languageOptions.autoLabel
+                : settings.default_response_language}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block">Saved Conversations</span>
+            <span className="text-slate-500 dark:text-slate-400 block">{t.privacy.savedConversationsCountLabel}</span>
             <span className="font-semibold text-slate-900 dark:text-white">
-              {loadingChats ? 'Loading...' : `${chats.length} conversation${chats.length === 1 ? '' : 's'}`}
+              {loadingChats ? t.common.loading : `${chats.length} ${chats.length === 1 ? t.privacy.conversationSingular : t.privacy.conversationPlural}`}
             </span>
           </div>
         </div>
@@ -249,9 +257,9 @@ export const DataPrivacySection: React.FC = () => {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Saved Conversations</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.privacy.savedConversationsHeading}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Delete individual conversations or remove all saved chats without closing your account.
+              {t.privacy.savedConversationsSub}
             </p>
           </div>
 
@@ -263,7 +271,7 @@ export const DataPrivacySection: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete All Conversations</span>
+                <span>{t.privacy.deleteAllChatsBtn}</span>
               </button>
             ) : (
               <div className="flex items-center gap-2">
@@ -273,7 +281,7 @@ export const DataPrivacySection: React.FC = () => {
                   onClick={handleDeleteAllChats}
                   className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                 >
-                  {deletingAll ? 'Deleting...' : 'Confirm Delete All'}
+                  {deletingAll ? t.privacy.deletingBtn : t.privacy.deleteAllBtn}
                 </button>
                 <button
                   type="button"
@@ -281,7 +289,7 @@ export const DataPrivacySection: React.FC = () => {
                   onClick={() => setConfirmDeleteAll(false)}
                   className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
               </div>
             )
@@ -291,11 +299,11 @@ export const DataPrivacySection: React.FC = () => {
         {loadingChats ? (
           <div className="py-6 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-            <span>Loading conversations...</span>
+            <span>{t.privacy.loadingChats}</span>
           </div>
         ) : chats.length === 0 ? (
           <p className="text-xs text-slate-500 dark:text-slate-400 py-3">
-            No saved conversations in your account.
+            {t.privacy.noSavedChats}
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl">
@@ -306,7 +314,7 @@ export const DataPrivacySection: React.FC = () => {
                   <div className="min-w-0">
                     <p className="font-medium text-slate-800 dark:text-slate-200 truncate">{c.title}</p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Updated {new Date(c.updated_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {t.privacy.updatedPrefix} {new Date(c.updated_at).toLocaleDateString(dateLocale, { day: '2-digit', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 </div>
@@ -314,7 +322,7 @@ export const DataPrivacySection: React.FC = () => {
                   type="button"
                   disabled={deletingChatId === c.id}
                   onClick={() => void handleDeleteOneChat(c.id)}
-                  aria-label={`Delete conversation ${c.title}`}
+                  aria-label={`${t.privacy.deleteChatAriaPrefix} ${c.title}`}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer disabled:opacity-50 flex-shrink-0"
                 >
                   {deletingChatId === c.id ? (
@@ -322,7 +330,7 @@ export const DataPrivacySection: React.FC = () => {
                   ) : (
                     <Trash2 className="w-3.5 h-3.5" />
                   )}
-                  <span>Delete</span>
+                  <span>{t.privacy.deleteBtn}</span>
                 </button>
               </div>
             ))}
@@ -333,7 +341,7 @@ export const DataPrivacySection: React.FC = () => {
       {/* Privacy & Terms & Disclaimers (shifted here from standalone footer links) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Legal &amp; Policies</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.privacy.legalPoliciesHeading}</h3>
           <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 text-xs font-semibold">
             <button
               type="button"
@@ -345,7 +353,7 @@ export const DataPrivacySection: React.FC = () => {
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Privacy</span>
+              <span>{t.privacy.privacyTab}</span>
             </button>
             <button
               type="button"
@@ -357,7 +365,7 @@ export const DataPrivacySection: React.FC = () => {
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Terms &amp; Disclaimers</span>
+              <span>{t.privacy.termsTab}</span>
             </button>
           </div>
         </div>
@@ -370,9 +378,9 @@ export const DataPrivacySection: React.FC = () => {
         <div className="flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Permanent Account Deletion</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t.privacy.deleteAccountHeading}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Permanently deletes your authentication identity, profile details, user preferences, and all saved chats and messages. This action is immediate and irreversible.
+              {t.privacy.deleteAccountSub}
             </p>
           </div>
         </div>
@@ -381,7 +389,7 @@ export const DataPrivacySection: React.FC = () => {
           <div className={`grid grid-cols-1 ${hasPasswordIdentity ? 'sm:grid-cols-2' : ''} gap-3`}>
             <div>
               <label htmlFor="dp-delete-confirm-email" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Confirm Registered Email
+                {t.privacy.confirmRegisteredEmailLabel}
               </label>
               <input
                 id="dp-delete-confirm-email"
@@ -389,7 +397,7 @@ export const DataPrivacySection: React.FC = () => {
                 required
                 value={confirmEmail}
                 onChange={(e) => setConfirmEmail(e.target.value)}
-                placeholder="Enter your registered email"
+                placeholder={t.privacy.confirmRegisteredEmailPlaceholder}
                 autoComplete="off"
                 className="w-full bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500"
               />
@@ -398,7 +406,7 @@ export const DataPrivacySection: React.FC = () => {
             {hasPasswordIdentity && (
               <div>
                 <label htmlFor="dp-delete-reauth" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Current Password (Reauthentication)
+                  {t.privacy.currentPasswordLabel}
                 </label>
                 <input
                   id="dp-delete-reauth"
@@ -406,7 +414,7 @@ export const DataPrivacySection: React.FC = () => {
                   required
                   value={reauthPassword}
                   onChange={(e) => setReauthPassword(e.target.value)}
-                  placeholder="Enter current password"
+                  placeholder={t.privacy.currentPasswordPlaceholder}
                   autoComplete="off"
                   className="w-full bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500"
                 />
@@ -434,7 +442,7 @@ export const DataPrivacySection: React.FC = () => {
             ) : (
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span>{deletingAccount ? 'Deleting Account...' : 'Delete Account Permanently'}</span>
+            <span>{deletingAccount ? t.privacy.deletingAccountBtn : t.privacy.deleteAccountBtn}</span>
           </button>
         </form>
       </section>

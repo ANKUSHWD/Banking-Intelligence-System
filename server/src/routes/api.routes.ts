@@ -279,6 +279,7 @@ function parseChatBody(body: any): {
   pageContext: any;
   chatId?: string;
   persist: boolean;
+  preferredLanguage?: string;
   validationError?: string;
 } {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -332,7 +333,12 @@ function parseChatBody(body: any): {
   }
   const chatId = rawChatId || undefined;
   const persist = body.persist !== false;
-  return { question, history, attachments, pageContext, chatId, persist };
+  const preferredLanguage =
+    typeof body.preferredLanguage === 'string' &&
+    ['auto', 'English', 'Hindi', 'Hinglish'].includes(body.preferredLanguage)
+      ? body.preferredLanguage
+      : undefined;
+  return { question, history, attachments, pageContext, chatId, persist, preferredLanguage };
 }
 
 async function resolveAuthenticatedChat(
@@ -432,7 +438,7 @@ router.post(
  */
 router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(req.body);
+    const { question, history, attachments, pageContext, chatId, persist, preferredLanguage, validationError } = parseChatBody(req.body);
     if (validationError) {
       res.status(400).json({ error: validationError });
       return;
@@ -462,7 +468,7 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
       effectiveHistory,
       attachments,
       pageContext,
-      userSettings.default_response_language
+      preferredLanguage || userSettings.default_response_language
     );
 
     let chatTitle = chat?.title;
@@ -507,7 +513,7 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
  */
 router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
-    const { question, history, attachments, pageContext, chatId, persist, validationError } = parseChatBody(req.body);
+    const { question, history, attachments, pageContext, chatId, persist, preferredLanguage, validationError } = parseChatBody(req.body);
     if (validationError) {
       res.status(400).json({ error: validationError });
       return;
@@ -543,7 +549,7 @@ router.post('/chat/stream', requireAuth, sensitiveAiLimiter, async (req: Authent
       effectiveHistory,
       attachments,
       pageContext,
-      userSettings.default_response_language
+      preferredLanguage || userSettings.default_response_language
     );
 
     let streamedAnswer = '';
@@ -1184,12 +1190,13 @@ router.post('/cards/:id/benefit-conditions', requireAuth, sensitiveAiLimiter, as
       return;
     }
     const benefitTitle = typeof req.body?.benefitTitle === 'string' ? req.body.benefitTitle.trim() : '';
+    const lang = typeof req.body?.lang === 'string' ? req.body.lang.trim() : undefined;
     if (!benefitTitle || benefitTitle.length > 200) {
       res.status(400).json({ error: 'Field `benefitTitle` is required (max 200 chars).' });
       return;
     }
 
-    const result = await CardIntelligenceService.getBenefitConditions(cardId, benefitTitle);
+    const result = await CardIntelligenceService.getBenefitConditions(cardId, benefitTitle, lang);
     if (!result) {
       res.status(404).json({ error: 'Card not found.' });
       return;

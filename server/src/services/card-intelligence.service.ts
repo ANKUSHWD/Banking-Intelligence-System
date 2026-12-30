@@ -743,7 +743,7 @@ export class CardIntelligenceService {
     return { card, variants, profile };
   }
 
-  static async getBenefitConditions(cardId: string, benefitTitle: string) {
+  static async getBenefitConditions(cardId: string, benefitTitle: string, preferredLanguage?: string) {
     const inputGuard = await PromptGuardService.inspectInput(benefitTitle);
     if (inputGuard.blocked) {
       return {
@@ -795,21 +795,40 @@ export class CardIntelligenceService {
           f.toLowerCase().includes(benefitTitle.split(' ')[0].toLowerCase())
         ));
 
+    const effectiveLang =
+      preferredLanguage === 'Hindi'
+        ? 'Hindi'
+        : preferredLanguage === 'Hinglish'
+        ? 'Hinglish'
+        : 'English';
+
     if (!hasCardData) {
+      const missingMsg =
+        effectiveLang === 'Hindi'
+          ? `${card.bank_name} ${card.product_name} के "${benefitTitle}" के लिए कोई सत्यापित आधिकारिक दस्तावेज़ अभी उपलब्ध नहीं है। कृपया सटीक शर्तों के लिए कार्ड का आधिकारिक ब्रोशर या एमआईटीसी (MITC) अपलोड करें।`
+          : effectiveLang === 'Hinglish'
+          ? `${card.bank_name} ${card.product_name} ke "${benefitTitle}" ke liye abhi koi verified official document database mein nahi hai. Exact shartein nikalne ke liye kripya official brochure ya MITC upload karein.`
+          : `No verified official documentation is currently ingested for "${benefitTitle}" on ${card.bank_name} ${card.product_name}. Please upload the card's official brochure or MITC so BankIQ can extract exact conditions.`;
       return {
         benefitTitle,
         found: false,
-        conditionsSummary: `No verified official documentation is currently ingested for "${benefitTitle}" on ${card.bank_name} ${card.product_name}. Please upload the card's official brochure or MITC so BankIQ can extract exact conditions.`,
+        conditionsSummary: missingMsg,
         citations: [],
       };
     }
 
     let conditionsSummary = '';
     if (getGeminiKey() && chunks.length > 0) {
+      const langDirective =
+        effectiveLang === 'Hindi'
+          ? 'Write your ENTIRE explanation strictly in pure Hindi (Devanagari script — शुद्ध हिन्दी).'
+          : effectiveLang === 'Hinglish'
+          ? 'Write your ENTIRE explanation strictly in natural conversational Hinglish (Roman script).'
+          : 'Keep the explanation concise, accurate, and in clear English.';
       const prompt = `
 Extract the EXACT conditions, caps, eligibility rules, and exclusions for "${benefitTitle}" on [${card.bank_name}] ${card.product_name}.
 Use ONLY the verified excerpts and structured features below. If the excerpts do not actually mention "${benefitTitle}" for this card, state clearly that no verified conditions for this benefit exist in the retrieved excerpts.
-Keep the explanation concise, accurate, and in clear English.
+${langDirective}
 
 Structured Key Features: ${(card.key_features || []).join(' | ')}
 Structured Exclusions: ${(card.exclusions || []).join(' | ')}
