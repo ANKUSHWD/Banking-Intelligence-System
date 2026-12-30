@@ -527,84 +527,55 @@
                 <span class="page-counter">01 &bull; Overview of BankIQ</span>
                 <h3>Indian Banking Intelligence Platform</h3>
                 <p class="feature-lead">
-                  Built on Retrieval-Augmented Generation (RAG) and deterministic financial engines so every answer stays anchored in verified banking records.
+                  BankIQ is an AI-powered Indian Banking Intelligence Platform designed to make banking information easier to discover, understand and use. It helps individuals explore banking products, understand financial terminology, compare available options and find answers to their banking-related questions without having to navigate countless websites and lengthy documents.
                 </p>
                 <p class="feature-desc">
-                  BankIQ indexes official Most Important Terms &amp; Conditions (MITC), tariff schedules, and Reserve Bank of India (RBI) Master Directions across 21 Indian public and private sector banks. Instead of guessing from generic LLM memory, it combines hybrid semantic-plus-keyword retrieval with formula-verified calculators and strict source attribution.
+                  From credit cards and loans to banking policies, financial documents, rewards and eligibility requirements, BankIQ aims to turn complicated banking information into understandable insights. Instead of spending hours searching through different sources, users can explore relevant information through an intelligent and convenient platform.
                 </p>
-                <div class="spec-grid">
-                  <div class="spec-chip">
-                    <strong>Zero-Guess Grounding</strong>
-                    <span>Explicitly declines to guess if verified clauses are absent from the vector store.</span>
-                  </div>
-                  <div class="spec-chip">
-                    <strong>Hybrid RRF Search</strong>
-                    <span>Fuses 768-dimension HNSW vector search with PostgreSQL full-text keyword matching.</span>
-                  </div>
-                  <div class="spec-chip">
-                    <strong>Deterministic Math</strong>
-                    <span>EMI, APR, and reward point conversions run on verified formulas, never LLM estimation.</span>
-                  </div>
-                  <div class="spec-chip">
-                    <strong>RBI &amp; Bank Corpus</strong>
-                    <span>Covers 21 Indian banks, DFS policy pages, and RBI 2025 Master Directions.</span>
-                  </div>
-                </div>
-                <div class="chapter-actions">
-                  <a href="#feature-ai" class="btn btn-primary" data-jump-feature="1">
-                    Explore Core Modules
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M10 4v12M5 11l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </a>
-                </div>
+                <p class="feature-desc">
+                  BankIQ is designed to make banking information more transparent by connecting answers with relevant supporting information and sources wherever available.
+                </p>
+                <p class="feature-lead">
+                  Your bank offers the products. BankIQ helps you understand them.
+                </p>
               </div>
 
               <div class="feature-chapter-visual">
-                <div class="arch-card">
-                  <div class="arch-header">
-                    <span>BankIQ RAG Pipeline</span>
-                    <small>Click a stage to inspect</small>
-                  </div>
-                  <div class="arch-flow" id="archFlow">
-                    <button type="button" class="arch-step is-active" data-arch="Query reformulated from English/Hindi/Hinglish and checked by prompt-guard.">
-                      <span>01</span>
-                      <div>
-                        <strong>Query &amp; Intent Parser</strong>
-                        <small>English, Hindi &amp; Hinglish reformulation + prompt guard</small>
+                <div class="overview-phone-frame">
+                  <div class="phone-screen">
+                    <!-- 5 Rose Loading Tiles with Each Item Directly Inside Its Own Tile -->
+                    <div class="phone-rose-tiles">
+                      <div class="rose-tile rt-1 phone-tile-head">
+                        <div class="phone-brand">BankIQ</div>
                       </div>
-                    </button>
-                    <button type="button" class="arch-step" data-arch="Reciprocal Rank Fusion combines 768d HNSW cosine similarity with PostgreSQL full-text search.">
-                      <span>02</span>
-                      <div>
-                        <strong>Supabase pgvector Hybrid Search</strong>
-                        <small>768d Cosine HNSW + GIN Full-Text via Reciprocal Rank Fusion</small>
-                      </div>
-                    </button>
-                    <button type="button" class="arch-step" data-arch="Deterministic math tools compute EMI, APR, and reward value while Gemini synthesizes grounded prose.">
-                      <span>03</span>
-                      <div>
-                        <strong>Grounded Reasoning + Math Engine</strong>
-                        <small>Gemini synthesis with deterministic EMI, APR &amp; Lakh/Crore tools</small>
-                      </div>
-                    </button>
-                    <button type="button" class="arch-step" data-arch="Every claim maps to [Bank, Product] with page number, effective date, and official source URL.">
-                      <span>04</span>
-                      <div>
-                        <strong>Source-Cited Response</strong>
-                        <small>Clickable [Bank, Product] citations with page &amp; effective date</small>
-                      </div>
-                    </button>
-                  </div>
-                  <div class="arch-readout" id="archReadout">
-                    Query reformulated from English/Hindi/Hinglish and checked by prompt-guard.
-                  </div>
-                  <div class="arch-metrics">
-                    <div><b>21</b><span>Banks</span></div>
-                    <div><b>768d</b><span>pgvector</span></div>
-                    <div><b>8+</b><span>RBI Circulars</span></div>
+                      <button type="button" class="rose-tile rt-2 phone-menu-item" data-jump-feature="1">
+                        <span class="pm-dot dot-sky" aria-hidden="true"></span>
+                        <span>AI Assistant</span>
+                      </button>
+                      <button type="button" class="rose-tile rt-3 phone-menu-item" data-jump-feature="2">
+                        <span class="pm-dot dot-amber" aria-hidden="true"></span>
+                        <span>Card Explorer</span>
+                      </button>
+                      <button type="button" class="rose-tile rt-4 phone-menu-item" data-jump-feature="3">
+                        <span class="pm-dot dot-emerald" aria-hidden="true"></span>
+                        <span>Loan Intelligence</span>
+                      </button>
+                      <button type="button" class="rose-tile rt-5 phone-menu-item" data-jump-feature="4">
+                        <span class="pm-dot dot-violet" aria-hidden="true"></span>
+                        <span>Document Analyzer</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
+              </div>
+
+              <div class="chapter-actions chapter-actions-bottom">
+                <a href="#feature-ai" class="btn btn-primary" data-jump-feature="1">
+                  Explore Core Modules
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M10 4v12M5 11l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
               </div>
             </article>
 

@@ -149,6 +149,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  padding: 0.68rem 1.35rem;
+  font-size: 0.92rem;
   border-radius: 999px;
   border: 1px solid transparent;
   font-weight: 600;
@@ -1178,6 +1180,17 @@ button {
   order: -1;
 }
 
+#feature-overview {
+  grid-template-columns: 1.38fr 0.82fr;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1260px) {
+  #feature-overview .feature-chapter-body {
+    margin-left: -2.5rem;
+  }
+}
+
 .feature-chapter-body {
   position: relative;
   z-index: 1;
@@ -1277,6 +1290,12 @@ button {
   gap: 0.75rem;
 }
 
+.chapter-actions-bottom {
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
 .check-list {
   list-style: none;
   margin: 0 0 1.45rem;
@@ -1326,6 +1345,118 @@ button {
   place-items: center;
   padding: 0.5rem;
 }
+
+.overview-phone-frame {
+  width: min(253px, 75%);
+  aspect-ratio: 253 / 455;
+  padding: 9px;
+  border-radius: 36px;
+  background: #09090b;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72);
+  transition: transform 0.3s ease;
+}
+
+.overview-phone-frame:hover {
+  transform: translateY(-4px);
+}
+
+.phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 27px;
+  overflow: hidden;
+  background: #2b0611;
+}
+
+/* Rose Loading Tiles with Text Inside Each Tile */
+.phone-rose-tiles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 0.85rem;
+  display: grid;
+  grid-template-rows: 1.2fr repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+.rose-tile {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    110deg,
+    rgba(136, 19, 55, 0.68) 15%,
+    rgba(225, 29, 72, 0.76) 42%,
+    rgba(251, 113, 133, 0.86) 52%,
+    rgba(190, 18, 60, 0.76) 64%,
+    rgba(136, 19, 55, 0.68) 85%
+  );
+  background-size: 240% 100%;
+  animation: roseTileLoad 2.8s ease-in-out infinite;
+}
+
+.rt-1 { animation-delay: 0s; }
+.rt-2 { animation-delay: -0.45s; }
+.rt-3 { animation-delay: -0.9s; }
+.rt-4 { animation-delay: -1.35s; }
+.rt-5 { animation-delay: -1.8s; }
+
+@keyframes roseTileLoad {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.phone-tile-head {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.phone-brand {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+}
+
+.phone-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0 1rem;
+  text-align: left;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.85);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.phone-menu-item:hover {
+  transform: translateX(3px);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.pm-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.dot-sky { background: #38bdf8; }
+.dot-amber { background: #f59e0b; }
+.dot-emerald { background: #10b981; }
+.dot-violet { background: #8b5cf6; }
 
 /* Interactive Visual Enhancements across the 5 Chapters */
 .arch-step {
@@ -2389,9 +2520,13 @@ button {
 /* Responsive */
 @media (max-width: 960px) {
   .feature-chapter,
-  .feature-chapter:nth-child(even) {
+  .feature-chapter:nth-child(even),
+  #feature-overview {
     grid-template-columns: 1fr;
     gap: 1.75rem;
+  }
+  #feature-overview .feature-chapter-body {
+    margin-left: 0;
   }
   .feature-chapter:nth-child(even) .feature-chapter-visual {
     order: 0;
