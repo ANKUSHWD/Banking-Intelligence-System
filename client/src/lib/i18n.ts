@@ -301,7 +301,7 @@ export const TRANSLATIONS = {
     },
     docs: {
       title: 'Document Analyzer & Knowledge Base',
-      subtitle: 'Ingest official PDF policy circulars into Supabase pgvector and inspect hybrid search rankings.',
+      subtitle: 'Upload official PDF, banks policy and inspect official data.',
       uploadHeading: 'Upload & Ingest Banking PDF',
       bankName: 'Bank / Institution',
       productName: 'Product / Circular Title',
@@ -836,7 +836,7 @@ export const TRANSLATIONS = {
     },
     docs: {
       title: 'दस्तावेज़ विश्लेषक और ज्ञान आधार',
-      subtitle: 'आधिकारिक बैंकिंग पीडीएफ दस्तावेज़ अपलोड करें और हाइब्रिड खोज परिणामों की जांच करें।',
+      subtitle: 'आधिकारिक पीडीएफ, बैंकों की नीति अपलोड करें और आधिकारिक डेटा की जांच करें।',
       uploadHeading: 'बैंकिंग पीडीएफ अपलोड और इंडेक्स करें',
       bankName: 'बैंक / संस्थान',
       productName: 'उत्पाद / परिपत्र शीर्षक',
@@ -1371,7 +1371,7 @@ export const TRANSLATIONS = {
     },
     docs: {
       title: 'Document Analyzer aur Knowledge Base',
-      subtitle: 'Official banking PDF circulars Supabase pgvector mein ingest karein aur hybrid search check karein.',
+      subtitle: 'Official PDF, banks policy upload karein aur official data inspect karein.',
       uploadHeading: 'Banking PDF Upload aur Ingest Karein',
       bankName: 'Bank / Institution',
       productName: 'Product / Circular Title',
