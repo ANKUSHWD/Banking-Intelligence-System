@@ -8,6 +8,7 @@ import {
   getActiveAccentHex,
   normalizeHexColor,
 } from '../src/lib/appearance.js';
+import { isChunkLoadError } from '../src/lib/lazyWithRetry.js';
 
 async function runClientUnitTests() {
   console.log('=== BankIQ Client Deterministic Unit Test Suite ===\n');
@@ -118,6 +119,15 @@ async function runClientUnitTests() {
   assert.strictEqual(customScale['500'], '79 70 229');
   assert.strictEqual(Object.keys(customScale).length, 11);
   console.log('✅ Client appearance utility tests passed');
+
+  // 5. Dynamic chunk-load error detection
+  assert.strictEqual(
+    isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://bankiq.workers.dev/assets/DocumentAnalyzer-DoOt9xk8.js')),
+    true
+  );
+  assert.strictEqual(isChunkLoadError(new Error('Importing a module script failed.')), true);
+  assert.strictEqual(isChunkLoadError(new Error('Invalid loan tenure')), false);
+  console.log('✅ Client chunk-load error detection tests passed');
 
   console.log('\n🎉 All client unit tests passed!');
 }

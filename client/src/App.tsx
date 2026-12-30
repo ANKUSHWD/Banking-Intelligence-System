@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Loader2, ArrowLeft, Compass, WifiOff } from 'lucide-react';
 import { Navbar, ActiveTab } from './components/Navbar.js';
 import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { lazyWithRetry } from './lib/lazyWithRetry.js';
 import type { QueuedPrompt } from './components/ChatAssistant.js';
 import type { PageContextInfo } from './components/CardDetailPage.js';
 import type { LegalSection } from './components/LegalPage.js';
@@ -11,15 +12,15 @@ import { AppearanceProvider } from './contexts/AppearanceContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
 import { useTranslation } from './lib/i18n.js';
 
-const ChatAssistant = lazy(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
-const CardExplorer = lazy(() => import('./components/CardExplorer.js').then((m) => ({ default: m.CardExplorer })));
-const LoanCalculator = lazy(() => import('./components/LoanCalculator.js').then((m) => ({ default: m.LoanCalculator })));
-const DocumentAnalyzer = lazy(() => import('./components/DocumentAnalyzer.js').then((m) => ({ default: m.DocumentAnalyzer })));
-const CardDetailPage = lazy(() => import('./components/CardDetailPage.js').then((m) => ({ default: m.CardDetailPage })));
-const FloatingAskBankIQ = lazy(() => import('./components/FloatingAskBankIQ.js').then((m) => ({ default: m.FloatingAskBankIQ })));
-const AuthPages = lazy(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
-const LegalPage = lazy(() => import('./components/LegalPage.js').then((m) => ({ default: m.LegalPage })));
-const AccountPages = lazy(() => import('./components/AccountPages.js').then((m) => ({ default: m.AccountPages })));
+const ChatAssistant = lazyWithRetry(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
+const CardExplorer = lazyWithRetry(() => import('./components/CardExplorer.js').then((m) => ({ default: m.CardExplorer })));
+const LoanCalculator = lazyWithRetry(() => import('./components/LoanCalculator.js').then((m) => ({ default: m.LoanCalculator })));
+const DocumentAnalyzer = lazyWithRetry(() => import('./components/DocumentAnalyzer.js').then((m) => ({ default: m.DocumentAnalyzer })));
+const CardDetailPage = lazyWithRetry(() => import('./components/CardDetailPage.js').then((m) => ({ default: m.CardDetailPage })));
+const FloatingAskBankIQ = lazyWithRetry(() => import('./components/FloatingAskBankIQ.js').then((m) => ({ default: m.FloatingAskBankIQ })));
+const AuthPages = lazyWithRetry(() => import('./components/AuthPages.js').then((m) => ({ default: m.AuthPages })));
+const LegalPage = lazyWithRetry(() => import('./components/LegalPage.js').then((m) => ({ default: m.LegalPage })));
+const AccountPages = lazyWithRetry(() => import('./components/AccountPages.js').then((m) => ({ default: m.AccountPages })));
 
 const RouteFallback = () => (
   <div
@@ -291,7 +292,7 @@ function AuthenticatedApp() {
           />
         )}
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-          <ErrorBoundary>
+          <ErrorBoundary resetKey={legalPage}>
             <Suspense fallback={<RouteFallback />}>
               <LegalPage
                 section={legalPage}
@@ -317,17 +318,21 @@ function AuthenticatedApp() {
 
     if (passwordRecoveryMode) {
       return (
-        <Suspense fallback={<RouteFallback />}>
-          <AuthPages initialMode="update_password" onOpenLegal={handleOpenLegal} />
-        </Suspense>
+        <ErrorBoundary resetKey="recovery">
+          <Suspense fallback={<RouteFallback />}>
+            <AuthPages initialMode="update_password" onOpenLegal={handleOpenLegal} />
+          </Suspense>
+        </ErrorBoundary>
       );
     }
 
     if (!user) {
       return (
-        <Suspense fallback={<RouteFallback />}>
-          <AuthPages onOpenLegal={handleOpenLegal} />
-        </Suspense>
+        <ErrorBoundary resetKey="auth">
+          <Suspense fallback={<RouteFallback />}>
+            <AuthPages onOpenLegal={handleOpenLegal} />
+          </Suspense>
+        </ErrorBoundary>
       );
     }
   }
@@ -358,7 +363,7 @@ function AuthenticatedApp() {
       )}
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        <ErrorBoundary>
+        <ErrorBoundary resetKey={`${pathname}|${activeTab}|${accountSection || ''}|${selectedCardId || ''}`}>
         {isNotFound ? (
           <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center">
             <div className="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-4">

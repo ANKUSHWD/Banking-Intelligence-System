@@ -141,62 +141,147 @@
   topDots.forEach((dot, i) => dot.classList.toggle('is-active', i === 0));
   startTopAutoSlide();
 
-  // 3. 5-Page Feature Showcase Deck
-  const featureDeck = document.getElementById('featureDeck');
-  const featureTrack = document.getElementById('featureTrack');
-  const featureTabs = Array.from(document.querySelectorAll('.feature-tab'));
-  const featureDots = Array.from(document.querySelectorAll('#featureDots .pill-dot'));
-  const featurePrev = document.getElementById('featurePrevBtn');
-  const featureNext = document.getElementById('featureNextBtn');
-  const featurePillNav = document.getElementById('featurePillNav');
-  const toggleAllFeaturesBtn = document.getElementById('toggleAllFeaturesBtn');
+  // 3. Vertical Feature Chapters: Jump Navigation
+  const chapters = Array.from(document.querySelectorAll('.feature-chapter'));
 
-  let featureIndex = 0;
-  let isStackedView = false;
-  const totalFeaturePages = 5;
-
-  function renderFeatureDeck(index) {
-    featureIndex = (index + totalFeaturePages) % totalFeaturePages;
-    if (featureTrack && !isStackedView) {
-      featureTrack.style.transform = `translateX(-${featureIndex * 100}%)`;
-    }
-    featureTabs.forEach((tab, i) => tab.classList.toggle('is-active', i === featureIndex));
-    featureDots.forEach((dot, i) => dot.classList.toggle('is-active', i === featureIndex));
-  }
-
-  featurePrev?.addEventListener('click', () => renderFeatureDeck(featureIndex - 1));
-  featureNext?.addEventListener('click', () => renderFeatureDeck(featureIndex + 1));
-
-  featureTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const idx = Number(tab.dataset.featureIndex || 0);
-      if (isStackedView) {
-        const target = featureTrack?.children[idx];
-        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      renderFeatureDeck(idx);
+  document.querySelectorAll('[data-jump-feature]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const idx = Number(el.getAttribute('data-jump-feature') || 0);
+      const target = chapters[idx] || document.getElementById('features');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 
-  featureDots.forEach((dot) => {
-    dot.addEventListener('click', () => renderFeatureDeck(Number(dot.dataset.featureIndex || 0)));
+  // 3b. Interactive Micro-Widgets inside Feature Chapters
+  // Chapter 1: RAG Pipeline step readout
+  const archSteps = Array.from(document.querySelectorAll('#archFlow .arch-step'));
+  const archReadout = document.getElementById('archReadout');
+  archSteps.forEach((step) => {
+    step.addEventListener('click', () => {
+      archSteps.forEach((s) => s.classList.toggle('is-active', s === step));
+      if (archReadout) archReadout.textContent = step.getAttribute('data-arch') || '';
+    });
   });
 
-  toggleAllFeaturesBtn?.addEventListener('click', () => {
-    isStackedView = !isStackedView;
-    featureDeck?.classList.toggle('is-stacked', isStackedView);
-    if (featurePillNav) featurePillNav.hidden = isStackedView;
-    if (toggleAllFeaturesBtn) {
-      toggleAllFeaturesBtn.textContent = isStackedView ? 'Back to Slide View' : 'View All 5 Pages';
-    }
-    renderFeatureDeck(featureIndex);
+  // Chapter 2: AI Workspace prompt preview switcher
+  const aiButtons = Array.from(document.querySelectorAll('.sw-prompts-interactive button'));
+  const aiPromptActive = document.getElementById('aiPromptActive');
+  const aiReplyPreview = document.getElementById('aiReplyPreview');
+  aiButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      aiButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (aiPromptActive) aiPromptActive.textContent = btn.getAttribute('data-ai-q') || '';
+      if (aiReplyPreview) {
+        const strong = aiReplyPreview.querySelector('strong');
+        const p = aiReplyPreview.querySelector('p');
+        if (strong) strong.textContent = btn.getAttribute('data-ai-cite') || '';
+        if (p) p.textContent = btn.getAttribute('data-ai-ans') || '';
+      }
+    });
   });
 
-  document.querySelectorAll('[data-jump-feature]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const idx = Number(el.getAttribute('data-jump-feature') || 0);
-      renderFeatureDeck(idx);
-      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  // Chapter 3: Verified Credit Card switcher (exact credit-cards.json values)
+  const VERIFIED_CARDS = {
+    regalia: {
+      bank: 'HDFC Bank • Regalia Gold',
+      reward: '2.67% Reward',
+      fee: 'Rs. 2,500',
+      waiver: 'Rs. 4L Spend',
+      forex: '2.0%',
+      lounge: '3/Qtr + 6/Yr',
+    },
+    simplyclick: {
+      bank: 'SBI Card • SimplyCLICK',
+      reward: '1.25% Reward',
+      fee: 'Rs. 499',
+      waiver: 'Rs. 1L Spend',
+      forex: '3.5%',
+      lounge: 'None',
+    },
+    amazonpay: {
+      bank: 'ICICI Bank • Amazon Pay',
+      reward: '5.0% Cashback',
+      fee: 'Rs. 0',
+      waiver: 'Lifetime Free',
+      forex: '3.5%',
+      lounge: 'None',
+    },
+  };
+  const cardBtns = Array.from(document.querySelectorAll('#cardSwitcher button'));
+  const cardBankLabel = document.getElementById('cardBankLabel');
+  const cardRewardLabel = document.getElementById('cardRewardLabel');
+  const cardLiveMetrics = document.getElementById('cardLiveMetrics');
+
+  cardBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = VERIFIED_CARDS[btn.getAttribute('data-card') || 'regalia'];
+      if (!card) return;
+      cardBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (cardBankLabel) cardBankLabel.textContent = card.bank;
+      if (cardRewardLabel) cardRewardLabel.textContent = card.reward;
+      if (cardLiveMetrics) {
+        const vals = cardLiveMetrics.querySelectorAll('b');
+        if (vals[0]) vals[0].textContent = card.fee;
+        if (vals[1]) vals[1].textContent = card.waiver;
+        if (vals[2]) vals[2].textContent = card.forex;
+        if (vals[3]) vals[3].textContent = card.lounge;
+      }
+    });
+  });
+
+  // Chapter 4: Live Deterministic EMI Mini-Simulator
+  let emiPrincipal = 3000000;
+  const emiRateAnnual = 8.75;
+  const emiTenureSlider = document.getElementById('emiTenureSlider');
+  const emiPresetBtns = Array.from(document.querySelectorAll('#loanPresets button'));
+  const emiPrincipalDisplay = document.getElementById('emiPrincipalDisplay');
+  const emiTenureDisplay = document.getElementById('emiTenureDisplay');
+  const emiMonthlyDisplay = document.getElementById('emiMonthlyDisplay');
+  const emiInterestDisplay = document.getElementById('emiInterestDisplay');
+  const emiRatioBar = document.getElementById('emiRatioBar');
+
+  function formatInr(n) {
+    return 'Rs. ' + Math.round(n).toLocaleString('en-IN');
+  }
+
+  function updateEmiPreview() {
+    const years = Number(emiTenureSlider?.value || 20);
+    const months = years * 12;
+    const r = emiRateAnnual / 12 / 100;
+    const factor = Math.pow(1 + r, months);
+    const emi = (emiPrincipal * r * factor) / (factor - 1);
+    const totalPay = emi * months;
+    const totalInterest = totalPay - emiPrincipal;
+    const principalShare = Math.round((emiPrincipal / totalPay) * 100);
+
+    if (emiPrincipalDisplay) emiPrincipalDisplay.textContent = formatInr(emiPrincipal);
+    if (emiTenureDisplay) emiTenureDisplay.textContent = `${years} Years`;
+    if (emiMonthlyDisplay) emiMonthlyDisplay.textContent = formatInr(emi);
+    if (emiInterestDisplay) emiInterestDisplay.textContent = formatInr(totalInterest);
+    if (emiRatioBar) emiRatioBar.style.width = `${principalShare}%`;
+  }
+
+  emiPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      emiPrincipal = Number(btn.getAttribute('data-principal') || 3000000);
+      emiPresetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      updateEmiPreview();
+    });
+  });
+  emiTenureSlider?.addEventListener('input', updateEmiPreview);
+  updateEmiPreview();
+
+  // Chapter 5: Document Analyzer Upload vs Chunk toggle
+  const docModeBtns = Array.from(document.querySelectorAll('#docModeTabs button'));
+  const docTabUpload = document.getElementById('docTabUpload');
+  const docTabChunk = document.getElementById('docTabChunk');
+  docModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-doc-tab');
+      docModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (docTabUpload) docTabUpload.hidden = mode !== 'upload';
+      if (docTabChunk) docTabChunk.hidden = mode !== 'chunk';
     });
   });
 
