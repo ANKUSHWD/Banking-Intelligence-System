@@ -1166,12 +1166,16 @@ router.get('/cards/:id/profile', sensitiveAiLimiter, async (req: Request, res: R
       res.status(400).json({ error: 'Invalid card ID format. Expected UUID.' });
       return;
     }
-    const data = await CardIntelligenceService.getCardProfile360(cardId);
+    const enrich = req.query.enrich === '1' || req.query.enrich === 'true';
+    const data = await CardIntelligenceService.getCardProfile360(cardId, { enrich });
     if (!data) {
       res.status(404).json({ error: 'Card not found.' });
       return;
     }
-    res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    res.setHeader(
+      'Cache-Control',
+      data.enriched ? 'public, max-age=120, stale-while-revalidate=300' : 'no-store'
+    );
     res.json(data);
   } catch (error: any) {
     console.error('Card profile error:', error);

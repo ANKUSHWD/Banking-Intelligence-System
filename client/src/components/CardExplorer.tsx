@@ -224,6 +224,8 @@ export const CardExplorer: React.FC<CardExplorerProps> = ({ onAskAboutCard, onSe
       }
     }
     loadCards();
+    // Preload 360° CardDetailPage bundle while user browses cards for zero-delay transitions
+    void import('./CardDetailPage.js').catch(() => {});
     return () => {
       active = false;
     };

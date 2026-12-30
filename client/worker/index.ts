@@ -1416,10 +1416,15 @@ api.get('/cards/:id/profile', async (c) => {
     if (!isValidUuid(cardId)) {
       return c.json({ error: 'Invalid card ID format. Expected UUID.' }, 400);
     }
-    const data = await CardIntelligenceService.getCardProfile360(cardId);
+    const enrich = c.req.query('enrich') === '1' || c.req.query('enrich') === 'true';
+    const data = await CardIntelligenceService.getCardProfile360(cardId, { enrich });
     if (!data) return c.json({ error: 'Card not found.' }, 404);
-    c.header('Cache-Control', 'public, max-age=120, s-maxage=120, stale-while-revalidate=300');
-    return storeEdgeCache(c, c.json(data));
+    if (data.enriched) {
+      c.header('Cache-Control', 'public, max-age=120, s-maxage=120, stale-while-revalidate=300');
+      return storeEdgeCache(c, c.json(data));
+    }
+    c.header('Cache-Control', 'no-store');
+    return c.json(data);
   } catch (error: any) {
     return c.json({ error: error?.message || 'Failed to build 360° card profile.' }, 500);
   }

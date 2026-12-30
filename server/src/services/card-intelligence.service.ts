@@ -19,10 +19,30 @@ function getGenAI(): GoogleGenerativeAI {
 
 const INTEL_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 const intelModelCooldownUntil = new Map<string, number>();
+const GEMINI_PROFILE_TIMEOUT_MS = 9000;
 
 function isDailyQuota429(err: any): boolean {
   const msg = String(err?.message || '');
   return (err?.status === 429 || /429|Too Many Requests/i.test(msg)) && /PerDay|retryDelay":"[0-9]{3,}s/i.test(msg);
+}
+
+function isTransientModelError(err: any): boolean {
+  const msg = String(err?.message || '');
+  return err?.status === 503 || err?.status === 429 || /503|Service Unavailable|429|Too Many Requests|high demand/i.test(msg);
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 const CACHE_FILE = path.resolve(process.cwd(), 'data/card-intel-cache.json');
 let cacheWriteLock = Promise.resolve();
@@ -580,11 +600,16 @@ Output ONE valid raw JSON object (no markdown fences) with these exact keys:
 Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')}), "feesAtoZ" has all 11 charges, and "mitcClauses" includes only topics supported by the retrieved chunks/record (minimum 4, up to 12).`;
 
   const now = Date.now();
-  for (const modelName of INTEL_MODELS) {
+  // Cap background structured extraction to at most 2 fast models with a bounded timeout so it never hangs
+  for (const modelName of INTEL_MODELS.slice(0, 2)) {
     if ((intelModelCooldownUntil.get(modelName) || 0) > now) continue;
     try {
       const model = getGenAI().getGenerativeModel({ model: modelName });
-      const res = await model.generateContent(prompt);
+      const res = await withTimeout(
+        model.generateContent(prompt),
+        GEMINI_PROFILE_TIMEOUT_MS,
+        `CardIntelligence ${modelName}`
+      );
       const raw = res.response.text().replace(/```json/gi, '').replace(/```/g, '').trim();
       const parsed = JSON.parse(raw);
 
@@ -607,6 +632,9 @@ Ensure "benefits" has all 6 slots (${BENEFIT_SLOTS.map((b) => b.id).join(', ')})
     } catch (err: any) {
       if (isDailyQuota429(err)) {
         intelModelCooldownUntil.set(modelName, Date.now() + 10 * 60_000);
+      } else if (isTransientModelError(err)) {
+        // Brief cooldown avoids repeatedly stalling on an overloaded Gemini model
+        intelModelCooldownUntil.set(modelName, Date.now() + 90_000);
       }
       console.warn(`[CardIntelligence] Model ${modelName} structured extraction failed (${err.message})`);
     }
@@ -647,19 +675,45 @@ export class CardIntelligenceService {
       .map((s) => s.other);
   }
 
-  static async getCardProfile360(cardId: string) {
-    // Layer 1: Card + sibling variants from banking_products
-    const { data: card, error } = await supabase
-      .from('banking_products')
-      .select('*')
-      .in('category', ['credit_card', 'debit_card'])
-      .eq('id', cardId)
-      .maybeSingle();
+  static async getCardProfile360(cardId: string, options: { enrich?: boolean } = {}) {
+    const wantsEnrich = Boolean(options.enrich);
+    const sharedCacheKey = `card_profile360:v1:${cardId}`;
+
+    // Batch 1 (parallel): Layer 1 card row + RBI doc list + distributed AI-enriched cache check
+    const [{ data: card, error }, { data: rbiDocs }, sharedHit] = await Promise.all([
+      supabase
+        .from('banking_products')
+        .select('*')
+        .in('category', ['credit_card', 'debit_card'])
+        .eq('id', cardId)
+        .maybeSingle(),
+      supabase
+        .from('documents')
+        .select('id, bank_name, product_name, doc_type, source_url, effective_date, publication_date, version, total_pages, updated_at')
+        .eq('bank_name', 'Reserve Bank of India')
+        .order('updated_at', { ascending: false })
+        .limit(5),
+      CacheService.getJson<{ sig: string; profile: CardProfile360Payload }>(sharedCacheKey),
+    ]);
 
     if (error) throw new Error(error.message);
     if (!card) return null;
 
-    const [{ data: sameBankCards }, { data: bankDocs }, { data: rbiDocs }] = await Promise.all([
+    // Fast Layer 2 lookup via Postgres FTS + local KB runs in parallel with sibling cards & bank docs
+    const chunks: HybridSearchResult[] = [];
+    const seenIds = new Set<string>();
+    const addChunks = (items: HybridSearchResult[]) => {
+      for (const item of items) {
+        const key = item.id || `${item.document_id}_${item.page_number}`;
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          chunks.push(item);
+        }
+      }
+    };
+
+    // Batch 2 (parallel): sibling variants + bank docs + fast keyword/FTS chunks
+    const [{ data: sameBankCards }, { data: bankDocs }, kwBank, kwRbi] = await Promise.all([
       supabase
         .from('banking_products')
         .select('id, bank_name, product_name, category, sub_category, annual_fee, reward_rate_percentage, is_active')
@@ -671,28 +725,30 @@ export class CardIntelligenceService {
         .select('id, bank_name, product_name, doc_type, source_url, effective_date, publication_date, version, total_pages, updated_at')
         .eq('bank_name', card.bank_name)
         .order('updated_at', { ascending: false }),
-      supabase
-        .from('documents')
-        .select('id, bank_name, product_name, doc_type, source_url, effective_date, publication_date, version, total_pages, updated_at')
-        .eq('bank_name', 'Reserve Bank of India')
-        .order('updated_at', { ascending: false })
-        .limit(5),
+      RetrievalService.searchKeywordFallback(
+        `${card.bank_name} ${card.product_name} fees rewards lounge fuel exclusions eligibility`,
+        { bankName: card.bank_name, matchCount: 6 }
+      ).catch((err: any) => {
+        console.warn('[CardIntelligence] Bank keyword chunk lookup warning:', err.message);
+        return [] as HybridSearchResult[];
+      }),
+      RetrievalService.searchKeywordFallback(
+        `credit card debit card issuance billing dispute liability protection`,
+        { bankName: 'Reserve Bank of India', matchCount: 2 }
+      ).catch(() => [] as HybridSearchResult[]),
     ]);
 
     const variants = this.findFamilyVariants(card, sameBankCards || [card]);
     const latestDocStamp = (bankDocs || [])[0]?.updated_at || 'none';
     const sig = `${card.id}:${card.updated_at}:${latestDocStamp}`;
-    const sharedCacheKey = `card_profile360:v1:${card.id}`;
 
-    // Check distributed CacheService first (works across both Express and Cloudflare Workers)
-    const sharedHit = await CacheService.getJson<{ sig: string; profile: CardProfile360Payload }>(
-      sharedCacheKey
-    );
     if (sharedHit.hit && sharedHit.value?.sig === sig && sharedHit.value?.profile) {
       return {
         card,
         variants,
         profile: sharedHit.value.profile,
+        enriched: true,
+        canEnrich: false,
       };
     }
 
@@ -703,44 +759,58 @@ export class CardIntelligenceService {
         card,
         variants,
         profile: cache[card.id].profile,
+        enriched: true,
+        canEnrich: false,
       };
     }
 
-    // Layer 2: Targeted retrieval across card/bank chunks + RBI rules
-    let chunks: HybridSearchResult[] = [];
-    try {
-      const [q1, q2, qRbi] = await Promise.all([
-        RetrievalService.inspectHybridSearch(
-          `${card.bank_name} ${card.product_name} fees charges rewards lounge fuel exclusions`,
-          { bankName: card.bank_name, matchCount: 6 }
-        ),
-        RetrievalService.inspectHybridSearch(
-          `${card.bank_name} ${card.product_name} eligibility income credit score interest late payment cancellation`,
-          { bankName: card.bank_name, matchCount: 5 }
-        ),
-        RetrievalService.inspectHybridSearch(
-          `credit card debit card issuance conduct billing dispute liability protection`,
-          { bankName: 'Reserve Bank of India', matchCount: 3 }
-        ),
-      ]);
-      const seenIds = new Set<string>();
-      for (const item of [...q1.results, ...q2.results, ...qRbi.results]) {
-        const key = item.id || `${item.document_id}_${item.page_number}`;
-        if (!seenIds.has(key)) {
-          seenIds.add(key);
-          chunks.push(item);
-        }
+    addChunks([...kwBank, ...kwRbi]);
+
+    // Default initial open: return instant deterministic 360° profile without blocking on Gemini LLM
+    if (!wantsEnrich) {
+      const fastProfile = buildDeterministicFallbackProfile(card, bankDocs || [], rbiDocs || [], chunks);
+      const canEnrich = Boolean(getGeminiKey() && chunks.length > 0);
+      return {
+        card,
+        variants,
+        profile: fastProfile,
+        enriched: false,
+        canEnrich,
+      };
+    }
+
+    // Background ?enrich=1: supplement with dense hybrid search only if keyword hits are sparse
+    if (chunks.filter((c) => c.bank_name === card.bank_name).length < 3) {
+      try {
+        const hybridRes = await withTimeout(
+          RetrievalService.inspectHybridSearch(
+            `${card.bank_name} ${card.product_name} fees charges rewards eligibility exclusions`,
+            { bankName: card.bank_name, matchCount: 6 }
+          ),
+          4500,
+          'Hybrid retrieval'
+        );
+        addChunks(hybridRes.results);
+      } catch (err: any) {
+        console.warn('[CardIntelligence] Hybrid retrieval fallback:', err.message);
       }
-    } catch (err: any) {
-      console.warn('[CardIntelligence] Hybrid retrieval fallback:', err.message);
     }
 
     const fallback = buildDeterministicFallbackProfile(card, bankDocs || [], rbiDocs || [], chunks);
     const profile = await generateGeminiStructuredProfile(card, fallback, chunks);
+    const didEnrich = profile !== fallback;
 
-    writeCacheEntry(card.id, sig, profile);
-    await CacheService.setJson(sharedCacheKey, { sig, profile }, CARD_PROFILE_CACHE_TTL_MS);
-    return { card, variants, profile };
+    if (didEnrich) {
+      writeCacheEntry(card.id, sig, profile);
+      await CacheService.setJson(sharedCacheKey, { sig, profile }, CARD_PROFILE_CACHE_TTL_MS);
+    }
+    return {
+      card,
+      variants,
+      profile,
+      enriched: didEnrich,
+      canEnrich: false,
+    };
   }
 
   static async getBenefitConditions(cardId: string, benefitTitle: string, preferredLanguage?: string) {

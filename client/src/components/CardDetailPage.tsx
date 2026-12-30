@@ -183,6 +183,16 @@ const formatINR = (val: number | null | undefined) => {
   return `₹${Math.round(val).toLocaleString('en-IN')}`;
 };
 
+interface CachedCardDetailEntry {
+  card: CardRecord;
+  variants: CardRecord[];
+  profile: CardProfile360Payload;
+  enriched: boolean;
+}
+
+// Instant 0ms memory cache across variant switches & card re-opens
+const cardProfilePageCache = new Map<string, CachedCardDetailEntry>();
+
 const getBenefitIcon = (id: string) => {
   switch (id) {
     case 'card_rewards':
@@ -267,14 +277,68 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    const cachedEntry = cardProfilePageCache.get(cardId);
+
+    const publishContext = (nextCard: CardRecord, nextProfile: CardProfile360Payload) => {
+      if (!onContextUpdate) return;
+      onContextUpdate({
+        view: 'card_detail',
+        bankName: nextCard.bank_name,
+        productName: nextCard.product_name,
+        cardType: nextCard.category === 'debit_card' ? 'Debit Card' : 'Credit Card',
+        activeSection: '360 Card Profile',
+        summary: `Viewing ${nextCard.bank_name} ${nextCard.product_name}. Joining fee: ${nextProfile.hero.joiningFee}; Annual fee: ${nextProfile.hero.annualFee}; Network: ${nextProfile.hero.network}; Reward rate: ${nextCard.reward_rate_percentage ?? 'N/A'}%.`,
+      });
+    };
+
+    const runBackgroundEnrich = async () => {
+      const timeoutId = window.setTimeout(() => controller.abort(), 14_000);
+      try {
+        const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/profile?enrich=1`, {
+          signal: controller.signal,
+        });
+        const json = await safeReadJson(res);
+        if (!active || !res.ok || !json?.card || !json?.profile) return;
+        const entry: CachedCardDetailEntry = {
+          card: json.card,
+          variants: Array.isArray(json.variants) ? json.variants : [],
+          profile: json.profile,
+          enriched: Boolean(json.enriched),
+        };
+        cardProfilePageCache.set(cardId, entry);
+        setCard(entry.card);
+        setVariants(entry.variants);
+        setProfile(entry.profile);
+        publishContext(entry.card, entry.profile);
+      } catch {
+        // Non-blocking: Stage 1 deterministic 360 profile is already displayed
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    };
+
     const loadProfile = async () => {
-      setLoading(true);
       setError(null);
       setExpandedOriginals({});
       setExpandedHinglish({});
 
+      if (cachedEntry) {
+        setCard(cachedEntry.card);
+        setVariants(cachedEntry.variants);
+        setProfile(cachedEntry.profile);
+        setLoading(false);
+        publishContext(cachedEntry.card, cachedEntry.profile);
+        if (!cachedEntry.enriched) void runBackgroundEnrich();
+        return;
+      }
+
+      setLoading(true);
+      const fastTimeoutId = window.setTimeout(() => controller.abort(), 12_000);
       try {
-        const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/profile`);
+        const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}/profile`, {
+          signal: controller.signal,
+        });
         const json = await safeReadJson(res);
         if (!res.ok) {
           throw new Error(formatApiError(res, json, 'Could not load 360° card profile.'));
@@ -283,35 +347,41 @@ export const CardDetailPage: React.FC<CardDetailPageProps> = ({
           throw new Error('The server returned an empty card profile response.');
         }
         if (!active) return;
-        setCard(json.card);
-        setVariants(Array.isArray(json.variants) ? json.variants : []);
-        setProfile(json.profile);
+        const entry: CachedCardDetailEntry = {
+          card: json.card,
+          variants: Array.isArray(json.variants) ? json.variants : [],
+          profile: json.profile,
+          enriched: Boolean(json.enriched),
+        };
+        if (cardProfilePageCache.size > 40) cardProfilePageCache.clear();
+        cardProfilePageCache.set(cardId, entry);
+        setCard(entry.card);
+        setVariants(entry.variants);
+        setProfile(entry.profile);
+        publishContext(entry.card, entry.profile);
 
-        if (onContextUpdate && json.card && json.profile) {
-          onContextUpdate({
-            view: 'card_detail',
-            bankName: json.card.bank_name,
-            productName: json.card.product_name,
-            cardType: json.card.category === 'debit_card' ? 'Debit Card' : 'Credit Card',
-            activeSection: '360 Card Profile',
-            summary: `Viewing ${json.card.bank_name} ${json.card.product_name}. Joining fee: ${json.profile.hero.joiningFee}; Annual fee: ${json.profile.hero.annualFee}; Network: ${json.profile.hero.network}; Reward rate: ${json.card.reward_rate_percentage ?? 'N/A'}%.`,
-          });
+        if (!entry.enriched && json.canEnrich) {
+          void runBackgroundEnrich();
         }
       } catch (err: any) {
         if (!active) return;
         setError(
           isNetworkError(err)
             ? 'Unable to connect. Please check your internet connection and retry.'
+            : err?.name === 'AbortError'
+            ? 'Request timed out while loading card profile. Please retry.'
             : err?.message || 'Failed to fetch card profile.'
         );
       } finally {
+        window.clearTimeout(fastTimeoutId);
         if (active) setLoading(false);
       }
     };
 
-    loadProfile();
+    void loadProfile();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [cardId]);
 
