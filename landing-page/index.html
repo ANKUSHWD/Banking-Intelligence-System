@@ -23,16 +23,10 @@
         <a href="#top" class="brand" aria-label="BankIQ Home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="9" fill="url(#navGrad)" />
+              <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8.5" fill="#000000" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
               <path d="M7.5 13L16 8L24.5 13H7.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
               <path d="M10.5 13V21M14.2 13V21M17.8 13V21M21.5 13V21" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
               <path d="M7 22.5H25" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-              <defs>
-                <linearGradient id="navGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#0284c7" />
-                  <stop offset="1" stop-color="#2563eb" />
-                </linearGradient>
-              </defs>
             </svg>
           </span>
           <span class="brand-text">Bank<span>IQ</span></span>
@@ -244,20 +238,21 @@
           </form>
           <div class="hero-search-feedback" id="heroSearchFeedback" hidden></div>
 
-          <!-- Center Bank Hub Stage -->
+          <!-- Center 3D Bank Hub Stage -->
           <div class="hero-stage" aria-label="BankIQ Core Capabilities">
             <div class="stage-orbit" aria-hidden="true"></div>
+            <div class="stage-orbit stage-orbit-inner" aria-hidden="true"></div>
 
-            <div class="stage-pill pill-tl">
+            <button type="button" class="stage-pill pill-tl" data-jump-feature="0">
               <span class="pill-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
                 </svg>
               </span>
               <span>Get assisted by AI</span>
-            </div>
+            </button>
 
-            <div class="stage-pill pill-tr">
+            <button type="button" class="stage-pill pill-tr" data-jump-feature="2">
               <span class="pill-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M19 5L5 19" stroke-linecap="round" />
@@ -266,9 +261,9 @@
                 </svg>
               </span>
               <span>Check loan eligibility</span>
-            </div>
+            </button>
 
-            <div class="stage-pill pill-bl">
+            <button type="button" class="stage-pill pill-bl" data-jump-feature="3">
               <span class="pill-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
@@ -276,9 +271,9 @@
                 </svg>
               </span>
               <span>Analyze documents</span>
-            </div>
+            </button>
 
-            <div class="stage-pill pill-br">
+            <button type="button" class="stage-pill pill-br" data-jump-feature="1">
               <span class="pill-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
@@ -286,48 +281,122 @@
                 </svg>
               </span>
               <span>Explore cards</span>
-            </div>
+            </button>
 
-            <!-- Architectural Bank Pedestal Graphic -->
+            <!-- 3D Architectural Bank Temple on Glowing Pedestal -->
             <div class="bank-pedestal" aria-hidden="true">
-              <svg viewBox="0 0 360 240" fill="none" class="bank-svg">
+              <svg viewBox="0 0 420 270" fill="none" class="bank-svg">
                 <defs>
-                  <linearGradient id="blueFront" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#60a5fa" />
-                    <stop offset="100%" stop-color="#1d4ed8" />
+                  <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#a6002a" stop-opacity="0.7" />
+                    <stop offset="55%" stop-color="#800020" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="pedestalRim" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#2b000b" />
+                    <stop offset="28%" stop-color="#800020" />
+                    <stop offset="50%" stop-color="#ffccd8" />
+                    <stop offset="72%" stop-color="#800020" />
+                    <stop offset="100%" stop-color="#1a0006" />
                   </linearGradient>
-                  <linearGradient id="blueLight" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#dbeafe" />
-                    <stop offset="100%" stop-color="#93c5fd" />
+                  <linearGradient id="pedestalTop" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4d0013" />
+                    <stop offset="55%" stop-color="#1c0007" />
+                    <stop offset="100%" stop-color="#090002" />
                   </linearGradient>
-                  <linearGradient id="pedestalGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#93c5fd" />
-                    <stop offset="50%" stop-color="#3b82f6" />
-                    <stop offset="100%" stop-color="#93c5fd" />
+                  <linearGradient id="columnCyl" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="22%" stop-color="#f3c6d0" />
+                    <stop offset="58%" stop-color="#800020" />
+                    <stop offset="88%" stop-color="#2b000b" />
+                    <stop offset="100%" stop-color="#5e0018" />
                   </linearGradient>
+                  <linearGradient id="frontWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5e0018" />
+                    <stop offset="100%" stop-color="#160005" />
+                  </linearGradient>
+                  <linearGradient id="sideDepth" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#260009" />
+                    <stop offset="100%" stop-color="#080002" />
+                  </linearGradient>
+                  <linearGradient id="roofFront" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#990026" />
+                    <stop offset="55%" stop-color="#590016" />
+                    <stop offset="100%" stop-color="#240009" />
+                  </linearGradient>
+                  <radialGradient id="orbGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="45%" stop-color="#c9184a" />
+                    <stop offset="100%" stop-color="#2b000b" />
+                  </radialGradient>
                 </defs>
-                <!-- Pedestal Rings -->
-                <ellipse cx="180" cy="206" rx="150" ry="22" fill="#bfdbfe" opacity="0.7" />
-                <ellipse cx="180" cy="197" rx="132" ry="18" fill="url(#pedestalGrad)" />
-                <ellipse cx="180" cy="191" rx="126" ry="15" fill="#eff6ff" stroke="#38bdf8" stroke-width="2" />
-                <!-- Base Steps -->
-                <rect x="78" y="170" width="204" height="14" rx="4" fill="#2563eb" />
-                <rect x="92" y="158" width="176" height="12" rx="3" fill="#3b82f6" />
-                <!-- Temple Backdrop -->
-                <rect x="104" y="88" width="152" height="70" fill="#1e40af" opacity="0.18" />
-                <!-- 4 Columns -->
-                <rect x="110" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
-                <rect x="148" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
-                <rect x="194" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
-                <rect x="232" y="92" width="18" height="66" rx="3" fill="url(#blueLight)" />
-                <!-- Architrave -->
-                <rect x="94" y="80" width="172" height="14" rx="3" fill="url(#blueFront)" />
-                <!-- Pediment Roof -->
-                <path d="M84 80L180 28L276 80H84Z" fill="url(#blueFront)" />
-                <path d="M104 76L180 37L256 76H104Z" fill="#dbeafe" />
-                <!-- Center Emblem -->
-                <circle cx="180" cy="60" r="11" fill="#2563eb" />
-                <path d="M174 62l6-4 6 4M176 62v4M180 62v4M184 62v4M174 66h12" stroke="#fff" stroke-width="1.4" stroke-linecap="round" />
+
+                <!-- Ambient 3D Floor Shadow & Burgundy Light -->
+                <ellipse cx="210" cy="224" rx="185" ry="38" fill="url(#floorGlow)" />
+
+                <!-- 3D Pedestal Tier 1 (Bottom Beveled Disc) -->
+                <path d="M58 210v10c0 16 68 29 152 29s152-13 152-29v-10H58z" fill="#120004" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <ellipse cx="210" cy="210" rx="152" ry="28" fill="url(#pedestalRim)" />
+                <ellipse cx="210" cy="208" rx="146" ry="25" fill="url(#pedestalTop)" />
+
+                <!-- 3D Pedestal Tier 2 (Upper Glowing Platform) -->
+                <path d="M84 195v9c0 12 56 22 126 22s126-10 126-22v-9H84z" fill="#240008" />
+                <ellipse cx="210" cy="195" rx="126" ry="21" fill="url(#pedestalTop)" stroke="#ff8fa3" stroke-width="1.6" />
+                <ellipse cx="210" cy="195" rx="115" ry="17" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.9" />
+
+                <!-- 3D Stepped Base (Front + Right Extrusion) -->
+                <polygon points="104,185 304,185 316,177 116,177" fill="#3b000f" />
+                <rect x="104" y="185" width="200" height="11" rx="2" fill="url(#frontWall)" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" />
+                <polygon points="304,185 316,177 316,188 304,196" fill="url(#sideDepth)" />
+
+                <polygon points="116,173 292,173 304,166 128,166" fill="#4d0013" />
+                <rect x="116" y="173" width="176" height="12" rx="2" fill="url(#frontWall)" stroke="rgba(255,255,255,0.22)" stroke-width="0.8" />
+                <polygon points="292,173 304,166 304,177 292,185" fill="url(#sideDepth)" />
+
+                <!-- Recessed Temple Interior & 3D Side Wall -->
+                <rect x="128" y="96" width="152" height="77" fill="#0d0003" />
+                <polygon points="280,96 296,88 296,166 280,173" fill="url(#sideDepth)" stroke="rgba(255,255,255,0.14)" stroke-width="0.8" />
+
+                <!-- Vault Door / Center Glow -->
+                <rect x="188" y="122" width="32" height="51" rx="3" fill="#1f0008" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+                <circle cx="204" cy="147" r="7" fill="none" stroke="#ffccd8" stroke-width="1.4" />
+
+                <!-- 4 Cylindrical 3D Fluted Columns -->
+                <!-- Col 1 -->
+                <rect x="132" y="97" width="20" height="5" rx="1.5" fill="#d9a1af" />
+                <rect x="134" y="102" width="16" height="66" fill="url(#columnCyl)" />
+                <rect x="132" y="168" width="20" height="5" rx="1.5" fill="#5e0018" />
+                <!-- Col 2 -->
+                <rect x="168" y="97" width="20" height="5" rx="1.5" fill="#d9a1af" />
+                <rect x="170" y="102" width="16" height="66" fill="url(#columnCyl)" />
+                <rect x="168" y="168" width="20" height="5" rx="1.5" fill="#5e0018" />
+                <!-- Col 3 -->
+                <rect x="220" y="97" width="20" height="5" rx="1.5" fill="#d9a1af" />
+                <rect x="222" y="102" width="16" height="66" fill="url(#columnCyl)" />
+                <rect x="220" y="168" width="20" height="5" rx="1.5" fill="#5e0018" />
+                <!-- Col 4 -->
+                <rect x="256" y="97" width="20" height="5" rx="1.5" fill="#d9a1af" />
+                <rect x="258" y="102" width="16" height="66" fill="url(#columnCyl)" />
+                <rect x="256" y="168" width="20" height="5" rx="1.5" fill="#5e0018" />
+
+                <!-- 3D Architrave Beam -->
+                <rect x="114" y="84" width="180" height="13" rx="2" fill="url(#roofFront)" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" />
+                <polygon points="294,84 310,76 310,89 294,97" fill="url(#sideDepth)" />
+
+                <!-- 3D Pediment Roof (Extruded Right Slope + Front Gable) -->
+                <polygon points="204,26 222,19 322,76 304,84" fill="#2b000b" stroke="rgba(255,255,255,0.2)" stroke-width="0.9" />
+                <polygon points="104,84 204,26 304,84" fill="url(#roofFront)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+                <polygon points="126,79 204,36 282,79" fill="#160005" stroke="rgba(255,255,255,0.2)" stroke-width="0.9" />
+
+                <!-- Roof Emblem -->
+                <circle cx="204" cy="61" r="11.5" fill="#800020" stroke="#ffffff" stroke-width="1.3" />
+                <path d="M198 63l6-4 6 4M200 63v4M204 63v4M208 63v4M198 67h12" stroke="#fff" stroke-width="1.3" stroke-linecap="round" />
+
+                <!-- Floating 3D Orbital Nodes -->
+                <circle cx="72" cy="112" r="5" fill="url(#orbGrad)" />
+                <circle cx="348" cy="108" r="5" fill="url(#orbGrad)" />
+                <circle cx="54" cy="176" r="4.5" fill="url(#orbGrad)" />
+                <circle cx="366" cy="176" r="4.5" fill="url(#orbGrad)" />
               </svg>
             </div>
           </div>
@@ -338,9 +407,7 @@
       <section class="features-section" id="features">
         <div class="container">
           <div class="section-heading">
-            <span class="eyebrow">Platform Tour</span>
-            <h2>Everything you need for smarter Indian banking decisions</h2>
-            <p>Navigate through the five core modules of BankIQ.</p>
+            <h2>BankIQ &mdash; Explore, Compare, Understand and Make Smarter Financial Decisions.</h2>
           </div>
 
           <div class="feature-deck-toolbar">
