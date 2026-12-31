@@ -90,6 +90,33 @@ async function runClientUnitTests() {
   });
   assert.strictEqual(accountMeta.canonicalPath, '/account/security');
   assert.strictEqual(accountMeta.robots, 'noindex, nofollow');
+
+  const chatMeta = getRouteSeoMeta({
+    activeTab: 'chat',
+    selectedCardId: null,
+    cardPageContext: null,
+    legalPage: null,
+    isLanding: false,
+    isNotFound: false,
+    isAuthGate: false,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.strictEqual(chatMeta.canonicalPath, '/chat');
+
+  const signupMeta = getRouteSeoMeta({
+    activeTab: 'chat',
+    selectedCardId: null,
+    cardPageContext: null,
+    legalPage: null,
+    authRoute: 'signup',
+    isNotFound: false,
+    isAuthGate: true,
+    passwordRecoveryMode: false,
+    origin: 'https://bankiq.pages.dev',
+  });
+  assert.strictEqual(signupMeta.canonicalPath, '/signup');
+  assert.ok(signupMeta.title.includes('Create Account'));
   console.log('✅ Client SEO metadata unit tests passed');
 
   // 3. Client HTTP Error & Network Helpers

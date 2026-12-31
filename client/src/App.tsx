@@ -231,6 +231,8 @@ function AuthenticatedApp() {
       cardPageContext,
       legalPage,
       accountSection,
+      isLanding,
+      authRoute,
       isNotFound,
       isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && !isLanding && !legalPage && (passwordRecoveryMode || !user || Boolean(authRoute)),
       passwordRecoveryMode,

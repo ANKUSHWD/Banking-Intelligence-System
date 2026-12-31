@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /account/
+Disallow: /login
+Disallow: /signup
 
 Sitemap: https://bankiq.in/sitemap.xml

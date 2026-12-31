@@ -359,7 +359,7 @@ async function run() {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokA}` },
     });
-    assert.strictEqual(delRes.status, 200);
+    assert.strictEqual(delRes.status, 204);
     assert.strictEqual((await fetch(`${BASE_API}/chats/${chatId}`, { headers: { Authorization: `Bearer ${tokA}` } })).status, 404);
 
     // Non-admin user must receive 403 on global document mutations

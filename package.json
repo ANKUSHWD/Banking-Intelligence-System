@@ -17,6 +17,7 @@
     "test:phase6": "cd server && npm run test:phase6",
     "test:chunker": "cd server && npx tsx src/scripts/test-chunker.ts",
     "test:unit": "cd server && npx tsx src/scripts/test-chunker.ts && npx tsx src/scripts/test-unit.ts && npx tsx ../client/tests/lib.test.ts",
+    "test:e2e": "node client/tests/e2e-smoke.mjs",
     "test:db": "cd server && npm run test:db",
     "test:api": "cd server && npx tsx src/scripts/test-backend-audit.ts",
     "test:auth": "cd server && npx tsx src/scripts/test-auth-multitenant.ts",

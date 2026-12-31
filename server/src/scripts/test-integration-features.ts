@@ -368,9 +368,7 @@ async function run() {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userToken}` },
       body: JSON.stringify({ confirmation: 'DELETE', currentPassword: testPassword }),
     });
-    assert.strictEqual(accountDelRes.status, 200);
-    const delJson: any = await accountDelRes.json();
-    assert.strictEqual(delJson.deleted, true);
+    assert.strictEqual(accountDelRes.status, 204);
 
     const { data: lookupAfterDel } = await supabase.auth.admin.getUserById(created.user.id);
     assert.strictEqual(lookupAfterDel?.user ?? null, null, 'Deleted user must no longer exist in Supabase Auth');

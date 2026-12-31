@@ -22,7 +22,7 @@ import {
 import { validateUploadSecurity } from '../utils/upload-security.js';
 import { FinancialCalculator, RepaymentFrequency } from '../utils/financial-math.js';
 import { getPublicAuthConfig, supabase } from '../config/supabase.js';
-import { getAllCircuitBreakers } from '../utils/circuit-breaker.js';
+import { getAllCircuitBreakers, isCircuitOpenError } from '../utils/circuit-breaker.js';
 import { httpLatencyTracker } from '../utils/telemetry.js';
 import { BankingDocType } from '../types/index.js';
 
@@ -117,14 +117,17 @@ router.get('/health', async (req: Request, res: Response) => {
   const hasSupabaseUrl = Boolean(process.env.SUPABASE_URL);
   const conceptnetStatus = ConceptNetService.getStatus();
 
-  res.json({
-    status: 'healthy',
+  const circuitBreakers = getAllCircuitBreakers();
+  const hasOpenCircuit = circuitBreakers.some((cb) => cb.state === 'OPEN');
+
+  res.status(hasOpenCircuit ? 503 : 200).json({
+    status: hasOpenCircuit ? 'degraded' : 'healthy',
     platform: 'BankIQ Indian Banking Intelligence Platform',
     environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
     cacheBackend: CacheService.getBackendMode(),
     latency: httpLatencyTracker.getSummary(),
-    circuitBreakers: getAllCircuitBreakers(),
+    circuitBreakers,
     config: {
       geminiKeyConfigured: hasGeminiKey,
       supabaseConfigured: hasSupabaseUrl,
@@ -502,6 +505,11 @@ router.post('/chat', requireAuth, sensitiveAiLimiter, async (req: AuthenticatedR
     });
   } catch (error: any) {
     console.error('Chat endpoint error:', error);
+    if (isCircuitOpenError(error)) {
+      res.setHeader('Retry-After', String(error.retryAfterSeconds));
+      res.status(503).json({ error: error.message });
+      return;
+    }
     res.status(500).json({
       error: 'An error occurred while generating the banking intelligence response.',
     });
@@ -813,7 +821,7 @@ router.delete('/documents/:id', requireAdmin, sensitiveWriteLimiter, async (req:
       return;
     }
     await IngestionService.deleteDocument(docId);
-    res.json({ success: true, message: 'Document and associated vector chunks deleted successfully.' });
+    res.status(204).send();
   } catch (error: any) {
     console.error('Delete document error:', error);
     res.status(500).json({ error: 'Failed to delete document.' });
@@ -1208,6 +1216,11 @@ router.post('/cards/:id/benefit-conditions', requireAuth, sensitiveAiLimiter, as
     res.json(result);
   } catch (error: any) {
     console.error('Benefit conditions error:', error);
+    if (isCircuitOpenError(error)) {
+      res.setHeader('Retry-After', String(error.retryAfterSeconds));
+      res.status(503).json({ error: error.message });
+      return;
+    }
     res.status(500).json({ error: 'Failed to fetch benefit conditions.' });
   }
 });
@@ -1280,6 +1293,11 @@ router.post('/search/inspect', requireAuth, sensitiveAiLimiter, async (req: Requ
     res.json(inspection);
   } catch (error: any) {
     console.error('Search inspect error:', error);
+    if (isCircuitOpenError(error)) {
+      res.setHeader('Retry-After', String(error.retryAfterSeconds));
+      res.status(503).json({ error: error.message });
+      return;
+    }
     res.status(500).json({ error: 'Failed to inspect hybrid search.' });
   }
 });
@@ -1413,7 +1431,7 @@ router.delete('/chats/:id', requireAuth, sensitiveWriteLimiter, async (req: Auth
       res.status(404).json({ error: 'Conversation not found or access denied.' });
       return;
     }
-    res.json({ deleted: true });
+    res.status(204).send();
   } catch (error: any) {
     console.error('Delete chat error:', error);
     res.status(500).json({ error: 'Failed to delete conversation.' });
@@ -1529,10 +1547,7 @@ router.delete('/account', requireAuth, sensitiveWriteLimiter, async (req: Authen
     });
 
     res.setHeader('Cache-Control', 'private, no-store');
-    res.json({
-      deleted: true,
-      message: 'Account and all associated profile, image, and conversation data deleted permanently.',
-    });
+    res.status(204).send();
   } catch (error: any) {
     console.error('Delete account error:', error);
     const status = error instanceof AccountError ? error.status : 500;

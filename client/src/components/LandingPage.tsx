@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./landing.css";
 
 export interface LandingPageProps {
@@ -16,6 +16,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroInputRef = useRef<HTMLInputElement>(null);
+  const [activeModal, setActiveModal] = useState<"about" | "contact" | null>(null);
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
@@ -326,51 +327,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       });
     });
 
-    // 7. About / Contact Info Modal
-    const modal = root.querySelector<HTMLElement>("#infoModal");
-    const modalTitle = root.querySelector<HTMLElement>("#modalTitle");
-    const modalBody = root.querySelector<HTMLElement>("#modalBody");
-    const closeModalBtn = root.querySelector<HTMLButtonElement>("#closeModalBtn");
-
-    const MODAL_CONTENT: Record<string, { title: string; html: string }> = {
-      about: {
-        title: "About BankIQ",
-        html: `
-          <p>BankIQ is an Indian Banking Intelligence Platform combining hybrid semantic search, verified bank MITCs, RBI Master Directions, deterministic loan math, and OCR document analysis.</p>
-          <p>Currently indexing 21 Indian public and private sector banks alongside official RBI and DFS regulatory sources.</p>
-        `,
-      },
-      contact: {
-        title: "Contact & Grievance Support",
-        html: `
-          <p>For product questions, feedback, or DPDP Act 2023 data and privacy inquiries, reach the BankIQ operator at:</p>
-          <div class="modal-note"><strong>Email:</strong> privacy@bankiq.in (target acknowledgment within 7 business days)</div>
-        `,
-      },
-    };
-
-    const openModal = (key: string | null) => {
-      if (!key) return;
-      const data = MODAL_CONTENT[key];
-      if (!data || !modal || !modalTitle || !modalBody) return;
-      modalTitle.textContent = data.title;
-      modalBody.innerHTML = data.html;
-      modal.hidden = false;
-    };
-
-    const closeModal = () => {
-      if (modal) modal.hidden = true;
-    };
-
+    // 7. About / Contact Info Modal (React state + Escape key)
     root.querySelectorAll<HTMLElement>("[data-modal]").forEach((btn) => {
-      listen(btn, "click", () => openModal(btn.getAttribute("data-modal")));
-    });
-    listen(closeModalBtn, "click", closeModal);
-    listen(modal, "click", (e) => {
-      if (e.target === modal) closeModal();
+      listen(btn, "click", () => {
+        const key = btn.getAttribute("data-modal");
+        if (key === "about" || key === "contact") setActiveModal(key);
+      });
     });
     listen(window, "keydown", (e) => {
-      if ((e as KeyboardEvent).key === "Escape") closeModal();
+      if ((e as KeyboardEvent).key === "Escape") setActiveModal(null);
     });
 
     return () => {
@@ -1660,18 +1625,57 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </footer>
       
-          {/* Lightweight Standalone Info Modal */}
-          <div className="modal-backdrop" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          {/* Lightweight Info Modal */}
+          <div
+            className="modal-backdrop"
+            id="infoModal"
+            hidden={!activeModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
             <div className="modal-card">
               <div className="modal-header">
-                <h3 id="modalTitle">BankIQ</h3>
-                <button type="button" className="circle-nav-btn" id="closeModalBtn" aria-label="Close modal">
+                <h3 id="modalTitle">
+                  {activeModal === "about" ? "About BankIQ" : activeModal === "contact" ? "Contact & Grievance Support" : "BankIQ"}
+                </h3>
+                <button
+                  type="button"
+                  className="circle-nav-btn"
+                  id="closeModalBtn"
+                  aria-label="Close modal"
+                  onClick={() => setActiveModal(null)}
+                >
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
                   </svg>
                 </button>
               </div>
-              <div className="modal-body" id="modalBody"></div>
+              <div className="modal-body" id="modalBody">
+                {activeModal === "about" && (
+                  <>
+                    <p>
+                      BankIQ is an Indian Banking Intelligence Platform combining hybrid semantic search, verified bank MITCs, RBI Master Directions, deterministic loan math, and OCR document analysis.
+                    </p>
+                    <p>
+                      Currently indexing 21 Indian public and private sector banks alongside official RBI and DFS regulatory sources.
+                    </p>
+                  </>
+                )}
+                {activeModal === "contact" && (
+                  <>
+                    <p>
+                      For product questions, feedback, or DPDP Act 2023 data and privacy inquiries, reach the BankIQ operator at:
+                    </p>
+                    <div className="modal-note">
+                      <strong>Email:</strong> privacy@bankiq.in (target acknowledgment within 7 business days)
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
     </div>

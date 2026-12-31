@@ -310,7 +310,7 @@ async function runTests() {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokenA}` },
     });
-    assert.strictEqual(delOneRes.status, 200);
+    assert.strictEqual(delOneRes.status, 204);
 
     const delAllRes = await fetch(`${baseUrl}/chats`, {
       method: 'DELETE',
@@ -354,7 +354,7 @@ async function runTests() {
         currentPassword: passA,
       }),
     });
-    assert.strictEqual(delAcctOk.status, 200);
+    assert.strictEqual(delAcctOk.status, 204);
 
     const { data: lookupUserA } = await supabase.auth.admin.getUserById(userAId);
     assert.strictEqual(lookupUserA?.user ?? null, null, 'User A must be removed from auth.users');

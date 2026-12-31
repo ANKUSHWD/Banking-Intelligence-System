@@ -21,10 +21,18 @@ export interface CircuitBreakerSnapshot {
 }
 
 export class CircuitOpenError extends Error {
+  readonly retryAfterSeconds: number;
+
   constructor(name: string, retryAfterMs: number) {
-    super(`Upstream service '${name}' circuit is OPEN. Retry in ${Math.max(1, Math.ceil(retryAfterMs / 1000))}s.`);
+    const retrySec = Math.max(1, Math.ceil(retryAfterMs / 1000));
+    super(`Upstream service '${name}' circuit is OPEN. Retry in ${retrySec}s.`);
     this.name = 'CircuitOpenError';
+    this.retryAfterSeconds = retrySec;
   }
+}
+
+export function isCircuitOpenError(err: unknown): err is CircuitOpenError {
+  return err instanceof CircuitOpenError || (err instanceof Error && err.name === 'CircuitOpenError');
 }
 
 /**

@@ -11,7 +11,7 @@ import {
 } from '../../server/src/middleware/auth.middleware.js';
 import { createUserSupabaseClient, getPublicAuthConfig, supabase } from '../../server/src/config/supabase.js';
 import { CacheService } from '../../server/src/services/cache.service.js';
-import { getAllCircuitBreakers } from '../../server/src/utils/circuit-breaker.js';
+import { getAllCircuitBreakers, isCircuitOpenError } from '../../server/src/utils/circuit-breaker.js';
 import {
   exportOtlpSpan,
   httpLatencyTracker,
@@ -537,29 +537,35 @@ api.get('/health', (c) => {
   const hasGeminiKey = Boolean(geminiKey && geminiKey !== 'MISSING_API_KEY');
   const hasSupabaseUrl = Boolean(getEnv('SUPABASE_URL'));
 
-  return c.json({
-    status: 'healthy',
-    platform: 'BankIQ Indian Banking Intelligence Platform',
-    runtime: 'cloudflare-workers',
-    environment: getEnv('NODE_ENV') || 'production',
-    timestamp: new Date().toISOString(),
-    cacheBackend: CacheService.getBackendMode(),
-    latency: httpLatencyTracker.getSummary(),
-    circuitBreakers: getAllCircuitBreakers(),
-    config: {
-      geminiKeyConfigured: hasGeminiKey,
-      supabaseConfigured: hasSupabaseUrl,
-      embeddingModel: 'gemini-embedding-001 (768d)',
-      reasoningModel: 'gemini-3.5-flash',
-      conceptnet5: {
-        installed: false,
-        source: 'unavailable',
-        dbPath: '',
-        version: null,
-        edgesCount: 0,
+  const circuitBreakers = getAllCircuitBreakers();
+  const hasOpenCircuit = circuitBreakers.some((cb) => cb.state === 'OPEN');
+
+  return c.json(
+    {
+      status: hasOpenCircuit ? 'degraded' : 'healthy',
+      platform: 'BankIQ Indian Banking Intelligence Platform',
+      runtime: 'cloudflare-workers',
+      environment: getEnv('NODE_ENV') || 'production',
+      timestamp: new Date().toISOString(),
+      cacheBackend: CacheService.getBackendMode(),
+      latency: httpLatencyTracker.getSummary(),
+      circuitBreakers,
+      config: {
+        geminiKeyConfigured: hasGeminiKey,
+        supabaseConfigured: hasSupabaseUrl,
+        embeddingModel: 'gemini-embedding-001 (768d)',
+        reasoningModel: 'gemini-3.5-flash',
+        conceptnet5: {
+          installed: false,
+          source: 'unavailable',
+          dbPath: '',
+          version: null,
+          edgesCount: 0,
+        },
       },
     },
-  });
+    hasOpenCircuit ? 503 : 200
+  );
 });
 
 api.get('/auth/me', async (c) => {
@@ -790,6 +796,10 @@ api.post('/chat', async (c) => {
     });
   } catch (error: any) {
     console.error('Chat endpoint error:', error);
+    if (isCircuitOpenError(error)) {
+      c.header('Retry-After', String(error.retryAfterSeconds));
+      return c.json({ error: error.message }, 503);
+    }
     return c.json(
       { error: 'An error occurred while generating the banking intelligence response.' },
       500
@@ -1071,7 +1081,7 @@ api.delete('/documents/:id', async (c) => {
     const existing = await IngestionService.getDocument(docId);
     if (!existing) return c.json({ error: 'Document not found.' }, 404);
     await IngestionService.deleteDocument(docId);
-    return c.json({ success: true, message: 'Document and associated vector chunks deleted successfully.' });
+    return c.body(null, 204);
   } catch (error: any) {
     console.error('Delete document error:', error);
     return c.json({ error: 'Failed to delete document.' }, 500);
@@ -1453,6 +1463,10 @@ api.post('/cards/:id/benefit-conditions', async (c) => {
     return c.json(result);
   } catch (error: any) {
     console.error('Benefit conditions error:', error);
+    if (isCircuitOpenError(error)) {
+      c.header('Retry-After', String(error.retryAfterSeconds));
+      return c.json({ error: error.message }, 503);
+    }
     return c.json({ error: 'Failed to fetch benefit conditions.' }, 500);
   }
 });
@@ -1510,6 +1524,10 @@ api.post('/search/inspect', async (c) => {
     return c.json(inspection);
   } catch (error: any) {
     console.error('Search inspect error:', error);
+    if (isCircuitOpenError(error)) {
+      c.header('Retry-After', String(error.retryAfterSeconds));
+      return c.json({ error: error.message }, 503);
+    }
     return c.json({ error: 'Failed to inspect hybrid search.' }, 500);
   }
 });
@@ -1635,7 +1653,7 @@ api.delete('/chats/:id', async (c) => {
     }
     const deleted = await ChatHistoryService.deleteChat(c.get('userSupabase')!, c.get('authUser')!.id, chatId);
     if (!deleted) return c.json({ error: 'Conversation not found or access denied.' }, 404);
-    return c.json({ deleted: true });
+    return c.body(null, 204);
   } catch (error: any) {
     return c.json({ error: error?.message || 'Failed to delete conversation.' }, 500);
   }
@@ -1790,10 +1808,7 @@ api.delete('/account', async (c) => {
     });
 
     c.header('Cache-Control', 'private, no-store');
-    return c.json({
-      deleted: true,
-      message: 'Account and all associated profile, image, and conversation data deleted permanently.',
-    });
+    return c.body(null, 204);
   } catch (error: any) {
     console.error('Delete account error:', error);
     const status = error instanceof AccountError ? (error.status as any) : 500;

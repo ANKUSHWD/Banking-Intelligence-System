@@ -16,6 +16,8 @@ export function getRouteSeoMeta(params: {
   cardPageContext: PageContextInfo | null;
   legalPage?: 'privacy' | 'terms' | null;
   accountSection?: AccountSection | null;
+  isLanding?: boolean;
+  authRoute?: 'login' | 'signup' | null;
   isNotFound: boolean;
   isAuthGate: boolean;
   passwordRecoveryMode: boolean;
@@ -27,6 +29,8 @@ export function getRouteSeoMeta(params: {
     cardPageContext,
     legalPage,
     accountSection,
+    isLanding = false,
+    authRoute = null,
     isNotFound,
     isAuthGate,
     passwordRecoveryMode,
@@ -56,11 +60,18 @@ export function getRouteSeoMeta(params: {
   }
 
   if (isAuthGate) {
+    const isSignup = authRoute === 'signup';
     return {
-      title: passwordRecoveryMode ? 'Reset Password | BankIQ' : 'Sign In | BankIQ',
-      description: 'Sign in to access your persistent BankIQ Indian banking conversations and document intelligence.',
+      title: passwordRecoveryMode
+        ? 'Reset Password | BankIQ'
+        : isSignup
+        ? 'Create Account | BankIQ'
+        : 'Sign In | BankIQ',
+      description: isSignup
+        ? 'Create a BankIQ account to save banking conversations, compare cards, and analyze official documents.'
+        : 'Sign in to access your persistent BankIQ Indian banking conversations and document intelligence.',
       robots: 'noindex, nofollow',
-      canonicalPath: '/login',
+      canonicalPath: isSignup ? '/signup' : '/login',
       jsonLd: null,
     };
   }
@@ -148,6 +159,17 @@ export function getRouteSeoMeta(params: {
         'Upload official banking PDFs for pgvector chunking, inspect indexed MITC passages, and test dense + sparse hybrid search scores.',
       robots: 'index, follow',
       canonicalPath: '/documents',
+      jsonLd: null,
+    };
+  }
+
+  if (!isLanding && activeTab === 'chat') {
+    return {
+      title: 'BankIQ AI Assistant — Indian Banking Q&A | BankIQ',
+      description:
+        'Ask BankIQ AI about Indian credit cards, loans, RBI circulars, and bank MITC clauses with verified citations.',
+      robots: 'index, follow',
+      canonicalPath: '/chat',
       jsonLd: null,
     };
   }
