@@ -579,26 +579,29 @@
               </div>
             </article>
 
-            <!-- 2. AI Assistant -->
+            <!-- 2. BankIQ AI -->
             <article class="feature-chapter" id="feature-ai" data-chapter="1" data-num="02">
               <div class="feature-chapter-body">
-                <span class="page-counter">02 &bull; AI Assistant</span>
-                <h3>Conversational Banking Intelligence</h3>
+                <span class="page-counter">02 &bull; BankIQ AI</span>
+                <h3>Meet Your Personal AI Banking Assistant.</h3>
                 <p class="feature-lead">
-                  Ask complex questions about Indian cards, loans, fees, or RBI guidelines in natural language and inspect every supporting source.
+                  Ask anything about banking. Understand everything that matters.
                 </p>
                 <p class="feature-desc">
-                  Whether you type in English, Hindi, or Hinglish, BankIQ's query reformulator maps everyday phrasing into formal banking terms before querying the hybrid index. Every factual statement carries clickable source references showing the bank name, product, page number, effective date, and verbatim excerpt.
+                  BankIQ AI is your intelligent banking companion, designed to answer questions related to Indian banking, credit cards, loans, banking policies, financial products, charges, eligibility and more.
                 </p>
-                <ul class="check-list">
-                  <li><strong>Multilingual Reformulation:</strong> Understands English, Hindi, and Hinglish banking queries seamlessly</li>
-                  <li><strong>Clickable Source Attribution:</strong> Inspect exact `[Bank, Product]` MITC clauses and official URLs</li>
-                  <li><strong>Built-In Guardrails &amp; Failover:</strong> Prompt-injection protection, rate limiting, and dynamic model failover</li>
-                  <li><strong>DPDP-Aligned Privacy:</strong> Account-isolated chat history with one-click export and permanent deletion</li>
-                </ul>
+                <p class="feature-desc">
+                  Understanding banking shouldn&rsquo;t require professional financial knowledge. Sometimes, all you need is someone who can explain a complicated banking concept, clarify a credit card benefit or help you understand a financial decision. You don&rsquo;t need to search using complicated financial terminology. Simply ask your question in natural language, just as you would ask another person.
+                </p>
+                <p class="feature-desc">
+                  BankIQ AI aims to provide answers grounded in relevant banking information rather than simply producing generic responses.
+                </p>
+                <p class="feature-desc">
+                  Where supporting information is available, users should be able to explore relevant sources, official documents and references to better understand the answer.
+                </p>
                 <div class="chapter-actions">
                   <button type="button" class="btn btn-primary" data-modal="get-started">
-                    Try AI Assistant
+                    Try BankIQ AI
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
@@ -607,46 +610,30 @@
               </div>
 
               <div class="feature-chapter-visual">
-                <div class="spot-workspace feature-workspace-lg">
-                  <div class="sw-topbar">
-                    <div class="sw-brand">
-                      <span class="sw-dots"><i></i><i></i><i></i></span>
-                      <span class="sw-logo">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                          <path d="M4 10L12 5l8 5H4z" stroke-linejoin="round" />
-                          <path d="M7 10v7M10.5 10v7M13.5 10v7M17 10v7M4 19h16" stroke-linecap="round" />
-                        </svg>
-                      </span>
-                      <span class="sw-title">
-                        <strong>Bank<b>IQ</b></strong>
-                        <small>Indian Banking Intelligence Platform</small>
-                      </span>
-                    </div>
-                    <span class="sw-user"><i>U</i>User</span>
+                <div class="ai-tiles-grid">
+                  <div class="ai-3d-tile">
+                    <h4>Ask banking-related questions</h4>
+                    <p>Get assistance with everyday banking questions, including account-related concepts, banking services, financial terminology, charges and policies.</p>
                   </div>
-                  <div class="sw-body">
-                    <div class="sw-heading">Ready to explore Indian banking?</div>
-                    <div class="sw-input">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.49 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78" stroke-linecap="round" />
-                      </svg>
-                      <span id="aiPromptActive">Compare HDFC Regalia Gold vs SBI Cashback Card for &#8377;4L spend</span>
-                      <span class="sw-send">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linejoin="round" />
-                        </svg>
-                      </span>
-                    </div>
-                    <div class="sw-reply" id="aiReplyPreview">
-                      <strong>Cited Preview [HDFC Bank, Regalia Gold MITC]</strong>
-                      <p>Annual fee of Rs. 2,500 is waived on Rs. 4,00,000 annual spend; 2% forex markup applies.</p>
-                    </div>
-                    <div class="sw-prompts sw-prompts-interactive">
-                      <button type="button" class="is-active" data-ai-q="Compare HDFC Regalia Gold vs SBI Cashback Card for ₹4L spend" data-ai-cite="Cited Preview [HDFC Bank, Regalia Gold MITC]" data-ai-ans="Annual fee of Rs. 2,500 is waived on Rs. 4,00,000 annual spend; 2% forex markup applies."><span>Credit Card</span><p>Compare HDFC Regalia Gold vs SBI Cashback Card for &#8377;4L spend</p></button>
-                      <button type="button" data-ai-q="Can my bank charge a foreclosure fee on my floating-rate home loan?" data-ai-cite="Cited Preview [RBI Credit Facilities Directions, 2025]" data-ai-ans="Zero foreclosure/prepayment penalty on floating-rate term loans sanctioned to individual borrowers."><span>RBI Rule</span><p>Can my bank charge a foreclosure fee on my floating-rate home loan?</p></button>
-                      <button type="button" data-ai-q="₹30 lakh home loan at 8.75% for 20 years — what is my EMI?" data-ai-cite="Deterministic Formula Engine [E = P·r·(1+r)^n / ((1+r)^n - 1)]" data-ai-ans="Monthly EMI: Rs. 26,511 · Total Interest: Rs. 33,62,727 over 240 months."><span>EMI</span><p>&#8377;30 lakh home loan at 8.75% for 20 years &mdash; what is my EMI?</p></button>
-                      <button type="button" data-ai-q="How much is 25,000 HDFC Reward Points worth for flights?" data-ai-cite="Cited Preview [HDFC Bank, Regalia Gold Rewards]" data-ai-ans="Up to Rs. 12,500 value on flight redemptions via SmartBuy at Rs. 0.50 per point."><span>Rewards</span><p>How much is 25,000 HDFC Reward Points worth for flights?</p></button>
-                    </div>
+                  <div class="ai-3d-tile">
+                    <h4>Understand credit cards</h4>
+                    <p>Ask about annual fees, joining fees, reward points, cashback, eligibility, benefits, exclusions and important conditions associated with credit cards.</p>
+                  </div>
+                  <div class="ai-3d-tile">
+                    <h4>Explore loans and borrowing</h4>
+                    <p>Understand different loan categories, interest rates, repayment concepts, EMI calculations, eligibility conditions and associated charges.</p>
+                  </div>
+                  <div class="ai-3d-tile">
+                    <h4>Understand complicated banking</h4>
+                    <p>Get simpler explanations of financial terms, banking conditions and policies without having to understand complicated financial language.</p>
+                  </div>
+                  <div class="ai-3d-tile">
+                    <h4>Explore banking policies</h4>
+                    <p>Ask questions about relevant Indian banking rules, regulations and policies, with supporting information where available.</p>
+                  </div>
+                  <div class="ai-3d-tile">
+                    <h4>One to one conversation</h4>
+                    <p>Maintain conversations, revisit previous discussions and continue exploring a banking topic without starting your research from scratch.</p>
                   </div>
                 </div>
               </div>
@@ -658,16 +645,17 @@
                 <span class="page-counter">03 &bull; Card Explorer</span>
                 <h3>Indian Credit &amp; Debit Card Intelligence</h3>
                 <p class="feature-lead">
-                  Explore cards across 20 issuing banks, uncover hidden exclusions, and compare up to three cards side-by-side in seconds.
+                  Explore, compare and understand credit &amp; debit cards beyond their advertisements.
                 </p>
                 <p class="feature-desc">
-                  Filter cards by spending category (Travel, Shopping, Cashback, Premium, Fuel &amp; Co-branded, UPI &amp; Secured) or by bank sector (Private vs. Public). Inspect verified fee waivers, forex markups, lounge quotas, and non-accrual exclusions before you apply—or launch a pre-filled AI question directly from any card.
+                  A card that looks attractive at first may not fit your spending habits. BankIQ Card Explorer brings verified credit and debit card details from Indian banks together in one place&mdash;so you look past promotional headlines and focus on the features that actually matter.
                 </p>
-                <ul class="check-list">
-                  <li><strong>3-Card Side-by-Side Matrix:</strong> Compare joining fees, annual charges, and spend waiver thresholds</li>
-                  <li><strong>Forex &amp; Lounge Breakdown:</strong> Verify foreign currency markup %, domestic quarterly &amp; international lounge visits</li>
-                  <li><strong>Reward Rate &amp; Exclusions:</strong> Check point values plus rent, fuel, wallet, and utility non-accrual rules</li>
-                  <li><strong>One-Click Ask BankIQ:</strong> Jump straight from a card detail view into cited AI follow-up questions</li>
+                <ul class="dot-list dot-list-grid">
+                  <li><strong>Discover cards</strong>Find cards matched to your banking needs across the supported card catalogue.</li>
+                  <li><strong>Compare cards</strong>See meaningful differences side-by-side instead of promotional headlines.</li>
+                  <li><strong>Understand all charges</strong>Spot joining fees, annual charges, and hidden costs before you apply.</li>
+                  <li><strong>Explore rewards &amp; benefits</strong>Check reward rates, cashback, redemption value, caps, and exclusions.</li>
+                  <li class="dot-list-span"><strong>Understand terms &amp; conditions</strong>Read simplified explanations alongside original clauses and supporting references.</li>
                 </ul>
                 <div class="chapter-actions">
                   <button type="button" class="btn btn-primary" data-modal="get-started">

@@ -1118,7 +1118,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("features-bg.jpg") center top / 100% auto repeat-y;
+  background: url("features-bg.jpg") center center / cover no-repeat fixed;
   opacity: 0.78;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
@@ -1127,7 +1127,7 @@ button {
 
 .feature-chapters {
   display: grid;
-  gap: 3.5rem;
+  gap: 2.75rem;
 }
 
 .feature-chapter {
@@ -1138,7 +1138,7 @@ button {
   grid-template-columns: 1.06fr 0.94fr;
   align-items: center;
   gap: 3.25rem;
-  padding: 2.5rem 0;
+  padding: 1.75rem 0;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -1185,9 +1185,30 @@ button {
   gap: 2.5rem;
 }
 
+#feature-ai {
+  grid-template-columns: 0.92fr 1.18fr;
+  gap: 3.5rem;
+}
+
+#feature-ai .feature-chapter-visual {
+  justify-items: start;
+}
+
+#feature-cards {
+  grid-template-columns: 1.32fr 0.78fr;
+  gap: 3rem;
+}
+
 @media (min-width: 1260px) {
-  #feature-overview .feature-chapter-body {
-    margin-left: -2.5rem;
+  #feature-overview .feature-chapter-body,
+  #feature-cards .feature-chapter-body {
+    margin-left: -2.25rem;
+  }
+  #feature-ai .feature-chapter-visual {
+    margin-left: -4.25rem;
+  }
+  #feature-ai .feature-chapter-body {
+    margin-right: -2.25rem;
   }
 }
 
@@ -1335,6 +1356,49 @@ button {
   transform: rotate(-45deg);
 }
 
+.dot-list {
+  list-style: none;
+  margin: 0 0 1.45rem;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dot-list-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem 1.5rem;
+}
+
+.dot-list li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.dot-list li strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #ffffff;
+  margin-bottom: 0.15rem;
+}
+
+.dot-list-span {
+  grid-column: 1 / -1;
+}
+
+.dot-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
 /* Borderless Floating Visual Stage */
 .feature-chapter-visual {
   position: relative;
@@ -1457,6 +1521,64 @@ button {
 .dot-amber { background: #f59e0b; }
 .dot-emerald { background: #10b981; }
 .dot-violet { background: #8b5cf6; }
+
+/* 6 Square 3D Tiles Grid (Chapter 2: BankIQ AI) */
+.ai-tiles-grid {
+  width: 100%;
+  max-width: 485px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.85rem;
+  row-gap: 0.75rem;
+}
+
+.ai-3d-tile {
+  aspect-ratio: 1 / 1;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background: url("tile-3d-bg.jpg") center / cover no-repeat;
+  border: 1px solid rgba(255, 204, 216, 0.24);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.42rem;
+  text-align: left;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ai-3d-tile::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8fa3, #800020);
+  margin-bottom: 0.1rem;
+}
+
+.ai-3d-tile:hover {
+  transform: translateY(-4px) scale(1.015);
+  border-color: rgba(255, 204, 216, 0.55);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(128, 0, 32, 0.38);
+}
+
+.ai-3d-tile h4 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.ai-3d-tile p {
+  margin: 0;
+  font-size: 0.69rem;
+  line-height: 1.44;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
 
 /* Interactive Visual Enhancements across the 5 Chapters */
 .arch-step {
@@ -2521,12 +2643,24 @@ button {
 @media (max-width: 960px) {
   .feature-chapter,
   .feature-chapter:nth-child(even),
-  #feature-overview {
+  #feature-overview,
+  #feature-ai,
+  #feature-cards {
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
-  #feature-overview .feature-chapter-body {
+  #feature-overview .feature-chapter-body,
+  #feature-cards .feature-chapter-body,
+  #feature-ai .feature-chapter-visual,
+  #feature-ai .feature-chapter-body {
     margin-left: 0;
+    margin-right: 0;
+  }
+  #feature-ai .feature-chapter-visual {
+    justify-items: center;
+  }
+  .ai-tiles-grid {
+    width: 100%;
   }
   .feature-chapter:nth-child(even) .feature-chapter-visual {
     order: 0;
@@ -2585,6 +2719,16 @@ button {
 }
 
 @media (max-width: 520px) {
+  .dot-list-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-tiles-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-3d-tile {
+    aspect-ratio: auto;
+    min-height: 150px;
+  }
   .spec-grid {
     grid-template-columns: 1fr;
   }
