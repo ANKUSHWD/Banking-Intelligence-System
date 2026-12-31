@@ -10,7 +10,10 @@ import { AuthProvider, useAuth } from './contexts/AuthContext.js';
 import { AccountProvider, type AccountSection } from './contexts/AccountContext.js';
 import { AppearanceProvider } from './contexts/AppearanceContext.js';
 import { getRouteSeoMeta } from './lib/seo.js';
+import { sanitizeRedirectPath } from './lib/url.js';
 import { useTranslation } from './lib/i18n.js';
+
+const LandingPage = lazyWithRetry(() => import('./components/LandingPage.js').then((m) => ({ default: m.LandingPage })));
 
 const ChatAssistant = lazyWithRetry(() => import('./components/ChatAssistant.js').then((m) => ({ default: m.ChatAssistant })));
 const CardExplorer = lazyWithRetry(() => import('./components/CardExplorer.js').then((m) => ({ default: m.CardExplorer })));
@@ -48,7 +51,6 @@ const RouteFallback = () => (
 const AUTH_PAUSED_FOR_TESTING = false;
 
 const PATH_TO_TAB: Record<string, ActiveTab> = {
-  '/': 'chat',
   '/chat': 'chat',
   '/cards': 'cards',
   '/loans': 'loans',
@@ -70,6 +72,8 @@ const ACCOUNT_PATHS: Record<string, AccountSection> = {
 
 function resolveRouteState(rawPath: string): {
   pathname: string;
+  isLanding: boolean;
+  authRoute: 'login' | 'signup' | null;
   tab: ActiveTab;
   cardId: string | null;
   legalPage: LegalSection | null;
@@ -77,23 +81,38 @@ function resolveRouteState(rawPath: string): {
   isNotFound: boolean;
 } {
   const pathname = normalizePathname(rawPath);
+  if (pathname === '/') {
+    return { pathname, isLanding: true, authRoute: null, tab: 'chat', cardId: null, legalPage: null, accountSection: null, isNotFound: false };
+  }
+  if (pathname === '/login' || pathname === '/signup') {
+    return {
+      pathname,
+      isLanding: false,
+      authRoute: pathname === '/signup' ? 'signup' : 'login',
+      tab: 'chat',
+      cardId: null,
+      legalPage: null,
+      accountSection: null,
+      isNotFound: false,
+    };
+  }
   if (pathname === '/privacy') {
-    return { pathname, tab: 'chat', cardId: null, legalPage: 'privacy', accountSection: null, isNotFound: false };
+    return { pathname, isLanding: false, authRoute: null, tab: 'chat', cardId: null, legalPage: 'privacy', accountSection: null, isNotFound: false };
   }
   if (pathname === '/terms') {
-    return { pathname, tab: 'chat', cardId: null, legalPage: 'terms', accountSection: null, isNotFound: false };
+    return { pathname, isLanding: false, authRoute: null, tab: 'chat', cardId: null, legalPage: 'terms', accountSection: null, isNotFound: false };
   }
   if (pathname in ACCOUNT_PATHS) {
-    return { pathname, tab: 'chat', cardId: null, legalPage: null, accountSection: ACCOUNT_PATHS[pathname], isNotFound: false };
+    return { pathname, isLanding: false, authRoute: null, tab: 'chat', cardId: null, legalPage: null, accountSection: ACCOUNT_PATHS[pathname], isNotFound: false };
   }
   const cardMatch = pathname.match(UUID_PATH_REGEX);
   if (cardMatch) {
-    return { pathname, tab: 'cards', cardId: cardMatch[1], legalPage: null, accountSection: null, isNotFound: false };
+    return { pathname, isLanding: false, authRoute: null, tab: 'cards', cardId: cardMatch[1], legalPage: null, accountSection: null, isNotFound: false };
   }
   if (pathname in PATH_TO_TAB) {
-    return { pathname, tab: PATH_TO_TAB[pathname], cardId: null, legalPage: null, accountSection: null, isNotFound: false };
+    return { pathname, isLanding: false, authRoute: null, tab: PATH_TO_TAB[pathname], cardId: null, legalPage: null, accountSection: null, isNotFound: false };
   }
-  return { pathname, tab: 'chat', cardId: null, legalPage: null, accountSection: null, isNotFound: true };
+  return { pathname, isLanding: false, authRoute: null, tab: 'chat', cardId: null, legalPage: null, accountSection: null, isNotFound: true };
 }
 
 function AuthenticatedApp() {
@@ -103,6 +122,11 @@ function AuthenticatedApp() {
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
   const [pathname, setPathname] = useState<string>(initialRoute.pathname);
+  const [search, setSearch] = useState<string>(
+    typeof window !== 'undefined' ? window.location.search : ''
+  );
+  const [isLanding, setIsLanding] = useState<boolean>(initialRoute.isLanding);
+  const [authRoute, setAuthRoute] = useState<'login' | 'signup' | null>(initialRoute.authRoute);
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(initialRoute.cardId);
   const [legalPage, setLegalPage] = useState<LegalSection | null>(initialRoute.legalPage);
@@ -128,22 +152,75 @@ function AuthenticatedApp() {
 
   const isNotFound = resolveRouteState(pathname).isNotFound;
 
+  const applyRouteFromLocation = useCallback((rawPathname: string, rawSearch: string) => {
+    const next = resolveRouteState(rawPathname);
+    setPathname(next.pathname);
+    setSearch(rawSearch);
+    setIsLanding(next.isLanding);
+    setAuthRoute(next.authRoute);
+    setActiveTab(next.tab);
+    setSelectedCardId(next.cardId);
+    setLegalPage(next.legalPage);
+    setAccountSection(next.accountSection);
+    if (!next.cardId) {
+      setCardPageContext(null);
+      setPopupSignal(null);
+    }
+  }, []);
+
   useEffect(() => {
     const onPopState = () => {
-      const next = resolveRouteState(window.location.pathname);
-      setPathname(next.pathname);
-      setActiveTab(next.tab);
-      setSelectedCardId(next.cardId);
-      setLegalPage(next.legalPage);
-      setAccountSection(next.accountSection);
-      if (!next.cardId) {
-        setCardPageContext(null);
-        setPopupSignal(null);
-      }
+      applyRouteFromLocation(window.location.pathname, window.location.search);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [applyRouteFromLocation]);
+
+  const navigateToPath = useCallback(
+    (rawTarget: string, replace = false) => {
+      if (typeof window === 'undefined') return;
+      const parsed = new URL(rawTarget, window.location.origin);
+      const nextFull = `${normalizePathname(parsed.pathname)}${parsed.search}${parsed.hash}`;
+      const currentFull = `${normalizePathname(window.location.pathname)}${window.location.search}${window.location.hash}`;
+      if (currentFull !== nextFull) {
+        if (replace) {
+          window.history.replaceState({}, '', nextFull);
+        } else {
+          window.history.pushState({}, '', nextFull);
+        }
+      }
+      applyRouteFromLocation(parsed.pathname, parsed.search);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [applyRouteFromLocation]
+  );
+
+  // If already authenticated on /login or /signup, redirect to the preserved internal destination
+  useEffect(() => {
+    if (!AUTH_PAUSED_FOR_TESTING && !loading && user && !passwordRecoveryMode && authRoute) {
+      const rawRedirect = new URLSearchParams(search).get('redirect');
+      const target = sanitizeRedirectPath(rawRedirect, '/chat');
+      navigateToPath(target, true);
+    }
+  }, [user, loading, passwordRecoveryMode, authRoute, search, navigateToPath]);
+
+  // Consume ?q=... on /chat once authenticated and pass to ChatAssistant
+  useEffect(() => {
+    if ((!AUTH_PAUSED_FOR_TESTING && (!user || loading)) || isLanding || authRoute || activeTab !== 'chat') {
+      return;
+    }
+    const params = new URLSearchParams(search);
+    const q = params.get('q')?.trim();
+    if (!q) return;
+    setQueuedPrompt({ id: Date.now() + Math.random(), text: q });
+    params.delete('q');
+    const nextSearch = params.toString();
+    const nextUrl = `/chat${nextSearch ? `?${nextSearch}` : ''}`;
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, '', nextUrl);
+    }
+    setSearch(nextSearch ? `?${nextSearch}` : '');
+  }, [user, loading, isLanding, authRoute, activeTab, search]);
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -155,7 +232,7 @@ function AuthenticatedApp() {
       legalPage,
       accountSection,
       isNotFound,
-      isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && !legalPage && (passwordRecoveryMode || !user),
+      isAuthGate: !AUTH_PAUSED_FOR_TESTING && !loading && !isLanding && !legalPage && (passwordRecoveryMode || !user || Boolean(authRoute)),
       passwordRecoveryMode,
       origin: window.location.origin,
     });
@@ -197,7 +274,10 @@ function AuthenticatedApp() {
     if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
       window.history.pushState({ cardId }, '', nextPath);
       setPathname(nextPath);
+      setSearch('');
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setPopupSignal(null);
     setAccountSection(null);
     setSelectedCardId(cardId);
@@ -207,7 +287,10 @@ function AuthenticatedApp() {
     if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== '/cards') {
       window.history.pushState({}, '', '/cards');
       setPathname('/cards');
+      setSearch('');
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setSelectedCardId(null);
     setCardPageContext(null);
     setPopupSignal(null);
@@ -216,14 +299,17 @@ function AuthenticatedApp() {
   // Returning directly to Banking Assistant from another tab starts a fresh chat,
   // while keeping previous conversations in the left history sidebar.
   const handleSelectTab = (nextTab: ActiveTab) => {
-    const nextPath = nextTab === 'chat' ? '/' : `/${nextTab}`;
+    const nextPath = `/${nextTab}`;
     if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
       window.history.pushState({}, '', nextPath);
       setPathname(nextPath);
+      setSearch('');
     }
-    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound && !legalPage && !accountSection) {
+    if (nextTab === 'chat' && activeTab !== 'chat' && !isNotFound && !legalPage && !accountSection && !isLanding) {
       setNewChatOnReturnNonce((n) => n + 1);
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setLegalPage(null);
     setAccountSection(null);
     setSelectedCardId(null);
@@ -237,7 +323,10 @@ function AuthenticatedApp() {
     if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
       window.history.pushState({ accountSection: section }, '', nextPath);
       setPathname(nextPath);
+      setSearch('');
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setLegalPage(null);
     setSelectedCardId(null);
     setCardPageContext(null);
@@ -250,20 +339,35 @@ function AuthenticatedApp() {
     if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== nextPath) {
       window.history.pushState({ legalPage: section }, '', nextPath);
       setPathname(nextPath);
+      setSearch('');
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setAccountSection(null);
     setLegalPage(section);
     setSelectedCardId(null);
     setPopupSignal(null);
   };
 
+  const handleOpenAuth = useCallback(
+    (mode: 'login' | 'signup', redirectTo?: string) => {
+      const safeDest = sanitizeRedirectPath(redirectTo, '/chat');
+      const target = safeDest === '/chat' ? `/${mode}` : `/${mode}?redirect=${encodeURIComponent(safeDest)}`;
+      navigateToPath(target);
+    },
+    [navigateToPath]
+  );
+
   // Following up from Card Explorer or Loan Calculator appends to the current active chat
   // so previous questions and answers remain visible in that conversation.
   const enqueuePromptToChat = (question: string) => {
-    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== '/') {
-      window.history.pushState({}, '', '/');
-      setPathname('/');
+    if (typeof window !== 'undefined' && normalizePathname(window.location.pathname) !== '/chat') {
+      window.history.pushState({}, '', '/chat');
+      setPathname('/chat');
+      setSearch('');
     }
+    setIsLanding(false);
+    setAuthRoute(null);
     setAccountSection(null);
     setSelectedCardId(null);
     setCardPageContext(null);
@@ -297,12 +401,38 @@ function AuthenticatedApp() {
               <LegalPage
                 section={legalPage}
                 onSelectSection={handleOpenLegal}
-                onBack={() => handleSelectTab('chat')}
+                onBack={() => navigateToPath(user ? '/chat' : '/')}
               />
             </Suspense>
           </ErrorBoundary>
         </main>
       </div>
+    );
+  }
+
+  if (!AUTH_PAUSED_FOR_TESTING && passwordRecoveryMode) {
+    return (
+      <ErrorBoundary resetKey="recovery">
+        <Suspense fallback={<RouteFallback />}>
+          <AuthPages initialMode="update_password" onOpenLegal={handleOpenLegal} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Public landing page at /
+  if (isLanding) {
+    return (
+      <ErrorBoundary resetKey="landing">
+        <Suspense fallback={<RouteFallback />}>
+          <LandingPage
+            isAuthenticated={Boolean(user)}
+            onNavigateApp={(target) => navigateToPath(target)}
+            onOpenAuth={handleOpenAuth}
+            onOpenLegal={handleOpenLegal}
+          />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
@@ -316,21 +446,19 @@ function AuthenticatedApp() {
       );
     }
 
-    if (passwordRecoveryMode) {
+    if (!user || authRoute) {
+      const intendedDestination = authRoute
+        ? sanitizeRedirectPath(new URLSearchParams(search).get('redirect'), '/chat')
+        : sanitizeRedirectPath(`${pathname}${search}`, '/chat');
       return (
-        <ErrorBoundary resetKey="recovery">
+        <ErrorBoundary resetKey={`auth-${authRoute || 'gate'}`}>
           <Suspense fallback={<RouteFallback />}>
-            <AuthPages initialMode="update_password" onOpenLegal={handleOpenLegal} />
-          </Suspense>
-        </ErrorBoundary>
-      );
-    }
-
-    if (!user) {
-      return (
-        <ErrorBoundary resetKey="auth">
-          <Suspense fallback={<RouteFallback />}>
-            <AuthPages onOpenLegal={handleOpenLegal} />
+            <AuthPages
+              initialMode={authRoute || 'login'}
+              redirectTo={intendedDestination}
+              onBackToHome={() => navigateToPath('/')}
+              onOpenLegal={handleOpenLegal}
+            />
           </Suspense>
         </ErrorBoundary>
       );
@@ -380,7 +508,7 @@ function AuthenticatedApp() {
             </p>
             <button
               type="button"
-              onClick={() => handleSelectTab('chat')}
+              onClick={() => navigateToPath(user ? '/chat' : '/')}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold shadow-md shadow-sky-500/20 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />

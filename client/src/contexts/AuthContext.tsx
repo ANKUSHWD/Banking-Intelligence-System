@@ -2,6 +2,38 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import type { Session, User } from '@supabase/supabase-js';
 import { clearAllAuthStorage, getSupabaseClient, isGithubOAuthEnabled, isGoogleOAuthEnabled, setRememberSession } from '../lib/supabase.js';
 import { SESSION_EXPIRED_EVENT } from '../lib/http.js';
+import { sanitizeRedirectPath } from '../lib/url.js';
+
+const AUTH_REDIRECT_STORAGE_KEY = 'bankiq-auth-redirect';
+
+function persistAuthRedirect(path?: string): string {
+  const safePath = sanitizeRedirectPath(path, '/chat');
+  try {
+    sessionStorage.setItem(AUTH_REDIRECT_STORAGE_KEY, safePath);
+  } catch {
+    // ignore storage errors
+  }
+  return safePath;
+}
+
+function consumeAuthRedirect(): string | null {
+  try {
+    const raw = sessionStorage.getItem(AUTH_REDIRECT_STORAGE_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(AUTH_REDIRECT_STORAGE_KEY);
+    return sanitizeRedirectPath(raw, '/chat');
+  } catch {
+    return null;
+  }
+}
+
+function clearAuthRedirect(): void {
+  try {
+    sessionStorage.removeItem(AUTH_REDIRECT_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -12,12 +44,12 @@ interface AuthContextValue {
   githubOAuthEnabled: boolean;
   authConfigError: string | null;
   signIn: (email: string, password: string, rememberSession: boolean) => Promise<void>;
-  signUp: (fullName: string, email: string, password: string) => Promise<{ needsEmailVerification: boolean }>;
-  signInWithGoogle: (loginHint?: string) => Promise<string | null>;
-  signInWithGithub: () => Promise<string | null>;
+  signUp: (fullName: string, email: string, password: string, redirectPath?: string) => Promise<{ needsEmailVerification: boolean }>;
+  signInWithGoogle: (loginHint?: string, redirectPath?: string) => Promise<string | null>;
+  signInWithGithub: (redirectPath?: string) => Promise<string | null>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
-  resendVerification: (email: string) => Promise<void>;
+  resendVerification: (email: string, redirectPath?: string) => Promise<void>;
   signOut: (options?: { localOnly?: boolean; global?: boolean }) => Promise<void>;
   refreshUser: () => Promise<User | null>;
   getAccessToken: () => Promise<string | null>;
@@ -87,16 +119,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setAuthConfigError(urlError.replace(/\+/g, ' '));
         }
 
-        // Scrub OAuth/recovery params (?code=, #access_token=, ?error=) from browser history after consumption
-        if (
-          typeof window !== 'undefined' &&
-          (searchParams?.has('code') ||
+        // Scrub OAuth/recovery params (?code=, #access_token=, ?error=) while preserving app path & query params
+        if (typeof window !== 'undefined') {
+          const hasAuthQuery =
+            searchParams?.has('code') ||
             searchParams?.has('error') ||
+            searchParams?.has('error_description') ||
             searchParams?.has('type') ||
+            searchParams?.has('state');
+          const hasAuthHash =
             window.location.hash.includes('access_token=') ||
-            window.location.hash.includes('error='))
-        ) {
-          window.history.replaceState({}, document.title, window.location.pathname || '/');
+            window.location.hash.includes('error=');
+
+          let targetUrl = `${window.location.pathname || '/'}`;
+          if (searchParams) {
+            const cleaned = new URLSearchParams(searchParams);
+            ['code', 'error', 'error_description', 'type', 'state'].forEach((k) => cleaned.delete(k));
+            const qs = cleaned.toString();
+            if (qs) targetUrl += `?${qs}`;
+          }
+
+          if (data.session && urlType !== 'recovery') {
+            const storedRedirect = consumeAuthRedirect();
+            const currentNorm = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+            if (storedRedirect && (currentNorm === '/' || currentNorm === '/login' || currentNorm === '/signup')) {
+              targetUrl = storedRedirect;
+            }
+          }
+
+          if (hasAuthQuery || hasAuthHash || targetUrl !== `${window.location.pathname}${window.location.search}`) {
+            window.history.replaceState({}, document.title, targetUrl);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }
         }
       } catch (err: any) {
         if (mounted) {
@@ -196,9 +250,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(data.user ?? null);
   }, []);
 
-  const signUp = useCallback(async (fullName: string, email: string, password: string) => {
+  const signUp = useCallback(async (fullName: string, email: string, password: string, redirectPath?: string) => {
     const client = await getSupabaseClient();
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const safeTarget = sanitizeRedirectPath(redirectPath, '/chat');
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}${safeTarget}` : undefined;
     const { data, error } = await client.auth.signUp({
       email: email.trim(),
       password,
@@ -211,12 +266,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { needsEmailVerification: !data.session };
   }, []);
 
-  const signInWithGoogle = useCallback(async (loginHint?: string): Promise<string | null> => {
+  const signInWithGoogle = useCallback(async (loginHint?: string, redirectPath?: string): Promise<string | null> => {
     clearAllAuthStorage();
     setRememberSession(true);
+    const safeTarget = persistAuthRedirect(redirectPath);
     const client = await getSupabaseClient();
     await client.auth.signOut({ scope: 'local' }).catch(() => {});
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}${safeTarget}` : undefined;
     const queryParams: Record<string, string> = { prompt: 'select_account' };
     if (loginHint && loginHint.trim()) {
       queryParams.login_hint = loginHint.trim();
@@ -236,12 +292,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return data?.url ?? null;
   }, []);
 
-  const signInWithGithub = useCallback(async (): Promise<string | null> => {
+  const signInWithGithub = useCallback(async (redirectPath?: string): Promise<string | null> => {
     clearAllAuthStorage();
     setRememberSession(true);
+    const safeTarget = persistAuthRedirect(redirectPath);
     const client = await getSupabaseClient();
     await client.auth.signOut({ scope: 'local' }).catch(() => {});
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}${safeTarget}` : undefined;
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'github',
       options: {
@@ -311,9 +368,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setPasswordRecoveryMode(false);
   }, []);
 
-  const resendVerification = useCallback(async (email: string) => {
+  const resendVerification = useCallback(async (email: string, redirectPath?: string) => {
     const client = await getSupabaseClient();
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const safeTarget = sanitizeRedirectPath(redirectPath, '/chat');
+    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}${safeTarget}` : undefined;
     const { error } = await client.auth.resend({
       type: 'signup',
       email: email.trim(),
@@ -326,6 +384,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     suppressExpiryErrorRef.current = true;
     setAuthConfigError(null);
     sessionRef.current = null;
+    clearAuthRedirect();
     try {
       const client = await getSupabaseClient();
       const scope = options?.global ? 'global' : options?.localOnly ? 'local' : undefined;

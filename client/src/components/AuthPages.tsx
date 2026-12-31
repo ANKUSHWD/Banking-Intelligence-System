@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Landmark,
   Mail,
@@ -19,6 +19,8 @@ export type AuthViewMode = 'login' | 'signup' | 'forgot_password' | 'update_pass
 
 interface AuthPagesProps {
   initialMode?: AuthViewMode;
+  redirectTo?: string;
+  onBackToHome?: () => void;
   onOpenLegal?: (section: 'privacy' | 'terms') => void;
 }
 
@@ -32,7 +34,12 @@ function isValidEmail(value: string): boolean {
   return trimmed.length > 0 && trimmed.length <= 254 && EMAIL_REGEX.test(trimmed);
 }
 
-export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onOpenLegal }) => {
+export const AuthPages: React.FC<AuthPagesProps> = ({
+  initialMode = 'login',
+  redirectTo,
+  onBackToHome,
+  onOpenLegal,
+}) => {
   const { t } = useTranslation();
   const {
     signIn,
@@ -49,6 +56,12 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
   } = useAuth();
 
   const [mode, setMode] = useState<AuthViewMode>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setErrorMsg(null);
+    setInfoMsg(null);
+  }, [initialMode]);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -145,7 +158,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
 
     setSubmitting(true);
     try {
-      const { needsEmailVerification } = await signUp(fullName, email, password);
+      const { needsEmailVerification } = await signUp(fullName, email, password, redirectTo);
       if (needsEmailVerification) {
         setPendingVerificationEmail(email.trim());
         setInfoMsg(
@@ -219,7 +232,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     }, 3500);
 
     try {
-      const url = await signInWithGoogle(email.trim() || undefined);
+      const url = await signInWithGoogle(email.trim() || undefined, redirectTo);
       if (url) setGoogleOAuthUrl(url);
     } catch (err: any) {
       window.clearTimeout(stallTimer);
@@ -233,7 +246,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     setInfoMsg(null);
     setGithubSubmitting(true);
     try {
-      await signInWithGithub();
+      await signInWithGithub(redirectTo);
     } catch (err: any) {
       setErrorMsg(err.message || t.auth.githubFailed);
       setGithubSubmitting(false);
@@ -251,7 +264,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
     setErrorMsg(null);
     setSubmitting(true);
     try {
-      await resendVerification(pendingVerificationEmail);
+      await resendVerification(pendingVerificationEmail, redirectTo);
       setResendCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
       setInfoMsg(`${t.auth.resendSuccessPrefix} ${pendingVerificationEmail}.`);
     } catch (err: any) {
@@ -264,6 +277,18 @@ export const AuthPages: React.FC<AuthPagesProps> = ({ initialMode = 'login', onO
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6 sm:p-8">
+        {onBackToHome && mode !== 'update_password' && (
+          <div className="mb-3">
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Home
+            </button>
+          </div>
+        )}
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-black border border-neutral-800 flex items-center justify-center shadow-lg shadow-black/25 mb-3">

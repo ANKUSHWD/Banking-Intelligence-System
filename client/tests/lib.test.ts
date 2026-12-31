@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { safeHttpUrl } from '../src/lib/url.js';
+import { safeHttpUrl, sanitizeRedirectPath } from '../src/lib/url.js';
 import { getRouteSeoMeta } from '../src/lib/seo.js';
 import { safeReadJson, formatApiError, isNetworkError } from '../src/lib/http.js';
 import {
@@ -22,6 +22,20 @@ async function runClientUnitTests() {
   assert.strictEqual(safeHttpUrl('not a url'), undefined);
   assert.strictEqual(safeHttpUrl(null), undefined);
   console.log('✅ Client safeHttpUrl XSS tests passed');
+
+  // 1b. Open-redirect sanitization tests
+  assert.strictEqual(sanitizeRedirectPath('/cards'), '/cards');
+  assert.strictEqual(sanitizeRedirectPath('/chat?q=hdfc%20regalia'), '/chat?q=hdfc%20regalia');
+  assert.strictEqual(sanitizeRedirectPath('/cards/1234#fees'), '/cards/1234#fees');
+  assert.strictEqual(sanitizeRedirectPath('/'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('/login'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('/signup'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('https://evil.com/phish'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('//evil.com'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('/\\evil.com'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath('javascript:alert(1)'), '/chat');
+  assert.strictEqual(sanitizeRedirectPath(null), '/chat');
+  console.log('✅ Client sanitizeRedirectPath open-redirect tests passed');
 
   // 2. Client SEO Metadata & Robots Directiveness
   const cardMeta = getRouteSeoMeta({

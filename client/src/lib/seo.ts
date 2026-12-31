@@ -60,7 +60,7 @@ export function getRouteSeoMeta(params: {
       title: passwordRecoveryMode ? 'Reset Password | BankIQ' : 'Sign In | BankIQ',
       description: 'Sign in to access your persistent BankIQ Indian banking conversations and document intelligence.',
       robots: 'noindex, nofollow',
-      canonicalPath: '/',
+      canonicalPath: '/login',
       jsonLd: null,
     };
   }
