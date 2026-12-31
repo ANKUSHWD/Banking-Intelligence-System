@@ -1105,6 +1105,15 @@ button {
   color: var(--text-muted);
 }
 
+.section-heading.how-heading {
+  max-width: 920px;
+}
+
+.section-heading.how-heading p {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
 /* 2. Vertical Feature Deep-Dive */
 .features-section {
   position: relative;
@@ -2262,187 +2271,304 @@ button {
   color: var(--text-muted);
 }
 
-/* 4.1 Steps */
+/* 4.1 Steps — Full-Width Horizontal 4-Step 3D Journey */
+#how-it-works .container {
+  max-width: none;
+  width: 100%;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+#how-it-works .how-heading {
+  margin-inline: auto;
+}
+
 .steps-grid {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4.25rem);
 }
 
 .step-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: 1;
+  background: url("tile-3d-bg.jpg") center / cover no-repeat;
+  border: 1px solid rgba(255, 204, 216, 0.24);
+  border-radius: 22px;
+  padding: 1.5rem 1.35rem;
+  min-height: 245px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.7rem;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 204, 216, 0.5);
+}
+
+.step-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.step-illus {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 204, 216, 0.25);
+  color: #ffccd8;
+  display: grid;
+  place-items: center;
+}
+
+.step-illus svg {
+  width: 21px;
+  height: 21px;
 }
 
 .step-num {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--primary);
   background: var(--bg-soft);
   width: fit-content;
-  padding: 0.25rem 0.65rem;
+  padding: 0.24rem 0.62rem;
   border-radius: 999px;
 }
 
 .step-card h3 {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.04rem;
+  line-height: 1.28;
 }
 
 .step-card p {
   margin: 0;
-  font-size: 0.91rem;
-  color: var(--text-muted);
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.step-example {
-  margin-top: auto;
-  padding: 0.6rem 0.8rem;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-size: 0.8rem;
+.how-cta-block {
+  margin-top: 2.75rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.how-cta-block h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  letter-spacing: -0.02em;
+}
+
+.how-cta-block p {
+  margin: 0;
+  max-width: 920px;
+  font-size: 0.96rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.how-cta-dots {
+  list-style: none;
+  margin: 0.25rem 0 0.45rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+}
+
+.how-cta-dots li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--primary);
+  color: #ffffff;
 }
 
-/* 4.2 Pillars */
+.how-cta-dots li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+/* 4.2 Why Choose BankIQ — Full-Width Intro, 4x2 Feature Grid, 3D Black Icons, Comparison & Rounded CTA */
+#why-bankiq .container {
+  max-width: none;
+  width: 100%;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+.why-heading {
+  max-width: 1220px;
+  margin-bottom: 2.25rem;
+}
+
+.why-heading h2 {
+  font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+  line-height: 1.18;
+  margin-bottom: 0;
+}
+
 .pillars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.5rem, 2.4vw, 2.25rem);
 }
 
 .pillar-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.3rem;
+  background: linear-gradient(155deg, rgba(16, 4, 8, 0.92), rgba(48, 0, 14, 0.78));
+  border: 1px solid rgba(255, 204, 216, 0.18);
+  border-radius: 22px;
+  padding: 1.85rem 1.65rem;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.pillar-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 204, 216, 0.45);
+}
+
+.pillar-icon-3d {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #262626 0%, #0a0a0a 58%, #000000 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 22px rgba(0, 0, 0, 0.75),
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.pillar-icon-3d svg {
+  width: 22px;
+  height: 22px;
 }
 
 .pillar-card h4 {
-  margin: 0 0 0.45rem;
-  font-size: 1rem;
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.32;
+  color: #ffffff;
 }
 
 .pillar-card p {
   margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
+  font-size: 0.91rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-/* 4.3 Coverage */
-.coverage-stats {
+.why-compare-wrap {
+  margin-top: 3.75rem;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 204, 216, 0.22);
+  background: rgba(8, 2, 5, 0.85);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+}
+
+.why-compare-head {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: linear-gradient(90deg, rgba(20, 20, 20, 0.95), rgba(92, 0, 24, 0.92));
+  border-bottom: 1px solid rgba(255, 204, 216, 0.2);
 }
 
-.stat-box {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.1rem;
-  text-align: center;
-}
-
-.stat-box strong {
-  display: block;
-  font-size: 1.75rem;
-  color: var(--primary);
-  line-height: 1.1;
-}
-
-.stat-box span {
-  font-size: 0.83rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.coverage-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.55rem;
-  margin-bottom: 1.25rem;
-}
-
-.cov-tab {
-  padding: 0.52rem 1.05rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.cov-tab.is-active {
-  background: #000000;
-  border-color: rgba(255, 255, 255, 0.5);
+.why-compare-head > div {
+  padding: 1rem 1.4rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: #ffffff;
 }
 
-.coverage-panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+.why-compare-head > div:first-child {
+  color: rgba(255, 255, 255, 0.78);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cov-two-col {
+.why-compare-rows {
+  display: grid;
+}
+
+.why-compare-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.cov-group h4 {
-  margin: 0 0 0.8rem;
-  font-size: 1rem;
+.why-compare-row:last-child {
+  border-bottom: 0;
 }
 
-.tag-cloud {
+.why-compare-row > span {
+  padding: 0.95rem 1.4rem;
+  font-size: 0.92rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
 }
 
-.tag-cloud span {
-  padding: 0.36rem 0.78rem;
-  border-radius: 999px;
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  font-size: 0.83rem;
+.compare-trad {
+  color: rgba(255, 255, 255, 0.7);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.compare-bankiq {
+  color: #ffffff;
   font-weight: 600;
+  background: rgba(128, 0, 32, 0.14);
 }
 
-.cov-list {
+.why-cta-panel {
+  margin-top: 2.75rem;
+  border-radius: 26px;
+  padding: 2.35rem 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.92) 0%, rgba(92, 0, 24, 0.9) 55%, rgba(0, 0, 0, 0.94) 100%);
+  border: 1px solid rgba(255, 204, 216, 0.28);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.why-cta-panel h3 {
   margin: 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.55rem;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  color: #ffffff;
 }
 
-.cov-list strong {
-  color: var(--text);
-}
-
-.cov-footnote {
-  margin: 1.1rem 0 0;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.86rem;
-  color: var(--text-muted);
+.why-cta-panel p {
+  margin: 0;
+  max-width: 720px;
+  font-size: 0.97rem;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* 4.4 FAQ */
@@ -2453,6 +2579,18 @@ button {
 .faq-list {
   display: grid;
   gap: 0.75rem;
+}
+
+.faq-info-note {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.faq-info-note strong {
+  color: #ffffff;
 }
 
 .faq-item {
@@ -2678,11 +2816,10 @@ button {
     order: 0;
   }
   .trust-grid,
-  .coverage-stats {
+  .steps-grid,
+  .pillars-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .steps-grid,
-  .cov-two-col,
   .footer-inner {
     grid-template-columns: 1fr;
   }
@@ -2744,8 +2881,16 @@ button {
   .spec-grid {
     grid-template-columns: 1fr;
   }
+  .steps-grid,
+  .pillars-grid,
   .trust-grid,
-  .coverage-stats {
+  .why-compare-head,
+  .why-compare-row {
     grid-template-columns: 1fr;
+  }
+  .why-compare-head > div:first-child,
+  .compare-trad {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 }

@@ -35,7 +35,6 @@
         <nav class="nav-links" aria-label="Primary">
           <a href="#features">Features</a>
           <a href="#how-it-works">How It Works</a>
-          <a href="#coverage">Coverage</a>
           <a href="#faq">FAQ</a>
           <button type="button" class="nav-btn-link" data-modal="about">About</button>
           <button type="button" class="nav-btn-link" data-modal="contact">Contact</button>
@@ -61,7 +60,6 @@
       <div class="mobile-nav" id="mobileNav" hidden>
         <a href="#features">Features</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#coverage">Coverage</a>
         <a href="#faq">FAQ</a>
         <button type="button" class="mobile-nav-link" data-modal="about">About</button>
         <button type="button" class="mobile-nav-link" data-modal="contact">Contact</button>
@@ -896,39 +894,92 @@
       <!-- 4.1 HOW BANKIQ WORKS -->
       <section class="section-block" id="how-it-works">
         <div class="container">
-          <div class="section-heading">
+          <div class="section-heading how-heading">
             <span class="eyebrow">How BankIQ Works</span>
-            <h2>From question to verified banking clarity in three steps</h2>
-            <p>Built on Retrieval-Augmented Generation (RAG) so every answer stays anchored in real documentation.</p>
+            <h2>From Banking Questions to Smarter Decisions.</h2>
+            <p>Banking information doesn&rsquo;t have to be complicated. BankIQ brings the information, tools and insights you need together to help you understand your options and make more informed decisions.</p>
           </div>
 
           <div class="steps-grid">
             <article class="step-card">
-              <span class="step-num">01</span>
-              <h3>Ask a banking question</h3>
+              <div class="step-card-top">
+                <span class="step-num">01</span>
+                <span class="step-illus" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 3l1.6 3.8L17.5 8.5l-3.9 1.6L12 14l-1.6-3.9L6.5 8.5l3.9-1.7L12 3z" stroke-linejoin="round" />
+                    <path d="M5 17h14M7 20h10" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+              <h3>Explore or Ask Anything</h3>
               <p>
-                Ask naturally in English, Hindi, or Hinglish about credit card fees, loan foreclosure rules, KYC, or deposit terms.
+                Ask a banking question or browse BankIQ tools&mdash;whether it&rsquo;s credit cards, loans, or RBI rules.
               </p>
-              <div class="step-example">"Which HDFC or SBI card fits online shopping with low annual fees?"</div>
             </article>
 
             <article class="step-card">
-              <span class="step-num">02</span>
-              <h3>BankIQ retrieves relevant information</h3>
+              <div class="step-card-top">
+                <span class="step-num">02</span>
+                <span class="step-illus" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="M20 20l-4-4M8.5 11h5M11 8.5v5" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+              <h3>Discover Relevant Information</h3>
               <p>
-                Hybrid search fuses semantic vector similarity with full-text keyword matching across indexed bank MITCs and RBI circulars.
+                Surface product details, policy clauses, and supporting sources without hunting across countless websites.
               </p>
-              <div class="step-example">Hybrid Search (768d Vectors + Full-Text RRF)</div>
             </article>
 
             <article class="step-card">
-              <span class="step-num">03</span>
-              <h3>Get an AI-powered answer with supporting sources</h3>
+              <div class="step-card-top">
+                <span class="step-num">03</span>
+                <span class="step-illus" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 7l8-4 8 4-8 4-8-4z" stroke-linejoin="round" />
+                    <path d="M4 12l8 4 8-4M4 17l8 4 8-4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
+              <h3>Understand with AI-Powered Insights</h3>
               <p>
-                Receive a structured explanation with deterministic calculations and clickable source references pointing to the underlying bank or RBI record.
+                Get plain-language explanations of charges, terms, and conditions with natural follow-up questions.
               </p>
-              <div class="step-example">Cited: [Bank, Product] + Effective Date</div>
             </article>
+
+            <article class="step-card">
+              <div class="step-card-top">
+                <span class="step-num">04</span>
+                <span class="step-illus" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3z" stroke-linejoin="round" />
+                    <path d="M9.5 12l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
+              <h3>Make More Informed Decisions</h3>
+              <p>
+                Compare cards, evaluate loan commitments, and review documents before taking your next financial step.
+              </p>
+            </article>
+          </div>
+
+          <div class="how-cta-block">
+            <h3>Ready to bank smarter?</h3>
+            <p>Explore banking products, understand your options and get the information you need with BankIQ.</p>
+            <ul class="how-cta-dots">
+              <li>AI-powered</li>
+              <li>Built for Indian Banking</li>
+              <li>One Connected Platform</li>
+            </ul>
+            <button type="button" id="howGetStartedBtn" class="btn btn-primary btn-lg">
+              Get started with BankIQ
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
           </div>
         </div>
       </section>
@@ -936,167 +987,143 @@
       <!-- 4.2 WHY CHOOSE BANKIQ -->
       <section class="section-block section-tinted" id="why-bankiq">
         <div class="container">
-          <div class="section-heading">
+          <div class="section-heading why-heading">
             <span class="eyebrow">Why Choose BankIQ</span>
-            <h2>Built specifically for clarity in Indian retail banking</h2>
+            <h2>Banking Deserves More Clarity.<br />Choose Intelligence. Choose BankIQ.</h2>
           </div>
 
           <div class="pillars-grid">
             <article class="pillar-card">
-              <h4>Verified Banking Sources</h4>
-              <p>Grounded strictly in official bank MITCs, fee schedules, and Reserve Bank of India regulatory circulars.</p>
-            </article>
-            <article class="pillar-card">
-              <h4>AI-Powered Hybrid Search</h4>
-              <p>Combines dense semantic embeddings and exact keyword search via Reciprocal Rank Fusion for high recall.</p>
-            </article>
-            <article class="pillar-card">
-              <h4>Transparent Explanations</h4>
-              <p>Shows supporting sources, effective dates, and exact fee or exclusion rules instead of vague summaries.</p>
-            </article>
-            <article class="pillar-card">
-              <h4>Indian Banking Focus</h4>
-              <p>Covers Indian public &amp; private sector banks, INR fee structures, RuPay/Visa/Mastercard rules, and Hindi/Hinglish queries.</p>
-            </article>
-            <article class="pillar-card">
-              <h4>Regularly Updated Information</h4>
-              <p>Tracks document versions, effective dates, and SHA-256 deduplicated uploads as banks and RBI revise policies.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4.3 BANKING COVERAGE (ACTUAL SUPPORTED DATA ONLY) -->
-      <section class="section-block" id="coverage">
-        <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">Banking Coverage</span>
-            <h2>Actual verified data indexed in BankIQ</h2>
-            <p>Every bank, card category, loan type, and regulatory topic below reflects the live BankIQ knowledge base.</p>
-          </div>
-
-          <div class="coverage-stats">
-            <div class="stat-box"><strong>21</strong><span>Indian Banks Indexed</span></div>
-            <div class="stat-box"><strong>8+</strong><span>RBI 2025 Master Directions</span></div>
-            <div class="stat-box"><strong>41</strong><span>Loan Pages Mapped</span></div>
-            <div class="stat-box"><strong>20</strong><span>Card Issuing Banks</span></div>
-          </div>
-
-          <div class="coverage-tabs" role="tablist" aria-label="Coverage categories">
-            <button type="button" class="cov-tab is-active" data-cov="banks">Supported Banks (21)</button>
-            <button type="button" class="cov-tab" data-cov="cards">Credit Card Providers</button>
-            <button type="button" class="cov-tab" data-cov="loans">Loan Categories</button>
-            <button type="button" class="cov-tab" data-cov="topics">Banking Topics</button>
-          </div>
-
-          <div class="coverage-panel is-active" data-cov-panel="banks">
-            <div class="cov-two-col">
-              <div class="cov-group">
-                <h4>Public Sector Banks (10)</h4>
-                <div class="tag-cloud">
-                  <span>State Bank of India</span>
-                  <span>Bank of Baroda</span>
-                  <span>Canara Bank</span>
-                  <span>Union Bank of India</span>
-                  <span>Indian Bank</span>
-                  <span>Bank of Maharashtra</span>
-                  <span>Central Bank of India</span>
-                  <span>Indian Overseas Bank</span>
-                  <span>UCO Bank</span>
-                  <span>Punjab &amp; Sind Bank</span>
-                </div>
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3l1.5 3.7L17.2 8.2l-3.7 1.5L12 13.4l-1.5-3.7-3.7-1.5 3.7-1.5L12 3z" stroke-linejoin="round" />
+                  <path d="M5 18h14M7.5 21h9" stroke-linecap="round" />
+                </svg>
               </div>
-              <div class="cov-group">
-                <h4>Private Sector Banks (11)</h4>
-                <div class="tag-cloud">
-                  <span>HDFC Bank</span>
-                  <span>ICICI Bank</span>
-                  <span>Axis Bank</span>
-                  <span>Kotak Mahindra Bank</span>
-                  <span>IDFC FIRST Bank</span>
-                  <span>IndusInd Bank</span>
-                  <span>RBL Bank</span>
-                  <span>Bandhan Bank</span>
-                  <span>IDBI Bank</span>
-                  <span>Karnataka Bank</span>
-                  <span>City Union Bank</span>
-                </div>
+              <h4>Intelligent AI Banking Assistance</h4>
+              <p>Get conversational assistance for Indian banking questions. Ask about credit cards, loans, banking charges, financial terminology and policies, and explore explanations in simple language.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                </svg>
               </div>
+              <h4>Everything in One Platform</h4>
+              <p>No need to jump between multiple platforms for every banking requirement. Explore cards, understand loans, analyze documents and get banking assistance through one connected experience.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="6" width="18" height="12" rx="2" />
+                  <path d="M3 10.5h18M7 14.5h4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h4>Compare Beyond Advertisements</h4>
+              <p>Look beyond attractive offers. Explore credit card fees, rewards, cashback conditions, benefits, eligibility and terms to understand what a financial product actually offers.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" />
+                  <path d="M9.5 11.5h5M9.5 15h5M9.5 18.5h3" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h4>Understand Complicated Documents</h4>
+              <p>Banking documents shouldn&rsquo;t feel like a puzzle. Explore important clauses, charges, conditions and financial information through simpler explanations and document-based assistance.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 18V9m5 9V6m5 12v-7m5 7V4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h4>Make Sense of Your Loan Options</h4>
+              <p>Understand loan eligibility, estimated EMIs, repayment periods, interest rates and applicable charges. Explore different borrowing scenarios before approaching a lender.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 11v5m0-8h.01" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h4>Banking Information Made Understandable</h4>
+              <p>Complicated banking language becomes easier to explore through contextual explanations, simplified information and relevant supporting material.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H10l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5v-7z" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h4>A More Connected Personal Experience</h4>
+              <p>Access your account, revisit previous AI conversations and continue your banking research without losing the context of earlier discussions.</p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon-3d" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3l7 3v5.5c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6l7-3z" stroke-linejoin="round" />
+                  <path d="M9.5 12l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h4>Transparency That Matters</h4>
+              <p>Understand where banking information comes from. BankIQ aims to connect relevant explanations with supporting banking sources and official documents wherever available, so users can examine the information themselves.</p>
+            </article>
+          </div>
+
+          <div class="why-compare-wrap">
+            <div class="why-compare-head">
+              <div>Traditional research</div>
+              <div>BankIQ</div>
             </div>
-            <p class="cov-footnote">
-              Plus regulatory directives from the <strong>Reserve Bank of India (RBI)</strong> and the <strong>Department of Financial Services (DFS)</strong>.
-            </p>
-          </div>
-
-          <div class="coverage-panel" data-cov-panel="cards" hidden>
-            <div class="cov-two-col">
-              <div class="cov-group">
-                <h4>Verified Structured Comparison Cards</h4>
-                <ul class="cov-list">
-                  <li><strong>HDFC Bank</strong> — Regalia Gold Credit Card (Travel &amp; Lifestyle)</li>
-                  <li><strong>State Bank of India</strong> — SimplyCLICK Credit Card (Shopping &amp; Cashback)</li>
-                  <li><strong>ICICI Bank</strong> — Amazon Pay ICICI Credit Card (Cashback)</li>
-                  <li><strong>Axis Bank</strong> — Catalog &amp; Debit Card Fees / Offers Coverage</li>
-                </ul>
+            <div class="why-compare-rows">
+              <div class="why-compare-row">
+                <span class="compare-trad">Search across multiple websites</span>
+                <span class="compare-bankiq">One connected platform</span>
               </div>
-              <div class="cov-group">
-                <h4>All 20 Banks with Credit Card Pages Indexed</h4>
-                <div class="tag-cloud">
-                  <span>State Bank of India</span><span>HDFC Bank</span><span>ICICI Bank</span><span>Axis Bank</span>
-                  <span>Kotak Mahindra Bank</span><span>IDFC FIRST Bank</span><span>IndusInd Bank</span><span>RBL Bank</span>
-                  <span>Bank of Baroda</span><span>Canara Bank</span><span>Union Bank of India</span><span>Indian Bank</span>
-                  <span>Bank of Maharashtra</span><span>Central Bank of India</span><span>Indian Overseas Bank</span><span>UCO Bank</span>
-                  <span>Punjab &amp; Sind Bank</span><span>IDBI Bank</span><span>Karnataka Bank</span><span>City Union Bank</span>
-                </div>
+              <div class="why-compare-row">
+                <span class="compare-trad">Read lengthy banking documents</span>
+                <span class="compare-bankiq">Explore simpler explanations</span>
               </div>
-            </div>
-          </div>
-
-          <div class="coverage-panel" data-cov-panel="loans" hidden>
-            <div class="cov-two-col">
-              <div class="cov-group">
-                <h4>Indexed Loan Categories</h4>
-                <ul class="cov-list">
-                  <li><strong>Home &amp; Housing Loans</strong> — Standard, NRI Home Loans &amp; Green Home Loans (SBI, BoB, Canara, Indian Bank, BoM, Central Bank, P&amp;S, HDFC, ICICI, Karnataka, CUB)</li>
-                  <li><strong>Personal &amp; Pension Loans</strong> — Salaried, pre-qualified &amp; pensioner schemes (SBI, HDFC, ICICI, Kotak, IDFC FIRST, IndusInd, CUB)</li>
-                  <li><strong>Vehicle &amp; Auto Loans</strong> — Car &amp; two-wheeler schemes (Indian Bank, Bank of Maharashtra, IDBI Bank)</li>
-                  <li><strong>Gold, Education &amp; MSME Loans</strong> — Gold loans (Union Bank), Education loans (P&amp;S, IDBI), MSME &amp; Business loans (Union Bank, IndusInd, Bandhan)</li>
-                  <li><strong>Loans Against FD &amp; Securities</strong> — 24x7 OD against FD (Axis Bank) &amp; Loan Against Securities (RBL Bank)</li>
-                </ul>
+              <div class="why-compare-row">
+                <span class="compare-trad">Manually compare card details</span>
+                <span class="compare-bankiq">Dedicated card explorer</span>
               </div>
-              <div class="cov-group">
-                <h4>Supported EMI &amp; Schedule Modes</h4>
-                <div class="tag-cloud">
-                  <span>Standard Fixed EMI</span>
-                  <span>Step-Up Escalating EMI</span>
-                  <span>Balloon Repayment</span>
-                  <span>Monthly Frequency</span>
-                  <span>Bi-Weekly &amp; Accelerated</span>
-                  <span>Weekly Repayment</span>
-                  <span>12-Month Amortization Preview</span>
-                  <span>RBI Floating-Rate Prepayment Rules</span>
-                </div>
+              <div class="why-compare-row">
+                <span class="compare-trad">Calculate loan scenarios separately</span>
+                <span class="compare-bankiq">Integrated loan intelligence</span>
+              </div>
+              <div class="why-compare-row">
+                <span class="compare-trad">Search for answers repeatedly</span>
+                <span class="compare-bankiq">Conversational AI assistance</span>
+              </div>
+              <div class="why-compare-row">
+                <span class="compare-trad">Lose track of previous research</span>
+                <span class="compare-bankiq">Revisit saved conversations</span>
               </div>
             </div>
           </div>
 
-          <div class="coverage-panel" data-cov-panel="topics" hidden>
-            <div class="cov-group">
-              <h4>Indexed Banking &amp; Regulatory Topics</h4>
-              <div class="tag-cloud">
-                <span>RBI Credit &amp; Debit Cards Directions (2025)</span>
-                <span>RBI Credit Facilities &amp; Digital Lending Directions</span>
-                <span>Key Fact Statement (KFS) Transparency</span>
-                <span>RBI Responsible Business Conduct &amp; Fair Practices</span>
-                <span>RBI KYC &amp; Video-KYC Directions (2025)</span>
-                <span>Credit Information Reporting Directions</span>
-                <span>Interest Rates on Advances &amp; Deposits</span>
-                <span>Internal Ombudsman &amp; Grievance Redressal</span>
-                <span>Fixed &amp; Recurring Deposit Rates</span>
-                <span>Savings Accounts &amp; Minimum Balance Rules</span>
-                <span>Forex Markup, Card Tokenisation (CoFT) &amp; Exclusions</span>
-              </div>
-            </div>
+          <div class="why-cta-panel">
+            <h3>Don&rsquo;t just bank. Understand your banking.</h3>
+            <p>Make every banking search more meaningful with intelligent assistance, clearer information and connected financial tools.</p>
+            <button type="button" id="whyGetStartedBtn" data-get-started="true" class="btn btn-primary btn-lg">
+              Get started with BankIQ
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
           </div>
         </div>
       </section>
@@ -1105,28 +1132,69 @@
       <section class="section-block section-tinted" id="faq">
         <div class="container faq-container">
           <div class="section-heading">
-            <span class="eyebrow">Frequently Asked Questions</span>
-            <h2>Clear answers before you start</h2>
+            <h2>Frequently Asked Questions</h2>
           </div>
 
           <div class="faq-list">
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="true">
-                <span>How accurate is BankIQ's AI, and does it hallucinate numbers?</span>
+                <span>What is BankIQ?</span>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
               <div class="faq-body">
                 <p>
-                  BankIQ answers strictly from verified banking documents indexed in its database. If the required rule or product term is missing, the assistant declines to guess. Financial calculations such as loan EMIs, APR, and reward point conversions are computed by deterministic math formulas rather than generated by the language model.
+                  BankIQ is an AI-powered Indian Banking Intelligence Platform designed to help users explore banking products, understand financial information and make more informed banking decisions. It brings AI banking assistance, card exploration, loan intelligence and document analysis together in one platform.
                 </p>
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false">
-                <span>Where do BankIQ's sources and citations come from?</span>
+                <span>What can I ask BankIQ AI?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  You can ask questions about Indian banking, credit cards, debit cards, rewards, fees, loans, eligibility, banking terminology, financial policies and other supported banking topics.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Does BankIQ provide banking services directly?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  No. BankIQ is an information and intelligence platform. It helps users understand banking products and information but does not itself issue cards, approve loans or operate as a bank.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Can I calculate my loan EMI?</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-body" hidden>
+                <p>
+                  The loan intelligence experience is designed to help estimate monthly instalments using the loan amount, interest rate and repayment tenure.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Where do BankIQ&rsquo;s sources and citations come from?</span>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -1137,63 +1205,12 @@
                 </p>
               </div>
             </div>
-
-            <div class="faq-item">
-              <button type="button" class="faq-trigger" aria-expanded="false">
-                <span>How does BankIQ protect my account privacy and data?</span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <div class="faq-body" hidden>
-                <p>
-                  BankIQ operates in alignment with India's Digital Personal Data Protection Act, 2023. It uses zero advertising or third-party tracking cookies, isolates user conversations per account, and provides in-app controls to export or permanently delete chats and account data. Never share sensitive credentials like card numbers, CVV, PINs, OTPs, or Aadhaar/PAN details.
-                </p>
-              </div>
-            </div>
-
-            <div class="faq-item">
-              <button type="button" class="faq-trigger" aria-expanded="false">
-                <span>How do credit card comparisons work?</span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <div class="faq-body" hidden>
-                <p>
-                  You can filter cards by category or bank sector and select up to three cards to compare side-by-side across annual fees, spend-based fee waivers, foreign currency markups, domestic and international lounge limits, reward rates, and non-accrual exclusions.
-                </p>
-              </div>
-            </div>
-
-            <div class="faq-item">
-              <button type="button" class="faq-trigger" aria-expanded="false">
-                <span>What can I check with Loan Intelligence and eligibility tools?</span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <div class="faq-body" hidden>
-                <p>
-                  You can test principal amounts, interest rates, and tenures across Standard, Step-Up, and Balloon repayment structures, inspect 12-month amortization schedules, explore indexed bank loan schemes, and review RBI rules on floating-rate prepayment and penal charges.
-                </p>
-              </div>
-            </div>
-
-            <div class="faq-item">
-              <button type="button" class="faq-trigger" aria-expanded="false">
-                <span>Can I upload scanned PDFs in the Document Analyzer?</span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <div class="faq-body" hidden>
-                <p>
-                  Yes. Digital text PDFs are parsed directly, and scanned or image-only banking PDFs are automatically processed through an OCR pipeline. Uploads are SHA-256 deduplicated, tagged with bank and effective date metadata, and indexed for hybrid retrieval.
-                </p>
-              </div>
-            </div>
           </div>
+
+          <p class="faq-info-note">
+            <strong>Information note:</strong> BankIQ is an informational platform, not a bank, lender or financial adviser.<br />
+            Product terms, eligibility and charges can change. Always verify important details with the relevant financial institution.
+          </p>
         </div>
       </section>
 
@@ -1204,7 +1221,7 @@
             <span class="eyebrow eyebrow-light">Ready to Explore</span>
             <h2>Your smarter banking journey starts here.</h2>
             <p>
-              Compare verified Indian banking products, run accurate EMI projections, and verify RBI rules with confidence.
+              Make every banking search more meaningful with intelligent assistance, clearer information and connected financial tools.
             </p>
             <div class="final-cta-actions">
               <button type="button" class="btn btn-white btn-lg" data-modal="get-started">
@@ -1247,7 +1264,6 @@
               <li><button type="button" data-modal="get-started">Get Started</button></li>
               <li><button type="button" data-modal="login">Login</button></li>
               <li><a href="#features">Features</a></li>
-              <li><a href="#coverage">Banking Coverage</a></li>
             </ul>
           </div>
           <div>
@@ -1262,7 +1278,7 @@
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>&copy; 2026 BankIQ. Standalone Landing Page Preview.</span>
+        <span>&copy; 2026 BankIQ.</span>
         <span>Built for Indian Banking Clarity</span>
       </div>
     </footer>

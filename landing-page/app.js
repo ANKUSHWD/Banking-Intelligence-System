@@ -304,22 +304,6 @@
       `Preview mode: "${query}" will be routed through BankIQ Hybrid Search across 21 Indian banks and RBI circulars once connected to the BankIQ backend.`;
   });
 
-  // 5. Banking Coverage Tabs
-  const covTabs = Array.from(document.querySelectorAll('.cov-tab'));
-  const covPanels = Array.from(document.querySelectorAll('.coverage-panel'));
-
-  covTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const key = tab.dataset.cov;
-      covTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
-      covPanels.forEach((panel) => {
-        const match = panel.getAttribute('data-cov-panel') === key;
-        panel.hidden = !match;
-        panel.classList.toggle('is-active', match);
-      });
-    });
-  });
-
   // 6. FAQ Accordion
   const faqTriggers = Array.from(document.querySelectorAll('.faq-trigger'));
   faqTriggers.forEach((btn) => {
@@ -396,6 +380,22 @@
 
   document.querySelectorAll('[data-modal]').forEach((btn) => {
     btn.addEventListener('click', () => openModal(btn.getAttribute('data-modal')));
+  });
+
+  // Auth-aware CTA redirect for "Get started with BankIQ"
+  document.querySelectorAll('#howGetStartedBtn, [data-get-started="true"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const routes = window.BANKIQ_ROUTES;
+      const hasSession =
+        Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token')) ||
+        Object.keys(sessionStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+
+      if (routes && typeof routes === 'object') {
+        window.location.href = hasSession ? routes.app || '/' : routes.signup || '/signup';
+        return;
+      }
+      openModal('get-started');
+    });
   });
 
   closeModalBtn?.addEventListener('click', closeModal);
