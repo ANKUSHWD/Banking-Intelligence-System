@@ -1194,20 +1194,28 @@ button {
   justify-items: start;
 }
 
-#feature-cards {
+#feature-cards,
+#feature-docs {
   grid-template-columns: 1.32fr 0.78fr;
+  gap: 3rem;
+}
+
+#feature-loans {
+  grid-template-columns: 0.78fr 1.32fr;
   gap: 3rem;
 }
 
 @media (min-width: 1260px) {
   #feature-overview .feature-chapter-body,
-  #feature-cards .feature-chapter-body {
+  #feature-cards .feature-chapter-body,
+  #feature-docs .feature-chapter-body {
     margin-left: -2.25rem;
   }
   #feature-ai .feature-chapter-visual {
     margin-left: -4.25rem;
   }
-  #feature-ai .feature-chapter-body {
+  #feature-ai .feature-chapter-body,
+  #feature-loans .feature-chapter-body {
     margin-right: -2.25rem;
   }
 }
@@ -2645,14 +2653,18 @@ button {
   .feature-chapter:nth-child(even),
   #feature-overview,
   #feature-ai,
-  #feature-cards {
+  #feature-cards,
+  #feature-loans,
+  #feature-docs {
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
   #feature-overview .feature-chapter-body,
   #feature-cards .feature-chapter-body,
+  #feature-docs .feature-chapter-body,
   #feature-ai .feature-chapter-visual,
-  #feature-ai .feature-chapter-body {
+  #feature-ai .feature-chapter-body,
+  #feature-loans .feature-chapter-body {
     margin-left: 0;
     margin-right: 0;
   }
